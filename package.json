@@ -1,0 +1,18 @@
+{
+  "name": "virginia-math-sol-works",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive Virginia 2023 Math SOL Worksheet Generators (Grades 1–6)",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node build_all.js",
+    "build:g1": "node va_grade1_src/build.js",
+    "build:g2": "node va_grade2_src/build.js",
+    "build:g3": "node va_grade3_src/build.js",
+    "build:g4": "node va_grade4_src/build.js",
+    "build:g5": "node va_grade5_src/build.js",
+    "build:g6": "node va_grade6_src/build.js"
+  }
+}

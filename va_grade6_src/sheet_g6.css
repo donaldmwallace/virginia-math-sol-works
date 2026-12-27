@@ -1,0 +1,136 @@
+/* Grade 6 specific worksheet styles, scoped to .paper */
+.paper .expn { font-size: 16pt; display: inline-flex; align-items: baseline; }
+.paper .expn sup { font-size: 10.5pt; line-height: 0; position: relative; top: -0.45em; font-weight: 700; margin-left: 1pt; }
+.paper .absbar { display: inline-flex; align-items: center; gap: 2pt; padding: 0 3pt; border-left: 1.8px solid currentColor; border-right: 1.8px solid currentColor; line-height: 1.1; margin: 0 2pt; }
+.paper .g6grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt 20pt; }
+.paper .g6grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt 12pt; }
+.paper .g6card { border: 1.2px solid #999; border-radius: 8px; padding: 6pt 9pt; display: flex; flex-direction: column; gap: 4pt; }
+.paper .g6card .ct { font-weight: 700; font-size: 12pt; }
+.paper .rtbl { border-collapse: collapse; margin: 3pt 0; font-size: 11.5pt; max-width: 100%; }
+.paper .rtbl th, .paper .rtbl td { border: 1.2px solid #111; padding: 2pt 4pt; text-align: center; min-width: 0.4in; height: 0.28in; }
+.paper .rtbl th { background: #f2f2f2; font-size: 10.5pt; }
+.paper .rtbl td.hl { font-weight: 700; }
+.paper .rtbl .line.xs { min-width: 0.34in; width: 0.34in; }
+.paper .pieWrap { display: flex; align-items: center; gap: 10pt; }
+.paper .pieLeg { display: flex; flex-direction: column; gap: 3pt; font-size: 11pt; }
+.paper .pieLeg .li { display: flex; align-items: center; gap: 5pt; white-space: nowrap; }
+.paper .pieLeg .sw { width: 11pt; height: 11pt; border: 1px solid #111; display: inline-block; flex: none; }
+.paper .v2 .cells.r3 { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.paper .v2 .cells.r4 { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.paper .v2 .cells.r2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.paper .qrow { display: flex; align-items: center; gap: 7pt; padding: 5pt 0; flex-wrap: wrap; }
+.paper .qrows { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+.paper .qrows.tight { justify-content: flex-start; gap: 4pt; }
+.paper .mrow .mt { display: block; }
+.paper .tagpill { display: inline-block; border: 1.1px solid #666; border-radius: 999px; padding: 0 7pt; font-size: 10.5pt; color: #333; }
+.paper .intnum { font-variant-numeric: tabular-nums; font-size: 16pt; }
+.paper .v2 .cell .intnum { font-size: 14pt; }
+.paper .eqbig { font-size: 16pt; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 5pt; }
+.paper .v2 .cell .eqbig { font-size: 13.5pt; }
+.paper .note2 { font-size: 10.5pt; color: #444; }
+.paper .v2 .cell .q { font-size: 12.2pt; line-height: 1.24; }
+.paper .v2 .cell .row { gap: 5pt; }
+.paper .v2 .cell .words { flex-wrap: wrap; gap: 4pt 6pt; }
+.paper .v2 .cell .words span { padding: 1pt 7pt; font-size: 11pt; }
+.paper .v2 .cell .line { min-width: 0.85in; height: 1.25em; }
+.paper .v2 .cell .line.xs { min-width: 0.45in; }
+.paper .v2 .cell .line.s { min-width: 0.78in; width: 0.78in; }
+.paper .v2 .cell .line.m { min-width: 1.25in; }
+.paper .v2 .cell .line.l { min-width: 1.85in; }
+.paper .v2 .cell .line.xl { min-width: 2.5in; }
+.paper .v2 .cell .wl { height: 0.28in; margin-left: 0; }
+.paper .v2 .cell .svgwrap { display: flex; justify-content: center; }
+.paper .v2 .cell .svgwrap svg { max-width: 100%; height: auto; }
+.paper .svgcenter { display: flex; justify-content: center; margin: 2pt 0; }
+.paper .hpair { display: flex; align-items: center; gap: 10pt; }
+.paper .v2 .cell .ks { min-height: 0.16in; font-size: 10pt; line-height: 1.15; }
+.paper .v2 .cell .ksp { height: 0.16in; }
+.paper .v2 .box { padding-top: 0.32in; padding-bottom: 0.12in; }
+.paper .v2 .dir { margin: 0 0 8pt; font-size: 13pt; }
+.paper .v2 .example { margin-bottom: 8pt; padding: 6pt 10pt; font-size: 12.2pt; }
+.paper .refbox { border: 1.2px solid #888; border-radius: 8px; padding: 3pt 9pt; margin: 0 0 6pt; font-size: 11pt; display: flex; gap: 12pt; flex-wrap: wrap; align-items: center; width: fit-content; }
+.paper .ordslots { display: flex; align-items: flex-start; gap: 6pt; margin-top: 4pt; flex-wrap: wrap; }
+.paper .ordslots .slot { display: flex; flex-direction: column; align-items: center; }
+.paper .ordslots .slot .line { min-width: 0.82in; height: 0.46in; display: inline-flex; align-items: center; justify-content: center; padding-bottom: 2pt; }
+.paper .ordslots .slot small { font-size: 9pt; color: #555; min-height: 12pt; }
+.paper .wpc .cells { margin-bottom: 0; }
+.paper .wpw { min-height: 0.18in; }
+.paper .wpa .line.wpal .key .fr { font-size: 10.5pt; line-height: 1.02; }
+.paper .wpa .line.wpal .key .wh { font-size: 12pt; }
+.paper .line .key { white-space: nowrap; }
+.paper .line.m, .paper .line.l, .paper .line.xl { height: auto; min-height: 1.3em; max-width: 100%; }
+.paper .line.m .key, .paper .line.l .key, .paper .line.xl .key { white-space: normal; font-size: 10.5pt; line-height: 1.15; }
+.paper .mc1:not(.mcsm) .mc { flex-direction: row; flex-wrap: wrap; gap: 4pt 14pt; }
+.paper .er { padding: 1.5pt 0; }
+.paper .er .row { padding: 4pt 0; }
+.paper .ks { min-height: 0.2in; }
+.paper .ksp { height: 0.2in; }
+.paper .wks { font-size: 10.5pt; line-height: 1.2; padding-top: 2pt; }
+.paper .wks .fr { font-size: 9.5pt; line-height: 1.02; }
+.paper .wks .wh { font-size: 11pt; }
+
+/* ---- Interactive fillable student elements (blends cleanly with print) */
+.paper .fi-hdr { border: 0; border-bottom: 1.2px solid #111; background: transparent; font: inherit; font-size: 12.5pt; color: #1a56db; font-weight: 700; width: 2.55in; padding: 0 3pt; outline: none; }
+.paper .fi-hdr.fi-date { width: 1.38in; }
+.paper .fi-hdr:focus { background: rgba(26, 86, 219, 0.08); }
+.paper .line.fi-wrap { position: relative; padding: 0; display: inline-flex; align-items: flex-end; }
+.paper .fi-txt { border: 0; background: transparent; font-family: AH, Arial, sans-serif; font-size: 12.5pt; font-weight: 700; color: #1a56db; text-align: center; width: 100%; min-width: 0; height: 100%; padding: 0 2pt 1pt; outline: none; }
+.paper .fi-txt:focus { background: rgba(26, 86, 219, 0.09); border-radius: 3px 3px 0 0; }
+.paper .fi-txt::placeholder { color: #b5bec4; font-weight: 400; font-size: 10pt; }
+.paper .v2 .cell .fi-txt { font-size: 11.2pt; }
+.paper .ansbox.fi-box { padding: 2pt; }
+.paper .fi-txt.fi-boxin { font-size: 14pt; }
+.paper .fi-wline-wrap { width: 100%; margin-top: 5pt; }
+.paper .fi-wline { width: 100%; border: 0; border-bottom: 1.2px solid #111; background: transparent; font-family: AH, Arial, sans-serif; font-size: 11pt; color: #1a56db; padding: 2pt 4pt; outline: none; }
+.paper .fi-wline:focus { background: rgba(26, 86, 219, 0.07); }
+.paper .fi-wline::placeholder { color: #b5bec4; font-size: 9.5pt; }
+
+/* Clickable word pills, multiple choice, and comparison circles */
+.paper .fi-opt { cursor: pointer; user-select: none; transition: background 0.12s, border-color 0.12s; }
+.paper .fi-opt:hover { background: rgba(26, 86, 219, 0.08); }
+.paper .words span.fi-sel { border: 2.5px solid #1a56db; background: rgba(26, 86, 219, 0.1); color: #1a56db; font-weight: 700; }
+.paper .mc span.fi-sel { border: 2.4px solid #1a56db !important; border-radius: 999px; padding: 0 5pt; background: rgba(26, 86, 219, 0.1); color: #1a56db; font-weight: 700; }
+.paper button.fi-cmp { background: #fff; cursor: pointer; padding: 0; font-family: AH, Arial, sans-serif; color: #1a56db; transition: background 0.12s, border-color 0.12s; }
+.paper button.fi-cmp:hover { background: rgba(26, 86, 219, 0.08); border-color: #1a56db; }
+.paper button.fi-cmp.fi-filled { border-color: #1a56db; }
+
+/* Drag-and-drop ordering chips & slots (6.NS.1.e L2) */
+.paper .fi-chip { display: inline-flex; align-items: center; padding: 2pt 7pt; border: 1.3px solid #1a56db; border-radius: 7px; background: #f0f5ff; color: #111; cursor: grab; user-select: none; font-weight: 700; }
+.paper .fi-chip:active { cursor: grabbing; }
+.paper .fi-chip.fi-used { opacity: 0.35; border-style: dashed; }
+.paper .fi-drop { cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+.paper .fi-drop.fi-over { background: rgba(26, 86, 219, 0.16); border-color: #1a56db; }
+.paper .fi-drop .fi-val { color: #1a56db; font-weight: 700; display: inline-flex; align-items: center; }
+
+/* Click-to-connect matching widget (SVG lines between columns) */
+.paper .fi-match { position: relative; display: grid; grid-template-columns: 1.05fr 0.72in 1.45fr; row-gap: 7pt; align-items: center; margin: 4pt 0; }
+.paper .fi-match svg.fi-mlines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.paper .fi-mitem { display: flex; align-items: center; gap: 6pt; padding: 4pt 7pt; border: 1.2px solid #999; border-radius: 7px; background: #fff; font-size: 11.5pt; line-height: 1.2; cursor: pointer; user-select: none; }
+.paper .fi-mitem.fi-ml { justify-content: space-between; font-weight: 700; }
+.paper .fi-mitem.fi-mr { justify-content: flex-start; }
+.paper .fi-mitem:hover { border-color: #1a56db; background: #f4f8ff; }
+.paper .fi-mitem.fi-active { border: 2px solid #1a56db; background: #e6efff; }
+.paper .fi-mdot { width: 9pt; height: 9pt; border-radius: 50%; border: 1.5px solid #111; background: #fff; flex: none; display: inline-block; }
+.paper .fi-mitem.fi-active .fi-mdot, .paper .fi-mitem.fi-linked .fi-mdot { background: #1a56db; border-color: #1a56db; }
+
+/* Interactive inequality & SVG micro-controls (hidden on print) */
+.paper .fi-ineq-ctl { display: flex; align-items: center; justify-content: center; gap: 4pt; margin-top: 2pt; font-size: 9pt; }
+.paper .fi-ineq-ctl button { border: 1px solid #999; background: #f4f6f8; color: #111; border-radius: 4px; padding: 1pt 5pt; font-size: 9pt; cursor: pointer; line-height: 1.2; }
+.paper .fi-ineq-ctl button.on { background: #1a56db; border-color: #1a56db; color: #fff; font-weight: 700; }
+.paper .fi-hint { font-size: 8.5pt; color: #1a56db; text-align: center; margin-top: 3pt; }
+.paper svg.fi-svg { user-select: none; }
+.paper svg.fi-svg .fi-hit { cursor: pointer; }
+.paper svg.fi-svg .fi-hit:hover { fill: rgba(26, 86, 219, 0.18); }
+
+/* Grading feedback states */
+.paper .fi-ok { background: rgba(21, 128, 61, 0.14) !important; border-color: #15803d !important; color: #14532d !important; }
+.paper .fi-bad { background: rgba(179, 38, 30, 0.12) !important; border-color: #b3261e !important; color: #b3261e !important; }
+.paper .fi-open-ok { background: rgba(26, 86, 219, 0.08) !important; border-color: #1a56db !important; }
+.paper svg.fi-svg.fi-ok { outline: 2px solid #15803d; outline-offset: 2px; border-radius: 4px; }
+.paper svg.fi-svg.fi-bad { outline: 2px solid #b3261e; outline-offset: 2px; border-radius: 4px; }
+
+@media print {
+  .paper .fi-ineq-ctl, .paper .fi-hint, .paper .fi-sym-dot { display: none !important; }
+  .paper .fi-txt::placeholder, .paper .fi-wline::placeholder { color: transparent !important; }
+  .paper .fi-ok, .paper .fi-bad, .paper .fi-open-ok { background: transparent !important; outline: none !important; }
+}

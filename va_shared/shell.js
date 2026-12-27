@@ -1,0 +1,977 @@
+// Shared builder & Node VM verifier for Virginia 2023 Math SOL Interactive Worksheet Generators (Grades 1–6).
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const DEFAULT_TEACHER_EMAIL = "";
+const DEFAULT_SUBMIT_URL = "";
+
+const repoRoot = path.resolve(__dirname, "..");
+const g6Dir = path.join(repoRoot, "va_grade6_src");
+const fontsCss = fs.readFileSync(path.join(g6Dir, "fonts.css"), "utf8");
+const appsScriptCode = fs.readFileSync(path.join(repoRoot, "teacher_email_script.gs"), "utf8");
+const keypadJs = fs.readFileSync(path.join(__dirname, "keypad.js"), "utf8");
+
+/**
+ * Assemble and verify a standalone Virginia 2023 Math SOL Interactive Worksheet Generator HTML file.
+ * @param {object} cfg
+ * @param {number} cfg.grade          Grade number (1..6)
+ * @param {string} cfg.globalName     Global engine name, e.g. "G5", "G4", "G3", "G2", "G1"
+ * @param {string} cfg.interactiveVar Global interactive runtime name, e.g. "G5Interactive" or "VAInteractive"
+ * @param {string} cfg.engineBundle   Full JS bundle defining window[globalName]
+ * @param {string} cfg.indexDataJs    JS defining const SOL_INDEX = { domains, codes }
+ * @param {string} cfg.interactiveJs  Interactive runtime JS
+ * @param {string} cfg.extraAppCss    Optional extra CSS for the app shell
+ * @param {string} cfg.outPath        Output standalone .html path
+ */
+function buildGradeHtml(cfg) {
+  const {
+    grade,
+    globalName,
+    interactiveVar = "VAInteractive",
+    engineBundle,
+    indexDataJs,
+    interactiveJs,
+    extraAppCss = "",
+    outPath
+  } = cfg;
+
+  const storePrefix = `va_g${grade}_`;
+  const gradeLabel = `Grade ${grade}`;
+  const safeAppsScript = JSON.stringify(appsScriptCode).replace(/<\/script>/gi, "<\\/script>");
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${gradeLabel} Interactive Worksheet Generator — Virginia 2023 Math SOL</title>
+<!-- =========================================================================
+     TEACHER CONFIGURATION — Edit below and save this file.
+     Students never see these settings on screen.
+     • window.TEACHER_EMAIL: recipient address when students email work.
+     • window.TEACHER_SUBMIT_URL (optional): Google Apps Script Web App URL
+       for 1-click automatic background PDF emailing (no email app needed).
+     (Teachers can also press Ctrl+Shift+E / Cmd+Shift+E in the browser.)
+     ========================================================================= -->
+<script>
+  window.TEACHER_EMAIL = ${JSON.stringify(DEFAULT_TEACHER_EMAIL)};
+  window.TEACHER_SUBMIT_URL = ${JSON.stringify(DEFAULT_SUBMIT_URL)};
+</script>
+<style>
+/* Layout: a code list on the left, the chosen code's controls and a live interactive preview on the right. */
+:root {
+  --bg: #eef0ee; --panel: #ffffff; --ink: #1c2124; --muted: #5b6569; --line: #d3d8d6;
+  --accent: #b3261e; --accent-ink: #ffffff; --blue: #1a56db; --green: #15803d; --sel: #e6ece9; --chip: #f4f6f5; --shadow: 0 1px 2px rgba(20,30,25,.08), 0 6px 18px rgba(20,30,25,.08);
+  --ui: AH, "Atkinson Hyperlegible", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151918; --panel: #1d2221; --ink: #e7ebe9; --muted: #9aa5a1; --line: #343c3a; --accent: #e3685e; --accent-ink: #1b0f0e; --blue: #60a5fa; --green: #4ade80; --sel: #26302d; --chip: #222826;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #151918; --panel: #1d2221; --ink: #e7ebe9; --muted: #9aa5a1; --line: #343c3a; --accent: #e3685e; --accent-ink: #1b0f0e; --blue: #60a5fa; --green: #4ade80; --sel: #26302d; --chip: #222826;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); color-scheme: dark; }
+${fontsCss}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--ui); font-size: 15px; line-height: 1.4; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.app { display: grid; grid-template-columns: 310px minmax(0, 1fr); min-height: 100%; }
+/* ---- sidebar */
+.side { border-right: 1px solid var(--line); background: var(--panel); padding-block: 18px; padding-inline: 16px; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+.brand { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+.brand b { font-size: 19px; letter-spacing: -0.01em; }
+.brand span { color: var(--muted); font-size: 13px; }
+.count { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.strand { margin: 14px 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.codes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.codes button { width: 100%; text-align: left; border: 0; background: none; border-radius: 7px; padding: 6px 8px; display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 6px; align-items: baseline; }
+.codes button:hover:not(:disabled) { background: var(--sel); }
+.codes button[aria-current="true"] { background: var(--sel); box-shadow: inset 3px 0 0 var(--accent); }
+.codes button:disabled { cursor: default; opacity: 0.5; }
+.codes .c { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.codes .d { font-size: 13px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.codes .sub .c { padding-left: 10px; font-weight: 400; }
+.mobile-pick { display: none; }
+/* ---- main */
+.main { padding-block: 22px 40px; padding-inline: 28px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.head h1 { margin: 0; font-size: 26px; line-height: 1.15; text-wrap: balance; }
+.head .code { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; margin-bottom: 4px; }
+.head p { margin: 6px 0 0; color: var(--muted); max-width: 72ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+.group { display: flex; flex-direction: column; gap: 6px; }
+.group > label, .group > .lab { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--chip); }
+.seg button { border: 0; background: none; padding: 7px 12px; min-width: 44px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); font-weight: 700; }
+.ver { display: inline-flex; align-items: center; gap: 6px; }
+.ver output { min-width: 108px; text-align: center; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px; background: var(--chip); }
+.btn { border: 1px solid var(--line); background: var(--chip); border-radius: 9px; padding: 7px 13px; }
+.btn:hover:not(:disabled) { border-color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.btn.check { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
+.btn.send-btn { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+.btn.send-btn:hover:not(:disabled) { filter: brightness(0.94); border-color: var(--green); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; align-items: center; }
+.workbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.workbar .wb-tip { font-size: 13px; color: var(--muted); margin-right: auto; }
+.score { font-size: 13.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--sel); color: var(--ink); display: none; font-variant-numeric: tabular-nums; }
+.score.show { display: inline-block; }
+.score.perfect { background: rgba(21, 128, 61, 0.16); color: var(--green); }
+.status { font-size: 13.5px; color: var(--muted); min-height: 1.3em; }
+.status.err { color: var(--accent); font-weight: 700; }
+.levelname { font-size: 13.5px; color: var(--muted); }
+/* ---- preview */
+.preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 18px; align-items: start; }
+.preview.single { grid-template-columns: minmax(0, 820px); }
+.sheetwrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sheetcap { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sheetwrap .cap { font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.sheetcap .btn.send-btn { padding: 5px 11px; font-size: 13px; }
+.sheetframe { width: 100%; aspect-ratio: 8.5 / 11; max-width: 100%; position: relative; overflow: hidden; border-radius: 4px; box-shadow: var(--shadow); background: #fff; }
+.sheetframe > .paper { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+/* ---- teacher send modal */
+dialog.tmodal { width: min(520px, calc(100vw - 24px)); border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--panel); color: var(--ink); box-shadow: 0 18px 48px rgba(0,0,0,.28); }
+dialog.tmodal::backdrop { background: rgba(15, 20, 18, 0.55); backdrop-filter: blur(2px); }
+.tm-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.tm-head h2 { margin: 0; font-size: 18px; }
+.tm-close { border: 0; background: none; font-size: 20px; line-height: 1; padding: 4px 8px; border-radius: 6px; color: var(--muted); }
+.tm-close:hover { background: var(--sel); color: var(--ink); }
+.tm-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.tm-field { display: flex; flex-direction: column; gap: 4px; }
+.tm-field label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.tm-field input[type="email"], .tm-field input[type="text"], .tm-field input[type="url"] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--chip); color: var(--ink); font: inherit; }
+.tm-meta { font-size: 12.5px; color: var(--muted); background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.tm-meta code { font-family: monospace; font-size: 12px; color: var(--ink); }
+.tm-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.tm-fallbacks { display: flex; flex-direction: column; gap: 8px; background: var(--chip); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-size: 13px; }
+.tm-fallbacks .tm-fb-note { color: var(--muted); }
+.tm-status { font-size: 13px; color: var(--muted); min-height: 1.3em; }
+.tm-status.ok { color: var(--green); font-weight: 700; }
+.tm-status.err { color: var(--accent); font-weight: 700; }
+.tm-adv { border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; }
+.tm-adv summary { cursor: pointer; color: var(--muted); font-weight: 700; }
+.tm-adv-inner { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.tm-adv ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+details.plain { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; }
+details.plain summary { cursor: pointer; font-weight: 700; }
+details.plain table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 8px; }
+details.plain td, details.plain th { border-top: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; }
+details.plain th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tablewrap { overflow-x: auto; }
+.note { font-size: 13px; color: var(--muted); max-width: 78ch; }
+#render-host { position: fixed; left: -12000px; top: 0; width: 8.5in; background: #fff; }
+#print-host { display: none; }
+.side-search { width: 100%; padding: 7px 10px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--chip); color: var(--ink); font: inherit; font-size: 13.5px; }
+@media (max-width: 960px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .mobile-pick { display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .mobile-pick select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--chip); font-weight: 600; }
+  .main { padding-inline: 16px; }
+  .actions { margin-left: 0; }
+}
+@media print {
+  @page { size: Letter; margin: 0; }
+  html, body { background: #fff; height: auto; }
+  .app, dialog.tmodal { display: none !important; }
+  #print-host { display: block; }
+  #print-host .paper { break-after: page; }
+  #print-host .paper:last-child { break-after: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+${extraAppCss}
+</style>
+<style id="sheet-css"></style>
+</head><body>
+<div class="app">
+  <nav class="side" aria-label="SOL codes">
+    <div class="brand"><b>${gradeLabel} Interactive Worksheets</b><span>Virginia 2023 Math SOL · browser-fillable sheets + answer keys</span></div>
+    <p class="count" id="count"></p>
+    <input type="search" id="code-search" class="side-search" placeholder="Search SOL code or topic…" aria-label="Search SOL standards">
+    <div id="code-list"></div>
+  </nav>
+  <main class="main">
+    <div class="mobile-pick"><label for="code-select" class="strand" style="margin:0">Switch Virginia 2023 SOL Standard</label><select id="code-select"></select></div>
+    <div class="head"><span class="code" id="h-code"></span><h1 id="h-title"></h1><p id="h-plain"></p></div>
+    <div class="controls">
+      <div class="group"><span class="lab">Level</span><div class="seg" id="levels" role="group" aria-label="Level"></div></div>
+      <div class="group"><span class="lab">Version</span>
+        <div class="ver"><button class="btn" id="prev" aria-label="Previous version">◀</button><output id="ver-out" aria-live="polite">Version A</output><button class="btn" id="next" aria-label="Next version">▶</button><button class="btn" id="newv">New version</button><button class="btn" id="randv" title="Jump to a fresh random version">Random</button></div></div>
+      <div class="group" id="show-group" style="display:none"><span class="lab">Show</span><div class="seg" id="show" role="group" aria-label="Show">
+        <button data-show="0" aria-pressed="true">Student</button><button data-show="both" aria-pressed="false">Both</button><button data-show="1" aria-pressed="false">Key</button></div></div>
+      <div class="actions">
+        <button class="btn primary" id="dl-one">Download PDF</button>
+        <button class="btn" id="dl-all">PDF of all 3 levels</button>
+        <button class="btn" id="print">Print</button>
+      </div>
+    </div>
+    <div class="workbar">
+      <span class="wb-tip">Complete right on the sheet below: type answers, click circles/models/graphs, connect matching terms, or drag chips &amp; shapes. When done, email your sheet to your teacher to check your work and see the answers.</span>
+      <span class="score" id="score-badge" aria-live="polite"></span>
+      <button class="btn" id="reset-sheet" type="button">Reset Sheet</button>
+      <button class="btn send-btn" id="send-teacher-top" type="button">✉ Check &amp; Email to Teacher</button>
+    </div>
+    <div class="levelname" id="levelname"></div>
+    <div class="status" id="status" role="status"></div>
+    <div class="preview single" id="preview"></div>
+    <details class="plain" id="plain-box" style="display:none"><summary>Problems and answers (text)</summary><div class="tablewrap"><table id="plain"><thead><tr><th>#</th><th>Problem</th><th>Answer</th><th>Key note</th></tr></thead><tbody></tbody></table></div></details>
+    <p class="note">Every answer is computed with exact arithmetic, and every sheet is aligned to the Virginia 2023 ${gradeLabel} Mathematics Standards of Learning (SOL). All SOL codes (× 3 levels) support unlimited novel versions (A–Z, AA–ZZ, and beyond) and auto-save in your browser. Email your completed worksheet PDF to your teacher to check your answers and unlock the Answer Key.</p>
+  </main>
+</div>
+<dialog class="tmodal" id="teacher-modal" aria-labelledby="tm-title">
+  <div class="tm-head"><h2 id="tm-title">Check Work &amp; Email PDF to Teacher</h2><button type="button" class="tm-close" id="tm-close" aria-label="Close">×</button></div>
+  <div class="tm-body">
+    <div class="tm-meta" id="tm-summary"></div>
+    <div class="tm-field"><label for="t-name">Student Name (synced with worksheet)</label><input type="text" id="t-name" placeholder="Your full name" autocomplete="name"></div>
+    <div class="tm-field"><label for="t-note">Optional Note to Teacher</label><input type="text" id="t-note" placeholder="e.g., Finished Level 1! Had a question on #4."></div>
+    <div id="tm-desc" style="font-size:12.5px;color:var(--muted)">Emailing your completed PDF automatically checks your work, includes your score on the PDF sent to your teacher, and unlocks the Answer Key for you to review.</div>
+    <div id="tm-unconfigured" class="tm-fallbacks" style="display:none">
+      <div class="tm-fb-note"><b>Teacher email not configured yet.</b></div>
+      <div class="tm-fb-note"><b>Students:</b> Please open the special class link shared by your teacher so your completed worksheet can be emailed and checked.</div>
+      <div class="tm-fb-note"><b>Teachers:</b> Press <b>Ctrl+Shift+E</b> (Windows/Chromebook) or <b>Cmd+Shift+E</b> (Mac) to privately save your email address (and optional 1-click Google Apps Script URL) or copy a hidden class link (<code>?t=...</code>) for your students.</div>
+    </div>
+    <div class="tm-btns" id="tm-auto-wrap" style="display:none">
+      <button type="button" class="btn send-btn" id="t-auto">✉ Email Completed PDF to Teacher</button>
+    </div>
+    <div class="tm-btns" id="tm-manual-btns">
+      <button type="button" class="btn send-btn" id="t-gmail">✉ Save PDF &amp; Open in Gmail</button>
+      <button type="button" class="btn check" id="t-outlook">✉ Save PDF &amp; Outlook Web</button>
+      <button type="button" class="btn" id="t-mailto">✉ Save PDF &amp; Mail App</button>
+      <button type="button" class="btn primary" id="t-share" style="display:none">✉ Share PDF Directly…</button>
+    </div>
+    <div class="tm-status" id="tm-status" role="status"></div>
+    <div class="tm-fallbacks" id="tm-fallbacks" style="display:none"></div>
+  </div>
+</dialog>
+<dialog class="tmodal" id="teacher-cfg-modal" aria-labelledby="tcfg-title">
+  <div class="tm-head"><h2 id="tcfg-title">Teacher Email Settings (Hidden)</h2><button type="button" class="tm-close" id="tcfg-close" aria-label="Close">×</button></div>
+  <div class="tm-body">
+    <div class="tm-field"><label for="tcfg-email">Teacher Email Address</label><input type="email" id="tcfg-email" placeholder="teacher@school.edu" autocomplete="email"></div>
+    <div class="tm-field"><label for="tcfg-url">Automatic 1-Click PDF Emailer URL (Optional — Google Apps Script)</label><input type="url" id="tcfg-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div style="font-size:12.5px;color:var(--muted)">Shortcut: <b>Ctrl+Shift+E</b> (Windows/Chromebook) or <b>Cmd+Shift+E</b> (Mac). Students never see these settings. To change permanently for everyone, edit <code>window.TEACHER_EMAIL</code> and <code>window.TEACHER_SUBMIT_URL</code> at the top of this HTML file.</div>
+    <div class="tm-btns">
+      <button type="button" class="btn send-btn" id="tcfg-save">Save for This Browser</button>
+      <button type="button" class="btn check" id="tcfg-link">Copy Hidden Class Link</button>
+      <button type="button" class="btn" id="tcfg-reset">Reset to File Default</button>
+    </div>
+    <div class="tm-status" id="tcfg-status" role="status"></div>
+    <details class="tm-adv">
+      <summary>Enable 1-click automatic emailing with PDF attached (free, 60 sec)</summary>
+      <div class="tm-adv-inner">
+        <ol>
+          <li>Click <b>Copy Apps Script Code</b> below, then open <b>script.google.com</b> → <b>New project</b> and paste it in.</li>
+          <li>Click <b>Deploy</b> → <b>New deployment</b> → gear icon → <b>Web app</b>.</li>
+          <li>Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then click <b>Deploy</b> and authorize Gmail once.</li>
+          <li>Paste the <code>https://script.google.com/macros/s/.../exec</code> URL above (or into <code>window.TEACHER_SUBMIT_URL</code> at the top of this HTML file).</li>
+        </ol>
+        <div class="tm-btns"><button type="button" class="btn" id="tcfg-copy-gs">Copy Apps Script Code</button></div>
+      </div>
+    </details>
+  </div>
+</dialog>
+<div id="render-host" aria-hidden="true"></div>
+<div id="print-host" aria-hidden="true"></div>
+
+<script>
+${engineBundle}
+</script>
+<script>
+${indexDataJs}
+</script>
+<script>
+window.__VA_STORE_PREFIX = ${JSON.stringify(storePrefix)};
+${interactiveJs}
+</script>
+<script>
+${keypadJs}
+</script>
+<script>
+(function () {
+  "use strict";
+  const ENG = window[${JSON.stringify(globalName)}];
+  const FI = window[${JSON.stringify(interactiveVar)}];
+  const GRADE_LABEL = ${JSON.stringify(gradeLabel)};
+  document.getElementById("sheet-css").textContent = ENG.SHEET_CSS;
+  const $ = id => document.getElementById(id);
+  const ready = new Set(Object.keys(ENG.CODES));
+  const state = { code: null, level: 1, v: 0, show: "0" };
+  const vLab = i => ENG.versionLabel ? ENG.versionLabel(i) : (ENG.LETTERS[i] || String(i));
+
+  function setScore(res) {
+    const b = $("score-badge");
+    if (!res || !res.total) { b.textContent = ""; b.className = "score"; return; }
+    const openNote = res.openCount ? \` · +\${res.openCount} written\` : "";
+    b.textContent = \`Score: \${res.ok} / \${res.total}\${openNote}\`;
+    b.className = "score show" + (res.ok === res.total ? " perfect" : "");
+  }
+  FI.init($("preview"), setScore);
+
+  // ---- code list
+  const codes = SOL_INDEX.codes;
+  $("count").textContent = \`\${ready.size} of \${codes.length} codes ready (all interactive)\`;
+  const list = $("code-list"), sel = $("code-select");
+  let lastStrand = "";
+  let ul = null;
+  for (const c of codes) {
+    if (c.strand !== lastStrand) {
+      lastStrand = c.strand;
+      const h = document.createElement("div"); h.className = "strand"; h.textContent = SOL_INDEX.domains[c.strand]; list.appendChild(h);
+      ul = document.createElement("ul"); ul.className = "codes"; list.appendChild(ul);
+      const og = document.createElement("optgroup"); og.label = SOL_INDEX.domains[c.strand]; sel.appendChild(og);
+    }
+    const li = document.createElement("li"); if (c.code.split(".").length > 3) li.className = "sub";
+    const b = document.createElement("button"); b.type = "button"; b.dataset.code = c.code; b.disabled = !ready.has(c.code);
+    b.innerHTML = \`<span class="c">\${c.code}</span><span class="d">\${c.desc}\${ready.has(c.code) ? "" : " · not built yet"}</span>\`;
+    b.addEventListener("click", () => choose(c.code));
+    li.appendChild(b); ul.appendChild(li);
+    const o = document.createElement("option"); o.value = c.code; o.textContent = \`\${c.code} · \${c.desc}\`; o.disabled = !ready.has(c.code);
+    sel.lastChild.appendChild(o);
+  }
+  sel.addEventListener("change", () => choose(sel.value));
+  const searchBox = $("code-search");
+  if (searchBox) {
+    searchBox.addEventListener("input", () => {
+      const q = searchBox.value.trim().toLowerCase();
+      list.querySelectorAll("ul.codes").forEach(u => {
+        let any = false;
+        u.querySelectorAll("li").forEach(li => {
+          const hit = !q || li.textContent.toLowerCase().includes(q);
+          li.style.display = hit ? "" : "none";
+          if (hit) any = true;
+        });
+        u.style.display = any ? "" : "none";
+        if (u.previousElementSibling && u.previousElementSibling.classList.contains("strand")) {
+          u.previousElementSibling.style.display = any ? "" : "none";
+        }
+      });
+    });
+  }
+
+  // ---- controls & hidden teacher config
+  function renderLevels() {
+    const def = ENG.CODES[state.code]; const box = $("levels"); box.innerHTML = "";
+    [1, 2, 3].forEach(n => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.title = def.levels[n - 1];
+      b.setAttribute("aria-pressed", String(n === state.level)); b.addEventListener("click", () => { state.level = n; update(); }); box.appendChild(b);
+    });
+  }
+  const TEACHER_STORE_KEY = "va_math_teacher_email_override";
+  const TEACHER_SUBMIT_STORE_KEY = "va_math_teacher_submit_url_override";
+  const APPS_SCRIPT_CODE = ${safeAppsScript};
+  function b64uEncode(str) {
+    return btoa(str).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
+  }
+  function b64uDecode(tok) {
+    const pad = tok.length % 4 ? "=".repeat(4 - (tok.length % 4)) : "";
+    return atob(tok.replace(/-/g, "+").replace(/_/g, "/") + pad);
+  }
+  function getFileDefaultTeacherEmail() { return String(window.TEACHER_EMAIL || "").trim(); }
+  function getFileDefaultSubmitUrl() { return String(window.TEACHER_SUBMIT_URL || "").trim(); }
+  function getTeacherEmail() {
+    try {
+      const tok = new URLSearchParams(location.search).get("t");
+      if (tok) { const decoded = b64uDecode(tok).trim(); if (decoded && decoded.includes("@")) return decoded; }
+    } catch (e) {}
+    try {
+      const ov = (localStorage.getItem(TEACHER_STORE_KEY) || "").trim();
+      if (ov) return ov;
+    } catch (e) {}
+    return getFileDefaultTeacherEmail();
+  }
+  function getSubmitUrl() {
+    try {
+      const tok = new URLSearchParams(location.search).get("u");
+      if (tok) { const decoded = b64uDecode(tok).trim(); if (/^https?:\\/\\//i.test(decoded)) return decoded; }
+    } catch (e) {}
+    try {
+      const ov = localStorage.getItem(TEACHER_SUBMIT_STORE_KEY);
+      if (ov !== null) return ov.trim();
+    } catch (e) {}
+    return getFileDefaultSubmitUrl();
+  }
+  const submittedSheets = new Set();
+  const curSheetId = () => \`\${state.code}|\${state.level}|\${state.v}\`;
+  const isUnlocked = () => submittedSheets.has(curSheetId());
+  function syncLockUI() {
+    const unlocked = isUnlocked();
+    $("show-group").style.display = unlocked ? "" : "none";
+    $("plain-box").style.display = unlocked ? "" : "none";
+    if (!unlocked) {
+      state.show = "0";
+      $("plain-box").open = false;
+      document.querySelectorAll("#show button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.show === "0")));
+    }
+  }
+
+  $("prev").addEventListener("click", () => { if (state.v > 0) { state.v--; update(); } });
+  $("next").addEventListener("click", () => { state.v++; update(); });
+  $("newv").addEventListener("click", () => { state.v++; update(); });
+  $("randv").addEventListener("click", () => { state.v = Math.max(1, Math.floor(Math.random() * 18000) + 1); update(); });
+  document.querySelectorAll("#show button").forEach(b => b.addEventListener("click", () => {
+    if (!isUnlocked()) return;
+    state.show = b.dataset.show; document.querySelectorAll("#show button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); layout();
+  }));
+
+  function activeStudentPaper() {
+    return $("preview").querySelector('.paper[data-sheet-role="student"]');
+  }
+  $("reset-sheet").addEventListener("click", () => {
+    submittedSheets.delete(curSheetId());
+    syncLockUI();
+    const p = activeStudentPaper();
+    if (p) FI.resetSheet(p);
+    layout();
+  });
+
+  function choose(code) {
+    state.code = code; state.level = 1; state.v = 0;
+    document.querySelectorAll(".codes button").forEach(b => b.setAttribute("aria-current", String(b.dataset.code === code)));
+    sel.value = code;
+    const info = codes.find(c => c.code === code);
+    $("h-code").textContent = code; $("h-title").textContent = ENG.CODES[code].title; $("h-plain").textContent = info ? info.plain : "";
+    try { if (location.hash.slice(1) !== code) history.replaceState(null, "", "#" + code); } catch (e) {}
+    renderLevels(); update();
+  }
+  let current = null;
+  function update() {
+    setScore(null);
+    syncLockUI();
+    const label = vLab(state.v);
+    $("ver-out").textContent = "Version " + label;
+    $("prev").disabled = state.v === 0;
+    document.querySelectorAll("#levels button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === state.level)));
+    const def = ENG.CODES[state.code];
+    $("levelname").textContent = \`Level \${state.level}: \${def.levels[state.level - 1]}\`;
+    $("status").className = "status"; $("status").textContent = state.v > 0 ? "Making the version…" : "";
+    setTimeout(() => {
+      try {
+        current = ENG.makeVersion(state.code, state.v);
+        const rep = current.repeats.length;
+        $("status").textContent = state.v === 0 ? "Version A ready." : rep ? \`Version \${label}: \${rep} of \${current.ids.length} items also appeared in a recent version.\` : \`Version \${label}: all new problems.\`;
+      } catch (e) {
+        current = null; $("status").className = "status err"; $("status").textContent = "This version could not be made: " + e.message;
+      }
+      layout(); plain();
+    }, 10);
+  }
+  function layout() {
+    const pv = $("preview"); pv.innerHTML = "";
+    setScore(null);
+    if (!current) return;
+    const pages = current.sheets[state.level];
+    const unlocked = isUnlocked();
+    const which = !unlocked ? [0] : (state.show === "both" ? [0, 1] : [+state.show]);
+    pv.classList.toggle("single", which.length === 1);
+    for (const i of which) {
+      const w = document.createElement("div"); w.className = "sheetwrap";
+      const capHtml = i
+        ? \`<div class="sheetcap"><span class="cap">Answer key</span></div>\`
+        : \`<div class="sheetcap"><span class="cap">Student page (interactive)</span><button type="button" class="btn send-btn" data-action="send-teacher">✉ Check &amp; Email to Teacher</button></div>\`;
+      w.innerHTML = \`\${capHtml}<div class="sheetframe">\${pages[i]}</div>\`;
+      const paperEl = w.querySelector(".paper");
+      if (paperEl) {
+        if (!paperEl.dataset.sheetRole) paperEl.dataset.sheetRole = i ? "key" : "student";
+        if (!paperEl.dataset.code) paperEl.dataset.code = state.code;
+        if (!paperEl.dataset.level) paperEl.dataset.level = String(state.level);
+        if (!paperEl.dataset.ver) paperEl.dataset.ver = vLab(state.v);
+      }
+      pv.appendChild(w);
+    }
+    fit();
+    FI.hydrate(pv, { keyHtml: pages[1], plainRows: current.plain[state.level] || [] });
+    if (unlocked) {
+      const p = activeStudentPaper();
+      if (p) FI.checkWork(p);
+    }
+  }
+  $("preview").addEventListener("click", e => {
+    if (e.target && e.target.closest && e.target.closest('[data-action="send-teacher"]')) openTeacherModal();
+  });
+  function fit() {
+    document.querySelectorAll(".sheetframe").forEach(f => { const p = f.firstElementChild; if (p) p.style.transform = \`scale(\${f.clientWidth / p.offsetWidth})\`; });
+    FI.drawAllMatchLines($("preview"));
+  }
+  window.addEventListener("resize", fit);
+  function plain() {
+    const tb = document.querySelector("#plain tbody"); tb.innerHTML = "";
+    if (!current || !isUnlocked()) return;
+    for (const r of current.plain[state.level]) {
+      const tr = document.createElement("tr");
+      for (const x of [r.n, r.q, r.a, r.note || ""]) { const td = document.createElement("td"); td.textContent = x; tr.appendChild(td); }
+      tb.appendChild(tr);
+    }
+  }
+
+  // ---- PDF and print
+  const libs = [["html2canvas", "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"], ["jspdf", "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"]];
+  function loadLibs() {
+    return Promise.all(libs.map(([g, src]) => window[g] ? null : new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("The PDF tools did not load. Check your internet connection.")); document.head.appendChild(s); })));
+  }
+  function fileName(all) { const lab = vLab(state.v); return \`\${state.code.toLowerCase()}-\${all ? "all-levels" : "level" + state.level}\${lab === "A" ? "" : "-" + lab}.pdf\`; }
+  function studentPdfName(studentName) {
+    const lab = vLab(state.v);
+    const slug = String(studentName || "").trim().replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32);
+    const prefix = slug ? slug + "-" : "";
+    return \`\${prefix}\${state.code.toLowerCase()}-level\${state.level}-\${lab}-completed.pdf\`;
+  }
+  function ensureLiveStudentPaper() {
+    let p = activeStudentPaper();
+    if (!p && current) {
+      state.show = "0";
+      document.querySelectorAll("#show button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.show === "0")));
+      layout();
+      p = activeStudentPaper();
+    }
+    return p;
+  }
+  function currentPagesForExport(all) {
+    const unlocked = isUnlocked();
+    if (all) return [1, 2, 3].flatMap(n => unlocked ? current.sheets[n] : [current.sheets[n][0]]);
+    const live = activeStudentPaper();
+    const stuHtml = live ? FI.snapshotStudentHTML(live, { keepChecks: unlocked }) : current.sheets[state.level][0];
+    return unlocked ? [stuHtml, current.sheets[state.level][1]] : [stuHtml];
+  }
+  function formatScoreText(res) {
+    if (!res || !res.total) return "";
+    return \`Score: \${res.ok} / \${res.total}\${res.openCount ? \` (+\${res.openCount} written)\` : ""}\`;
+  }
+  function unlockAnswersAfterEmail() {
+    submittedSheets.add(curSheetId());
+    state.show = "both";
+    syncLockUI();
+    document.querySelectorAll("#show button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.show === "both")));
+    layout();
+    plain();
+  }
+  async function buildCheckedStudentPdf() {
+    const live = ensureLiveStudentPaper();
+    const scoreRes = live ? FI.checkWork(live) : null;
+    const scoreText = formatScoreText(scoreRes);
+    const meta = FI.getStudentMeta(live);
+    const name = studentPdfName(meta.name);
+    let doc = null, blob = null, file = null, pdfBase64 = "", pdfSkipped = false;
+    try {
+      await loadLibs(); await document.fonts.ready;
+      const stuHtml = live ? FI.snapshotStudentHTML(live, { keepChecks: true, scoreText }) : current.sheets[state.level][0];
+      doc = new window.jspdf.jsPDF({ unit: "in", format: "letter", compress: true });
+      const host = $("render-host");
+      host.innerHTML = stuHtml;
+      FI.drawAllMatchLines(host);
+      const canvas = await window.html2canvas(host.firstElementChild, { scale: 3, backgroundColor: "#ffffff", logging: false });
+      doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 8.5, 11);
+      host.innerHTML = "";
+      blob = doc.output("blob");
+      const dataUri = doc.output("datauristring");
+      pdfBase64 = dataUri.slice(dataUri.indexOf(",") + 1);
+      try { file = new File([blob], name, { type: "application/pdf" }); } catch (e) {}
+    } catch (e) {
+      pdfSkipped = true;
+    }
+    return { doc, blob, file, pdfBase64, name, scoreRes, scoreText, pdfSkipped };
+  }
+  async function makePdf(all) {
+    if (!current) return;
+    const btns = [$("dl-one"), $("dl-all")]; btns.forEach(b => b.disabled = true);
+    $("status").className = "status"; $("status").textContent = "Making the PDF…";
+    try {
+      await loadLibs(); await document.fonts.ready;
+      const pages = currentPagesForExport(all);
+      const doc = new window.jspdf.jsPDF({ unit: "in", format: "letter", compress: true });
+      const host = $("render-host");
+      for (let i = 0; i < pages.length; i++) {
+        host.innerHTML = pages[i];
+        FI.drawAllMatchLines(host);
+        const canvas = await window.html2canvas(host.firstElementChild, { scale: 3, backgroundColor: "#ffffff", logging: false });
+        if (i) doc.addPage("letter", "portrait");
+        doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 8.5, 11);
+      }
+      host.innerHTML = "";
+      const name = fileName(all);
+      doc.save(name);
+      $("status").textContent = \`Saved \${name}.\`;
+    } catch (e) {
+      $("status").className = "status err";
+      $("status").textContent = "The PDF was not made: " + (e && e.message ? e.message : e);
+    } finally { btns.forEach(b => b.disabled = false); }
+  }
+  $("dl-one").addEventListener("click", () => makePdf(false));
+  $("dl-all").addEventListener("click", () => makePdf(true));
+  $("print").addEventListener("click", () => {
+    if (!current) return;
+    const host = $("print-host");
+    host.innerHTML = currentPagesForExport(false).join("");
+    FI.drawAllMatchLines(host);
+    setTimeout(() => window.print(), 50);
+  });
+  window.addEventListener("afterprint", () => { $("print-host").innerHTML = ""; });
+
+  // ---- Check Work & Email PDF to Teacher modal
+  const tModal = $("teacher-modal");
+  const tName = $("t-name"), tNote = $("t-note"), tStat = $("tm-status"), tFallbacks = $("tm-fallbacks");
+
+  function refreshTeacherSummary() {
+    const lab = vLab(state.v);
+    const title = ENG.CODES[state.code] ? ENG.CODES[state.code].title : "";
+    const fname = studentPdfName(tName.value);
+    $("tm-summary").innerHTML = \`<b>Worksheet:</b> \${state.code} — \${title} · Level \${state.level} · Version \${lab}<br><b>PDF file:</b> <code>\${fname}</code>\`;
+  }
+  function emailPayload(pdfName, scoreText = "", autoAttached = false) {
+    const lab = vLab(state.v);
+    const title = ENG.CODES[state.code] ? ENG.CODES[state.code].title : "";
+    const student = tName.value.trim() || "Student";
+    const note = tNote.value.trim();
+    const mScore = String(scoreText || "").match(/(\\d+)\\s*\\/\\s*(\\d+)/);
+    const correct = mScore ? +mScore[1] : null;
+    const total = mScore ? +mScore[2] : null;
+    const percent = (total && total > 0) ? Math.round((correct / total) * 100) : null;
+    const suggestedTreeState = percent === null ? 1 : (percent >= 80 ? 2 : (percent > 0 ? 1 : 0));
+    const treeLeafId = String(state.code || "").replace(/^(\\d+\\.[A-Z]+\\.\\d+)\\.([a-z])(?:\\.(\\d+))?$/i, (_, base, ch, sub) => base + ch.toLowerCase() + (sub || ""));
+    const resultJson = JSON.stringify({
+      student,
+      grade: ${grade},
+      solCode: state.code,
+      treeLeafId,
+      level: state.level,
+      version: lab,
+      correct,
+      total,
+      percent,
+      suggestedTreeState,
+      submittedAt: new Date().toISOString()
+    });
+    const subject = \`[VA Math SOL] [\${student}] \${GRADE_LABEL} · \${state.code} (L\${state.level} \${lab})\${scoreText ? " — " + scoreText : ""}\`;
+    const lines = [
+      \`Hi,\`,
+      \`\`,
+      \`Student: \${student}\`,
+      \`Worksheet: \${GRADE_LABEL} Math — \${state.code} (\${title})\`,
+      \`Level: \${state.level}  |  Version: \${lab}\`,
+      ...(scoreText ? [\`Auto-Checked \${scoreText}\`] : []),
+      ...(note ? [\`Student note: \${note}\`] : []),
+      \`\`,
+      autoAttached ? \`The completed PDF (\${pdfName}) is attached to this email.\` : \`(Attach the downloaded PDF file: \${pdfName})\`,
+      \`\`,
+      \`--- SOL_RESULT_JSON ---\`,
+      resultJson,
+      \`--- END_SOL_RESULT_JSON ---\`
+    ];
+    return { to: getTeacherEmail(), subject, body: lines.join("\\n") };
+  }
+  function buildEmailLinks(em) {
+    return {
+      gmailUrl: \`https://mail.google.com/mail/?view=cm&fs=1&to=\${encodeURIComponent(em.to)}&su=\${encodeURIComponent(em.subject)}&body=\${encodeURIComponent(em.body)}\`,
+      outlookUrl: \`https://outlook.office.com/mail/deeplink/compose?to=\${encodeURIComponent(em.to)}&subject=\${encodeURIComponent(em.subject)}&body=\${encodeURIComponent(em.body)}\`,
+      mailtoHref: \`mailto:\${encodeURIComponent(em.to)}?subject=\${encodeURIComponent(em.subject)}&body=\${encodeURIComponent(em.body)}\`
+    };
+  }
+  function openPendingComposeWindow(serviceName) {
+    let win = null;
+    try {
+      win = window.open("about:blank", "_blank");
+      if (win && win.document) {
+        win.document.open();
+        win.document.write(\`<!doctype html><title>Opening \${serviceName}…</title><body style="font-family:system-ui,sans-serif;padding:40px;color:#1c2124;background:#f4f6f5"><h2 style="margin:0 0 10px">Checking your worksheet &amp; saving PDF…</h2><p style="margin:0;color:#5b6569">Opening \${serviceName} to email your teacher in a moment…</p></body>\`);
+        win.document.close();
+      }
+    } catch (e) { win = null; }
+    return win;
+  }
+  function clearFallbacks() { tFallbacks.innerHTML = ""; tFallbacks.style.display = "none"; }
+  function showFallbackLinks(links, noteText, opts = {}) {
+    tFallbacks.innerHTML = "";
+    const note = document.createElement("div"); note.className = "tm-fb-note"; note.textContent = noteText;
+    const row = document.createElement("div"); row.className = "tm-btns";
+    if (opts.onRetryShare) {
+      const sb = document.createElement("button"); sb.type = "button"; sb.className = "btn primary"; sb.textContent = "✉ Tap Now to Share PDF";
+      sb.addEventListener("click", opts.onRetryShare); row.appendChild(sb);
+    }
+    const items = [
+      { label: "Open Gmail to Teacher", href: links.gmailUrl, cls: "btn send-btn", blank: true },
+      { label: "Open Outlook Web", href: links.outlookUrl, cls: "btn check", blank: true },
+      { label: "Open Default Mail App", href: links.mailtoHref, cls: "btn", blank: false }
+    ];
+    for (const it of items) {
+      const a = document.createElement("a"); a.className = it.cls; a.href = it.href; a.textContent = it.label;
+      if (it.blank) { a.target = "_blank"; a.rel = "noopener"; }
+      if (opts.onLinkClick) a.addEventListener("click", opts.onLinkClick);
+      row.appendChild(a);
+    }
+    tFallbacks.appendChild(note); tFallbacks.appendChild(row); tFallbacks.style.display = "flex";
+  }
+  function showAutoCopyOption(doc, name) {
+    tFallbacks.innerHTML = "";
+    const row = document.createElement("div"); row.className = "tm-btns";
+    const dl = document.createElement("button"); dl.type = "button"; dl.className = "btn"; dl.textContent = "Download a Copy of Your Graded PDF";
+    dl.addEventListener("click", () => doc.save(name)); row.appendChild(dl);
+    tFallbacks.appendChild(row); tFallbacks.style.display = "flex";
+  }
+  function triggerMailtoLink(href) {
+    const a = document.createElement("a"); a.href = href; a.style.display = "none";
+    document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 200);
+  }
+  function setModalBusy(busy) { [$("t-auto"), $("t-gmail"), $("t-outlook"), $("t-mailto"), $("t-share")].forEach(b => { if (b) b.disabled = busy; }); }
+  function setModalStatus(msg, cls = "") { tStat.className = "tm-status" + (cls ? " " + cls : ""); tStat.textContent = msg; }
+  function syncTeacherModalMode() {
+    const hasAuto = !!getSubmitUrl();
+    const hasEmail = !!getTeacherEmail();
+    const isConfigured = hasAuto || hasEmail;
+    $("tm-unconfigured").style.display = isConfigured ? "none" : "flex";
+    $("tm-auto-wrap").style.display = hasAuto ? "" : "none";
+    $("tm-manual-btns").style.display = (!hasAuto && hasEmail) ? "" : "none";
+    $("tm-desc").style.display = isConfigured ? "" : "none";
+    $("tm-desc").textContent = hasAuto
+      ? "Clicking the button below automatically checks your work, emails your graded PDF directly to your teacher, and unlocks the Answer Key below."
+      : "Choose your email option below to automatically check your work, save your graded PDF, open a pre-filled email to your teacher (attach the saved PDF & click Send), and unlock the Answer Key.";
+    let canShareFiles = false;
+    if (!hasAuto && hasEmail) {
+      try { if (navigator.canShare && typeof File !== "undefined") canShareFiles = navigator.canShare({ files: [new File(["x"], "test.pdf", { type: "application/pdf" })] }); } catch (e) {}
+    }
+    $("t-share").style.display = canShareFiles ? "" : "none";
+  }
+  function openTeacherModal() {
+    if (!current) return;
+    loadLibs().catch(() => {});
+    const live = ensureLiveStudentPaper();
+    const meta = FI.getStudentMeta(live);
+    tName.value = meta.name || "";
+    setModalStatus(""); clearFallbacks(); refreshTeacherSummary();
+    syncTeacherModalMode();
+    if (!tModal.open) {
+      if (typeof tModal.showModal === "function") tModal.showModal(); else tModal.setAttribute("open", "");
+    }
+  }
+  $("send-teacher-top").addEventListener("click", openTeacherModal);
+  $("tm-close").addEventListener("click", () => { if (tModal.close) tModal.close(); else tModal.removeAttribute("open"); });
+  tModal.addEventListener("click", e => { if (e.target === tModal) { if (tModal.close) tModal.close(); else tModal.removeAttribute("open"); } });
+  tName.addEventListener("input", () => { FI.setStudentMeta(activeStudentPaper(), { name: tName.value }); refreshTeacherSummary(); });
+
+  $("t-auto").addEventListener("click", async () => {
+    const submitUrl = getSubmitUrl(); if (!submitUrl) return;
+    setModalBusy(true); clearFallbacks();
+    setModalStatus("Checking your answers, building PDF, and emailing your teacher…");
+    let built = null;
+    try {
+      built = await buildCheckedStudentPdf();
+      const em = emailPayload(built.name, built.scoreText, true);
+      const payload = {
+        to: em.to, subject: em.subject, body: em.body, filename: built.name, pdfBase64: built.pdfBase64,
+        studentName: tName.value.trim() || "Student", code: state.code, level: state.level, version: vLab(state.v), score: built.scoreText, note: tNote.value.trim()
+      };
+      const resp = await fetch(submitUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" });
+      let resData = null; try { resData = await resp.json(); } catch (e2) {}
+      if (!resp.ok || (resData && resData.ok === false)) throw new Error((resData && resData.error) || ("HTTP " + resp.status));
+      unlockAnswersAfterEmail();
+      setModalStatus(\`Emailed! Your graded PDF ("\${built.name}", \${built.scoreText || "checked"}) was sent directly to your teacher. Your checked work and Answer Key are now unlocked below.\`, "ok");
+      showAutoCopyOption(built.doc, built.name);
+    } catch (e) {
+      const p = activeStudentPaper(); if (p) FI.clearChecks(p); setScore(null);
+      if (built) {
+        if (built.doc) built.doc.save(built.name);
+        if (getTeacherEmail()) {
+          const links = buildEmailLinks(emailPayload(built.name, built.scoreText, false));
+          $("tm-manual-btns").style.display = "";
+          showFallbackLinks(links, \`Automatic email could not connect (\${e && e.message ? e.message : e}). Click below to email your teacher and unlock answers:\`, {
+            onLinkClick: () => { unlockAnswersAfterEmail(); setModalStatus(\`Checked (\${built.scoreText || "done"}) & opened email to your teacher! Your Answer Key is now unlocked below.\`, "ok"); }
+          });
+        }
+      }
+      setModalStatus("Automatic email could not connect: " + (e && e.message ? e.message : e), "err");
+    } finally { setModalBusy(false); }
+  });
+
+  async function handleWebmailSend(serviceName, linkKey) {
+    if (!getTeacherEmail()) {
+      setModalStatus("No teacher email is configured yet. Students: use your teacher's class link. Teachers: press Ctrl+Shift+E (or Cmd+Shift+E on Mac) to set your email.", "err");
+      return;
+    }
+    const win = openPendingComposeWindow(serviceName);
+    setModalBusy(true); clearFallbacks();
+    setModalStatus("Checking your answers & building completed PDF…");
+    try {
+      const { doc, name, scoreText, pdfSkipped } = await buildCheckedStudentPdf();
+      if (doc) doc.save(name);
+      const links = buildEmailLinks(emailPayload(name, scoreText, false));
+      unlockAnswersAfterEmail();
+      const opened = !!(win && !win.closed);
+      if (opened) { try { win.location.href = links[linkKey]; } catch (e2) {} }
+      const pdfNote = pdfSkipped ? " (PDF download is unavailable in offline/preview mode — download the HTML file to save PDFs.)" : \` & saved "\${name}"\`;
+      setModalStatus(
+        opened
+          ? \`Checked (\${scoreText || "done"})\${pdfNote}. Opened \${serviceName} to your teacher! Your checked work and Answer Key are now unlocked below.\`
+          : \`Checked (\${scoreText || "done"})\${pdfNote}. Click "Open \${serviceName}" below to launch your pre-filled email. Your Answer Key is unlocked below.\`,
+        "ok"
+      );
+      showFallbackLinks(links, pdfSkipped ? "Click below to open a pre-filled email with your score summary:" : \`Need to open your email again or use a different email app? Attach "\${name}" and click Send:\`);
+    } catch (e) {
+      try { if (win && !win.closed) win.close(); } catch (e2) {}
+      setModalStatus("Could not check work: " + (e && e.message ? e.message : e), "err");
+    } finally { setModalBusy(false); }
+  }
+  $("t-gmail").addEventListener("click", () => handleWebmailSend("Gmail", "gmailUrl"));
+  $("t-outlook").addEventListener("click", () => handleWebmailSend("Outlook Web", "outlookUrl"));
+  $("t-mailto").addEventListener("click", async () => {
+    if (!getTeacherEmail()) {
+      setModalStatus("No teacher email is configured yet. Students: use your teacher's class link. Teachers: press Ctrl+Shift+E (or Cmd+Shift+E on Mac) to set your email.", "err");
+      return;
+    }
+    setModalBusy(true); clearFallbacks();
+    setModalStatus("Checking your answers & building completed PDF…");
+    try {
+      const { doc, name, scoreText, pdfSkipped } = await buildCheckedStudentPdf();
+      if (doc) doc.save(name);
+      const links = buildEmailLinks(emailPayload(name, scoreText, false));
+      unlockAnswersAfterEmail();
+      const pdfNote = pdfSkipped ? " (PDF download unavailable in offline/preview mode)" : \` & saved "\${name}"\`;
+      setModalStatus(\`Checked (\${scoreText || "done"})\${pdfNote}. Opening your default Mail app! Your checked work and Answer Key are now unlocked below.\`, "ok");
+      showFallbackLinks(links, pdfSkipped ? "No Mail app opened? Use Gmail or Outlook Web below:" : \`If no desktop Mail app opened, click Gmail or Outlook Web below and attach "\${name}":\`);
+      setTimeout(() => triggerMailtoLink(links.mailtoHref), 450);
+    } catch (e) { setModalStatus("Could not check work: " + (e && e.message ? e.message : e), "err"); }
+    finally { setModalBusy(false); }
+  });
+  $("t-share").addEventListener("click", async () => {
+    if (!getTeacherEmail()) {
+      setModalStatus("No teacher email is configured yet. Students: use your teacher's class link. Teachers: press Ctrl+Shift+E (or Cmd+Shift+E on Mac) to set your email.", "err");
+      return;
+    }
+    setModalBusy(true); clearFallbacks();
+    setModalStatus("Checking your answers & building completed PDF…");
+    let built = null;
+    try {
+      built = await buildCheckedStudentPdf();
+      const em = emailPayload(built.name, built.scoreText, true);
+      await navigator.share({ title: em.subject, text: em.body, files: [built.file] });
+      unlockAnswersAfterEmail();
+      setModalStatus(\`Checked (\${built.scoreText || "done"}) & shared PDF to your teacher! Your Answer Key is now unlocked below.\`, "ok");
+    } catch (e) {
+      const p = activeStudentPaper(); if (p) FI.clearChecks(p); setScore(null);
+      if (e && e.name === "AbortError") setModalStatus("Email share canceled — complete emailing to your teacher to check your work and unlock the Answer Key.");
+      else if (built && e && e.name === "NotAllowedError") {
+        const links = buildEmailLinks(emailPayload(built.name, built.scoreText, false));
+        setModalStatus("Your PDF is ready! Tap 'Tap Now to Share PDF' below to send it (or choose Gmail / Outlook / Mail App).");
+        showFallbackLinks(links, "Ready to share with a fresh tap:", {
+          onRetryShare: async () => {
+            try {
+              const emShare = emailPayload(built.name, built.scoreText, true);
+              await navigator.share({ title: emShare.subject, text: emShare.body, files: [built.file] });
+              unlockAnswersAfterEmail(); clearFallbacks();
+              setModalStatus(\`Checked (\${built.scoreText || "done"}) & shared PDF to your teacher! Your Answer Key is now unlocked below.\`, "ok");
+            } catch (e2) { setModalStatus("Share canceled or unavailable. Use Gmail, Outlook, or Mail App below.", "err"); }
+          },
+          onLinkClick: () => { if (built.doc) built.doc.save(built.name); unlockAnswersAfterEmail(); setModalStatus(\`Checked (\${built.scoreText || "done"}) & saved "\${built.name}". Attach it in your email and click Send! Your Answer Key is now unlocked below.\`, "ok"); }
+        });
+      } else setModalStatus("Share failed: " + (e && e.message ? e.message : e), "err");
+    } finally { setModalBusy(false); }
+  });
+
+  // ---- Hidden Teacher Email Settings shortcut (Ctrl+Shift+E or Cmd+Shift+E)
+  const cfgModal = $("teacher-cfg-modal"), cfgInput = $("tcfg-email"), cfgUrl = $("tcfg-url"), cfgStat = $("tcfg-status");
+  function openTeacherCfg() {
+    cfgInput.value = getTeacherEmail(); cfgUrl.value = getSubmitUrl();
+    cfgStat.className = "tm-status"; cfgStat.textContent = "";
+    if (typeof cfgModal.showModal === "function") cfgModal.showModal(); else cfgModal.setAttribute("open", "");
+    cfgInput.focus(); cfgInput.select();
+  }
+  window.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "e") { e.preventDefault(); openTeacherCfg(); } });
+  $("tcfg-close").addEventListener("click", () => { if (cfgModal.close) cfgModal.close(); else cfgModal.removeAttribute("open"); });
+  cfgModal.addEventListener("click", e => { if (e.target === cfgModal) { if (cfgModal.close) cfgModal.close(); else cfgModal.removeAttribute("open"); } });
+  $("tcfg-save").addEventListener("click", () => {
+    const em = cfgInput.value.trim(), url = cfgUrl.value.trim();
+    if (!em || !em.includes("@")) { cfgStat.className = "tm-status err"; cfgStat.textContent = "Enter a valid email address."; return; }
+    if (url && !/^https?:\\/\\//i.test(url)) { cfgStat.className = "tm-status err"; cfgStat.textContent = "Web App URL must start with https://"; return; }
+    try {
+      localStorage.setItem(TEACHER_STORE_KEY, em);
+      if (url) localStorage.setItem(TEACHER_SUBMIT_STORE_KEY, url);
+      else if (getFileDefaultSubmitUrl()) localStorage.setItem(TEACHER_SUBMIT_STORE_KEY, "");
+      else localStorage.removeItem(TEACHER_SUBMIT_STORE_KEY);
+    } catch (e) {}
+    if (tModal.open) { setModalStatus(""); clearFallbacks(); syncTeacherModalMode(); }
+    cfgStat.className = "tm-status ok";
+    cfgStat.textContent = url ? "Saved email & 1-click automatic PDF emailer URL for this browser! (Students still never see them.)" : "Saved teacher email for this browser! (Students still never see it.)";
+  });
+  $("tcfg-reset").addEventListener("click", () => {
+    try { localStorage.removeItem(TEACHER_STORE_KEY); localStorage.removeItem(TEACHER_SUBMIT_STORE_KEY); } catch (e) {}
+    cfgInput.value = getFileDefaultTeacherEmail(); cfgUrl.value = getFileDefaultSubmitUrl();
+    if (tModal.open) { setModalStatus(""); clearFallbacks(); syncTeacherModalMode(); }
+    cfgStat.className = "tm-status ok"; cfgStat.textContent = "Reset to the default settings in this file.";
+  });
+  $("tcfg-link").addEventListener("click", async () => {
+    const em = cfgInput.value.trim(), url = cfgUrl.value.trim();
+    if (!em || !em.includes("@")) { cfgStat.className = "tm-status err"; cfgStat.textContent = "Enter a valid email address first."; return; }
+    if (url && !/^https?:\\/\\//i.test(url)) { cfgStat.className = "tm-status err"; cfgStat.textContent = "Web App URL must start with https://"; return; }
+    const u = new URL(location.href); u.searchParams.set("t", b64uEncode(em));
+    if (url) u.searchParams.set("u", b64uEncode(url)); else u.searchParams.delete("u");
+    const link = u.toString();
+    try { await navigator.clipboard.writeText(link); cfgStat.className = "tm-status ok"; cfgStat.textContent = "Copied hidden class link to clipboard!"; }
+    catch (e) { cfgStat.className = "tm-status ok"; cfgStat.textContent = "Class link: " + link; }
+  });
+  $("tcfg-copy-gs").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(APPS_SCRIPT_CODE); cfgStat.className = "tm-status ok"; cfgStat.textContent = "Copied Google Apps Script code to clipboard! Paste it at script.google.com."; }
+    catch (e) {
+      const ta = document.createElement("textarea"); ta.value = APPS_SCRIPT_CODE; ta.style.cssText = "position:fixed;left:-9999px";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); cfgStat.className = "tm-status ok"; cfgStat.textContent = "Copied Google Apps Script code to clipboard!"; }
+      catch (e2) { cfgStat.className = "tm-status err"; cfgStat.textContent = "Could not access clipboard — open teacher_email_script.gs instead."; }
+      ta.remove();
+    }
+  });
+
+  const start = (location.hash || "").slice(1);
+  choose(ready.has(start) ? start : [...ready].find(c => c.startsWith("${grade}.NS")) || [...ready][0]);
+})();
+</script>
+</body></html>`;
+
+  fs.writeFileSync(outPath, html, "utf8");
+  console.log(`Wrote ${outPath} (${(html.length / 1024).toFixed(1)} KB)`);
+
+  // ---- Automated Node VM verification across all codes × 7 versions × 3 levels
+  const sandbox = { console };
+  vm.createContext(sandbox);
+  vm.runInContext(engineBundle + "\n" + indexDataJs + "\nthis.SOL_INDEX = SOL_INDEX;", sandbox);
+  const ENG = sandbox[globalName];
+  const SOL_INDEX = sandbox.SOL_INDEX;
+
+  const regCodes = Object.keys(ENG.CODES);
+  const idxCodes = SOL_INDEX.codes.map(c => c.code);
+  console.log(`[Grade ${grade}] Registered: ${regCodes.length}, Indexed: ${idxCodes.length}`);
+  const missing = idxCodes.filter(c => !ENG.CODES[c]);
+  const extra = regCodes.filter(c => !idxCodes.includes(c));
+  if (missing.length || extra.length) {
+    console.error(`[Grade ${grade}] CODE MISMATCH!`, { missing, extra });
+    process.exit(1);
+  }
+
+  let totalSheets = 0;
+  const errors = [];
+  for (const code of idxCodes) {
+    for (const ver of ["A", "B", "C", "Z", "AA", "AZ", "ZZ"]) {
+      try {
+        const res = ENG.makeVersion(code, ver);
+        for (const lvl of [1, 2, 3]) {
+          if (!res.sheets[lvl] || res.sheets[lvl].length !== 2) errors.push(`${code} ${ver} L${lvl}: missing student/key pair`);
+          if (!res.plain[lvl] || res.plain[lvl].length === 0) errors.push(`${code} ${ver} L${lvl}: empty plain-text table`);
+          for (const htmlPage of res.sheets[lvl]) {
+            if (htmlPage.includes("NaN") || htmlPage.includes("undefined")) errors.push(`${code} ${ver} L${lvl}: contains NaN or undefined!`);
+          }
+          totalSheets++;
+        }
+      } catch (e) {
+        errors.push(`${code} ${ver}: ${e.message}`);
+      }
+    }
+  }
+  if (errors.length) {
+    console.error(`[Grade ${grade}] ERRORS FOUND (${errors.length}):`, errors.slice(0, 25));
+    process.exit(1);
+  }
+  console.log(`[Grade ${grade}] PASS! Verified all ${idxCodes.length} codes × 7 versions (A,B,C,Z,AA,AZ,ZZ) × 3 levels = ${totalSheets} sheet pairs (${totalSheets * 2} pages), zero errors, zero NaN/undefined!`);
+}
+
+module.exports = { buildGradeHtml };

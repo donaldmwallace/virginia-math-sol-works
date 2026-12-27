@@ -1,0 +1,86 @@
+const SOL_INDEX = {
+  domains: {
+    NS: "Number and Number Sense",
+    CE: "Computation and Estimation",
+    MG: "Measurement and Geometry",
+    PS: "Probability and Statistics",
+    PFA: "Patterns, Functions, and Algebra"
+  },
+  codes: [
+    // 3.NS (21 codes)
+    { code: "3.NS.1", strand: "NS", desc: "Place value of whole numbers up to six digits", plain: "Read, write, identify digit values, and compose/decompose whole numbers up to 999,999." },
+    { code: "3.NS.1.a", strand: "NS", desc: "Read and write six-digit whole numbers in standard, expanded, and word form", plain: "Convert 4- to 6-digit numbers between standard, expanded, and word form." },
+    { code: "3.NS.1.b", strand: "NS", desc: "Identify place and value of each digit in a six-digit whole number", plain: "Determine place name and value up to hundred thousands." },
+    { code: "3.NS.1.c", strand: "NS", desc: "Compose and decompose numbers up to 9,999 in multiple ways", plain: "Regroup thousands, hundreds, tens, and ones in equivalent ways." },
+    { code: "3.NS.2", strand: "NS", desc: "Compare and order whole numbers up to 9,999", plain: "Compare two numbers with >, <, =, ≠ and order up to three whole numbers." },
+    { code: "3.NS.2.a", strand: "NS", desc: "Compare two whole numbers (≤ 9,999) using words and symbols", plain: "Use >, <, =, ≠ to compare whole numbers up to 9,999." },
+    { code: "3.NS.2.b", strand: "NS", desc: "Order up to three whole numbers (≤ 9,999)", plain: "Order sets of three numbers from least to greatest or greatest to least." },
+    { code: "3.NS.3", strand: "NS", desc: "Represent, decompose, compare, and find equivalent fractions", plain: "Fractions and mixed numbers with denominators 2, 3, 4, 5, 6, 8, and 10." },
+    { code: "3.NS.3.a", strand: "NS", desc: "Represent and name fractions and mixed numbers with area, length, set models", plain: "Identify and model proper, improper, and mixed fractions." },
+    { code: "3.NS.3.b", strand: "NS", desc: "Identify a fraction as a sum of unit fractions", plain: "Write fractions from models as sums of unit fractions." },
+    { code: "3.NS.3.c", strand: "NS", desc: "Name fractions greater than 1 as improper fractions and mixed numbers", plain: "Count fractional parts greater than one whole." },
+    { code: "3.NS.3.d", strand: "NS", desc: "Compose and decompose fractions in multiple ways with models", plain: "Break apart and build fractions using visual models." },
+    { code: "3.NS.3.e", strand: "NS", desc: "Compare fractions to benchmarks 0, 1/2, and 1", plain: "Use benchmarks 0, 1/2, and 1 to reason about fraction size." },
+    { code: "3.NS.3.f", strand: "NS", desc: "Compare fractions and mixed numbers with like numerators", plain: "Compare fractions with the same numerator using piece sizes." },
+    { code: "3.NS.3.g", strand: "NS", desc: "Compare fractions and mixed numbers with like denominators", plain: "Compare fractions sharing the same denominator." },
+    { code: "3.NS.3.h", strand: "NS", desc: "Represent equivalent fractions (denominators 2,3,4,5,6,8,10)", plain: "Identify equivalent fractions with bars, circles, and number lines." },
+    { code: "3.NS.4", strand: "NS", desc: "Count, compare, represent, and make change up to $5.00", plain: "Solve money problems with bills and coins up to $5.00." },
+    { code: "3.NS.4.a", strand: "NS", desc: "Determine the value of bills and coins totaling $5.00 or less", plain: "Count mixed collections of bills and coins up to $5.00." },
+    { code: "3.NS.4.b", strand: "NS", desc: "Construct a set of bills and coins for an amount up to $5.00", plain: "Choose or build coin/bill combinations for a target money amount." },
+    { code: "3.NS.4.c", strand: "NS", desc: "Compare two sets of money up to $5.00 using >, <, =", plain: "Count and compare two collections of bills and coins." },
+    { code: "3.NS.4.d", strand: "NS", desc: "Make change from $5.00 or less in contextual problems", plain: "Count on or count back to find change from $5.00 or less." },
+
+    // 3.CE (14 codes)
+    { code: "3.CE.1", strand: "CE", desc: "Estimate, add, and subtract whole numbers up to 1,000", plain: "Estimation, standard algorithms, equality/inequality, and word problems within 1,000." },
+    { code: "3.CE.1.a", strand: "CE", desc: "Determine whether an estimate or exact answer is appropriate", plain: "Decide when estimation vs. exact computation fits a story problem." },
+    { code: "3.CE.1.b", strand: "CE", desc: "Estimate sums and differences within 1,000", plain: "Round to nearest ten or hundred and use compatible numbers to estimate." },
+    { code: "3.CE.1.c", strand: "CE", desc: "Add and subtract whole numbers up to 1,000", plain: "Solve 3-digit addition and subtraction with and without regrouping." },
+    { code: "3.CE.1.d", strand: "CE", desc: "Use = and ≠ to compare addition and subtraction expressions", plain: "Identify equal and not-equal expressions." },
+    { code: "3.CE.1.e", strand: "CE", desc: "Single-step and multistep + / − word problems within 1,000", plain: "Solve real-world 1-step and 2-step addition/subtraction stories." },
+    { code: "3.CE.2", strand: "CE", desc: "Multiplication and division facts through 10 × 10 and word problems", plain: "Arrays, equal groups, fact families, strategies, automaticity, and word problems." },
+    { code: "3.CE.2.a", strand: "CE", desc: "Represent multiplication and division through 10 × 10 with models", plain: "Connect equal groups, arrays, and number lines to × and ÷." },
+    { code: "3.CE.2.b", strand: "CE", desc: "Write related multiplication and division fact families", plain: "Use inverse relationships to write all four related facts." },
+    { code: "3.CE.2.c", strand: "CE", desc: "Apply properties and strategies for multiplication and division", plain: "Use commutative, associative, distributive, zero, and identity properties." },
+    { code: "3.CE.2.d", strand: "CE", desc: "Demonstrate fluency with multiplication and missing-factor facts to 10×10", plain: "Find missing factors and apply reasoning strategies." },
+    { code: "3.CE.2.e", strand: "CE", desc: "Single-step contextual word problems using × and ÷ through 10 × 10", plain: "Solve real-world equal-group and sharing problems." },
+    { code: "3.CE.2.f", strand: "CE", desc: "Recall multiplication and division facts through 10 × 10 with automaticity", plain: "Practice mixed multiplication and division facts through 10 × 10." },
+    { code: "3.CE.2.g", strand: "CE", desc: "Create equations representing equivalent × / ÷ expressions", plain: "Balance equations using multiplication and division facts." },
+
+    // 3.MG (19 codes)
+    { code: "3.MG.1", strand: "MG", desc: "Estimate and measure length, weight/mass, and liquid volume", plain: "U.S. Customary and metric measurement to nearest half or whole unit." },
+    { code: "3.MG.1.a", strand: "MG", desc: "Choose appropriate units and decide estimate vs. exact measurement", plain: "Pick inches/feet/yards, cm/m, pounds/kg, cups/pints/quarts/gallons/liters." },
+    { code: "3.MG.1.b", strand: "MG", desc: "Measure length (nearest 1/2 in, cm), weight (lb, kg), liquid volume", plain: "Read rulers to nearest half-inch and centimeter, scales, and beakers." },
+    { code: "3.MG.1.c", strand: "MG", desc: "Compare measurement estimates with actual measurements", plain: "Check how close an estimate is to an actual length, weight, or volume." },
+    { code: "3.MG.2", strand: "MG", desc: "Estimate and solve problems involving area and perimeter", plain: "Count square units for area and measure/add sides for perimeter." },
+    { code: "3.MG.2.a", strand: "MG", desc: "Describe and find area by counting square units", plain: "Determine area of gridded figures and contextual surfaces." },
+    { code: "3.MG.2.b", strand: "MG", desc: "Describe and find perimeter of polygons (up to 6 sides)", plain: "Add side lengths to find the distance around polygons." },
+    { code: "3.MG.3", strand: "MG", desc: "Tell time to the nearest minute and elapsed time in 1-hour increments", plain: "Analog and digital clocks to the minute, plus 1-hour elapsed time problems." },
+    { code: "3.MG.3.a", strand: "MG", desc: "Tell and write time to the nearest minute (analog & digital)", plain: "Read analog clocks and write exact times to the minute." },
+    { code: "3.MG.3.b", strand: "MG", desc: "Match written times to analog and digital clocks", plain: "Connect written times, digital displays, and clock faces." },
+    { code: "3.MG.3.c", strand: "MG", desc: "Single-step elapsed time word problems in 1-hour increments", plain: "Find elapsed hours, ending time, or starting time within a.m. or p.m." },
+    { code: "3.MG.4", strand: "MG", desc: "Identify, classify, compare, combine, and subdivide polygons", plain: "Triangles, quadrilaterals, pentagons, hexagons, and octagons." },
+    { code: "3.MG.4.a", strand: "MG", desc: "Describe a polygon (closed plane figure with ≥ 3 straight sides)", plain: "Identify the defining features of polygons." },
+    { code: "3.MG.4.b", strand: "MG", desc: "Classify figures as polygons or not polygons", plain: "Distinguish polygons from open shapes, curved shapes, and crossing lines." },
+    { code: "3.MG.4.c", strand: "MG", desc: "Identify triangles, quadrilaterals, pentagons, hexagons, octagons", plain: "Name polygons by counting sides and vertices in any orientation." },
+    { code: "3.MG.4.d", strand: "MG", desc: "Identify real-world examples of polygons", plain: "Match everyday objects (stop signs, tiles, pennants) to polygon names." },
+    { code: "3.MG.4.e", strand: "MG", desc: "Classify and compare polygons by sides and vertices", plain: "Compare and sort polygons by attributes." },
+    { code: "3.MG.4.f", strand: "MG", desc: "Combine up to three 3- or 4-sided polygons and name the new polygon", plain: "Compose triangles and quadrilaterals into larger polygons." },
+    { code: "3.MG.4.g", strand: "MG", desc: "Subdivide a 3- or 4-sided polygon into up to 3 parts and name them", plain: "Split triangles and quadrilaterals into smaller polygons." },
+
+    // 3.PS (6 codes)
+    { code: "3.PS.1", strand: "PS", desc: "Data cycle with pictographs and bar graphs (scales 1, 2, 5, 10)", plain: "Formulate questions, organize data, build scaled graphs, and solve 1- and 2-step problems." },
+    { code: "3.PS.1.a", strand: "PS", desc: "Formulate questions that require collecting data", plain: "Choose good survey questions for categorical data." },
+    { code: "3.PS.1.b", strand: "PS", desc: "Collect and organize data (≤ 30 points, ≤ 8 categories)", plain: "Read tally charts and frequency tables." },
+    { code: "3.PS.1.c", strand: "PS", desc: "Organize and represent data in scaled pictographs (key 1, 2, 5, 10)", plain: "Build and decode pictographs with scaled symbol keys." },
+    { code: "3.PS.1.d", strand: "PS", desc: "Organize and represent data in scaled bar graphs (scale 1, 2, 5, 10)", plain: "Build interactive scaled bar graphs from tables." },
+    { code: "3.PS.1.e", strand: "PS", desc: "Analyze pictographs and bar graphs; solve 1- and 2-step problems", plain: "Find greatest/least, make predictions, and solve +/− problems from graphs." },
+
+    // 3.PFA (6 codes)
+    { code: "3.PFA.1", strand: "PFA", desc: "Increasing and decreasing patterns (+ and − of whole numbers)", plain: "Identify, extend, create, connect, and apply addition/subtraction patterns." },
+    { code: "3.PFA.1.a", strand: "PFA", desc: "Identify and describe increasing and decreasing patterns", plain: "Describe whether a pattern grows or shrinks and by how much." },
+    { code: "3.PFA.1.b", strand: "PFA", desc: "Analyze patterns to extend or find missing terms", plain: "Generalize rules to fill in missing terms in sequences." },
+    { code: "3.PFA.1.c", strand: "PFA", desc: "Solve contextual problems using patterns", plain: "Apply growing/shrinking patterns in real-world stories." },
+    { code: "3.PFA.1.d", strand: "PFA", desc: "Create increasing and decreasing patterns from a rule", plain: "Build sequences on number lines and lists from a starting number and rule." },
+    { code: "3.PFA.1.e", strand: "PFA", desc: "Connect two different representations of the same pattern", plain: "Match visual/table/number-line patterns that share the same rule." }
+  ]
+};

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math skill trees, grades 1 to 6</title>
+<meta name="claude:search" content="Six trees showing the 2023 Virginia math Standards of Learning for grades 1 to 6. The trunk is the grade, boughs are strands, branches are standards, stems are lettered skills and leaves are single skills. Pick a grade and a bough, then tap a skill to grow it from bud to full leaf. Bright trees on a deep green ground. Also a standards map or skill tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101a13);--ink:light-dark(#14261a,#edf5ea);--soft:light-dark(#4b5f51,#a9bcae);--line:light-dark(#d5dfd3,#2c3d30);--deep:#0f3d2a;--bud:#ff7a4d;--grow:#e3ec86;--full:#6fd04a;--wood:#c79a6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--bud);outline-offset:2px}
+.w{max-width:1080px;margin:auto;padding-inline:16px}
+.s0{fill:var(--bud)}.s1{fill:var(--grow)}.s2{fill:var(--full)}
+.limb{fill:none;stroke:var(--wood);stroke-linecap:round}.trunk{fill:var(--wood)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--deep);color:#fff;padding:24px 0 20px}
+h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:8px 0 0;max-width:62ch;color:#d5e8d9}
+#forest{display:flex;align-items:flex-end;margin:16px 0 0}
+#forest button{padding:0 0 6px;border-bottom:4px solid transparent;font-weight:600;font-size:14px;color:#fff;display:flex;flex-direction:column;align-items:center}
+#forest button[aria-pressed=true]{border-color:var(--bud)}
+#forest svg{display:block;width:100%}
+#top{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:20px}
+#big{width:100%;max-width:560px;display:block;margin:auto}
+#big .bough{cursor:pointer;transition:opacity .2s}
+#big text{fill:#fff;font:600 14px Figtree,sans-serif}
+h2{font-size:28px}
+#student-banner{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);color:#e3ec86;font-size:13px;font-weight:600}
+#count{margin:4px 0 0;font-weight:600;color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:8px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+#sample{margin-top:12px;font-size:14px}
+.btn{border:1px solid currentColor;border-radius:8px;padding:6px 14px;margin:8px 8px 0 0}
+.btn:hover{background:rgba(255,255,255,.1)}
+[hidden]{display:none!important}
+@media(min-width:800px){#top{grid-template-columns:3fr 2fr;align-items:center;gap:32px}}
+</style>
+<header><div class="w">
+<h1>Math skill trees, grades 1 to 6</h1>
+<p>Each trunk is a grade. Boughs are strands, branches are standards, stems are lettered skills, and leaves are single skills.</p>
+<div id="forest" role="group" aria-label="Pick a grade"></div>
+<div id="top">
+<svg id="big" viewBox="-12 0 404 345" role="img"></svg>
+<div>
+<div id="student-banner" hidden></div>
+<h2 id="gt"></h2><p id="count" aria-live="polite" aria-atomic="true"></p>
+<div class="key"><span><svg width="18" height="10" viewBox="-9 -5 18 10"><ellipse class="s0" rx="3.5" ry="3"/></svg>Bud: not started</span><span><svg width="18" height="10" viewBox="-9 -5 18 10"><ellipse class="s1" rx="6" ry="3.4"/></svg>Growing</span><span><svg width="18" height="10" viewBox="-9 -5 18 10"><ellipse class="s2" rx="9" ry="4.6"/></svg>Full leaf: mastered</span></div>
+<div id="sample"><div>This progress is made up. Taps are not kept until you start your own trees.</div><button class="btn" id="start">Start my own trees</button><button class="btn" id="open-io-sample">Import / Export AI JSON</button></div>
+<div id="tools" hidden><button class="btn" id="bare">Set this grade to buds</button><button class="btn" id="undo" hidden>Undo</button><button class="btn" id="open-io">Import / Export AI JSON</button></div>
+</div></div></div></header>
+<style>
+#boughs{display:flex;flex-wrap:wrap;gap:8px;padding-block:20px 4px}
+#boughs button{border:1px solid var(--line);border-radius:8px;padding:6px 14px}
+#boughs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:600}
+#list{columns:2 340px;column-gap:40px;padding-bottom:24px}
+#list section{break-inside:avoid;padding-top:20px}
+h3{font-size:20px;margin-bottom:6px}
+.row-wrap{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;flex:1;text-align:left;padding:6px 0}
+.row i{flex:none;width:36px;height:28px;border-radius:8px;background:var(--deep);display:grid;place-items:center}
+.row b{font-weight:400;flex:1}.row em{font-style:normal;font-size:14px;color:var(--soft)}
+.prac{flex:none;font-size:12.5px;font-weight:600;color:var(--deep);border:1px solid var(--line);border-radius:7px;padding:4px 9px;text-decoration:none;white-space:nowrap}
+.prac:hover{background:var(--deep);color:#fff;border-color:var(--deep)}
+@media (prefers-color-scheme:dark){.prac{color:#a9e696;border-color:#2c3d30}.prac:hover{background:#6fd04a;color:#0f3d2a;border-color:#6fd04a}}
+dialog#io-modal{width:min(560px,calc(100vw - 24px));border:1px solid var(--line);border-radius:14px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 18px 48px rgba(0,0,0,.3)}
+dialog#io-modal::backdrop{background:rgba(10,20,14,.55);backdrop-filter:blur(2px)}
+.io-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.io-hd h3{margin:0;font-size:18px}
+.io-bd{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.io-bd label{font-size:12.5px;font-weight:600;color:var(--soft)}
+.io-bd input,.io-bd textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+.io-bd input{font-family:inherit}
+.io-btns{display:flex;flex-wrap:wrap;gap:8px}
+.io-btn{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:600;min-height:38px}
+.io-btn.pri{background:var(--deep);color:#fff;border-color:var(--deep)}
+.io-msg{font-size:13px;min-height:1.3em;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:16px 0 32px;font-size:14px;color:var(--soft)}
+footer p{max-width:70ch;margin:0 0 8px}footer a{color:inherit}
+</style>
+<main class="w"><div id="boughs" role="group" aria-label="Pick a bough"></div><div id="list"></div></main>
+<dialog id="io-modal" aria-labelledby="io-title">
+  <div class="io-hd"><h3 id="io-title">Import / Export Student Skill Tree (AI JSON)</h3><button type="button" class="io-btn" id="io-close" aria-label="Close">×</button></div>
+  <div class="io-bd">
+    <p style="margin:0;font-size:13.5px;color:var(--soft)">Paste JSON generated by AI from student worksheet results (accepts either leaf IDs like <code>"5.NS.1a": 2</code> or SOL codes like <code>"5.NS.1.a": 2</code>; values: <code>0</code>=Bud, <code>1</code>=Growing, <code>2</code>=Full leaf).</p>
+    <div><label for="io-student">Student Name (optional)</label><input id="io-student" type="text" placeholder="e.g., Maya Smith"></div>
+    <div><label for="io-json">Progress JSON</label><textarea id="io-json" rows="7" spellcheck="false" placeholder='{"student":"Maya Smith","grade":5,"skills":{"5.NS.1.a":2,"5.NS.1.b":1}}'></textarea></div>
+    <div class="io-btns">
+      <button type="button" class="io-btn pri" id="io-apply">Apply JSON to Tree</button>
+      <button type="button" class="io-btn" id="io-copy-json">Copy Current JSON</button>
+      <button type="button" class="io-btn" id="io-copy-link">Copy Shareable Tree Link</button>
+    </div>
+    <div class="io-msg" id="io-msg" role="status"></div>
+  </div>
+</dialog>
+<footer><div class="w"><p>Skill names are shortened. Check the wording against the <a href="https://www.doe.virginia.gov/home/showpublisheddocument/48570/638741649713570000">2023 Virginia Mathematics Standards of Learning</a> before using it in a formal document.</p><p>Your own trees are kept only in this browser on this device unless shared via an AI-generated link or JSON export. Do not rely on local browser storage alone as a permanent student record.</p></div></footer>
+<script>
+{
+// One line per standard: code|topic|skills. A skill written "Stem>x/y/z" is one stem with several leaves.
+const RAW=`
+1.NS.1|Counting to 120|Count forward;Count backward from 30;Count by 5s and 10s;Count by 2s;Group into tens and ones;Name penny, nickel, dime;Count coins to 100 cents
+1.NS.2|Represent and compare numbers|Read and write 0 to 120;Estimate how many;Show tens and ones;Describe tens and ones;Compare with symbols;Order three sets
+1.NS.3|Halves and fourths|Share equally by 2 or 4;Name halves and fourths;Justify equal parts
+1.CE.1|Add and subtract to 20|Parts and wholes to 10;Strategies within 10;Recall facts within 10;Parts and wholes to 20;Strategies within 20;Story problems within 20;Find the unknown to make 10 or 20;Use plus and minus signs;Equal sign as balance;Show expressions not equal;Model equal expressions;Write an equation for a story
+1.MG.1|Nonstandard measurement|Measure and compare>length/weight/volume;Measure with two different units
+1.MG.2|Plane figures|Describe sides, vertices, angles;Sort figures;Draw figures;Find figures around you;Recognize right angles;Build larger figures
+1.MG.3|Time and calendar|Identify clocks and calendars;Describe units on a clock;Tell time to the half-hour;Place the hour hand;Place the minute hand;Match digital and analog;Name dates on a calendar;Use ordinals for dates;Find dates before and after
+1.PS.1|Data in graphs and tables|Sort objects;Label the groups;Ask data questions;Collect data;Tally data;Make graphs and tables;Analyze data>ask and answer questions/draw conclusions
+1.PFA.1|Patterns|Identify patterns;Extend patterns;Create patterns;Transfer patterns
+2.NS.1|Counting to 200|Count by 2s to 50;Count by 5s, 10s, 25s;Justify the next number;Count by 100s to 1,000;Count back by 10s;Justify counting back;Estimate size to 1,000;Show even numbers;Show odd numbers;Decide even or odd
+2.NS.2|Place value to 999|Write numbers from models;Read and write three digits;Place and value of digits;Explain ten-to-one;Compose and decompose to 200;Place on a number line;Compare to 999;Order up to three numbers
+2.NS.3|Fractions|Fractions as equal parts;Relate part size to number of parts;Build wholes from parts;Count unit fractions;Show fractions>with region models/with length models/with set models;Compare unit fractions
+2.NS.4|Money to $2.00|Quarter and equivalent coins;Count coins and bills;Build an amount;Write with ¢ and $
+2.CE.1|Add and subtract to 100|Estimate;Add and subtract to 100;Solve story problems;Strategies within 20;Recall facts within 20;Use addition properties;Find missing numbers;Write fact families;Describe the not-equal sign;Show equal and not equal
+2.MG.1|Standard measurement|Choose the tool>for length/for weight/for volume;Measure>to the nearest inch/to the nearest pound/to the nearest cup
+2.MG.2|Time to five minutes|Know minutes and hours;Choose time units;Tell time to five minutes;Match times to clocks
+2.MG.3|Symmetry|Show lines of symmetry;Create symmetrical figures;Describe halves as congruent
+2.MG.4|Plane and solid figures|Trace faces of solids;Compare models and nets;Name solids;Compare plane and solid
+2.PS.1|Pictographs and bar graphs|Ask data questions;Collect data;Make pictographs;Make bar graphs;Analyze data>ask and answer questions/conclude and predict
+2.PFA.1|Patterns|Identify patterns;Extend patterns;Create patterns;Transfer and explain patterns
+3.NS.1|Place value to six digits|Read and write six digits;Place and value of digits;Compose and decompose to 9,999
+3.NS.2|Compare whole numbers|Compare to 9,999;Order up to three numbers
+3.NS.3|Fractions and mixed numbers|Name fractions>with area models/with length models/with set models;Write as unit fractions;Improper to mixed numbers;Compose and decompose;Compare to 0, ½ and 1;Compare like numerators;Compare like denominators;Model equivalent fractions
+3.NS.4|Money to $5.00|Value of bills and coins;Build an amount;Compare two sets;Make change
+3.CE.1|Add and subtract to 1,000|Estimate or exact;Estimate;Add and subtract;Use equal and not equal;Solve story problems
+3.CE.2|Multiply and divide|Model both operations;Write related facts;Apply strategies;Build fact fluency;Solve story problems;Recall facts to 10 × 10;Write equal expressions
+3.MG.1|Length, mass, volume|Estimate or exact, and unit;Estimate and measure>length/weight or mass/liquid volume;Compare estimate with actual
+3.MG.2|Area and perimeter|Area>describe it in context/count square units;Perimeter>describe it in context/measure it/find it from side lengths
+3.MG.3|Time|Tell time to the minute;Match times to clocks;Elapsed time>find the time passed/find the end time/find the start time
+3.MG.4|Polygons|Describe a polygon;Polygon or not;Identify triangles to octagons;Find polygons around you;Classify and compare;Combine polygons;Subdivide polygons
+3.PS.1|Pictographs and bar graphs|Ask data questions;Collect data;Make pictographs;Make bar graphs;Analyze graphs>describe the data/greatest, least, same/make inferences/conclude and predict/solve graph problems
+3.PFA.1|Patterns|Identify patterns;Extend patterns;Solve pattern problems;Create patterns;Connect two forms
+4.NS.1|Place value to nine digits|Read nine digits;Write nine digits;Place and value of digits
+4.NS.2|Compare whole numbers|Compare seven-digit numbers;Order up to four numbers
+4.NS.3|Fractions|Order like denominators;Order like numerators;Compare with benchmarks;Compare with symbols;Show equivalent fractions;Compose and decompose;Division as a fraction
+4.NS.4|Decimals to thousandths|Ten-to-one place value;Represent decimals;Read and write decimals;Place and value of digits;Compare and order
+4.NS.5|Fractions and decimals|Fractions as decimals;Model equivalents;Write equivalents
+4.CE.1|Add and subtract whole numbers|Estimate or exact;Estimate;Add and subtract;Solve multistep problems
+4.CE.2|Multiply and divide|Estimate or exact;Recall facts to 12 × 12;Write equal expressions;Choose equal or not equal;Find factor pairs;Greatest common factor;Multiply>2-digit by 1-digit/3-digit by 1-digit/2-digit by 2-digit;Solve multiplication problems;Divide by one digit;Solve division problems;Interpret remainders
+4.CE.3|Fraction operations|Add and subtract like denominators;Solve fraction problems;Whole number × unit fraction;Inverse property with models
+4.CE.4|Add and subtract decimals|Add and subtract to thousandths;Solve decimal problems
+4.MG.1|Units and conversions|Choose units>for length/for weight or mass/for liquid volume;Estimate and measure>length/weight or mass/liquid volume;Compare estimate with actual;Convert U.S. units>of length/of weight/of liquid volume
+4.MG.2|Elapsed time|Elapsed time>find the time passed/find the end time/find the start time
+4.MG.3|Area and perimeter|Develop the formulas;Rectangles;Squares;Relate area and perimeter;Same perimeter or same area;Solve problems
+4.MG.4|Points, lines, angles|Identify basic figures;Endpoints and vertices;Draw with a straightedge;Parallel and perpendicular lines;Use symbols
+4.MG.5|Quadrilaterals|Define by properties;Points, segments, angles;Parallel and perpendicular sides;Classify>by parallel sides/by perpendicular sides/by congruent sides/by right angles;Mark properties;Name with symbols
+4.MG.6|Plane and solid figures|Identify solids;Describe solids;Compare plane and solid
+4.PS.1|Line graphs|Ask data questions;Collect data;Make line graphs;Analyze line graphs>describe the data/greatest, least, same/make inferences/conclude and predict/solve graph problems
+4.PS.2|Probability|Describe likelihood;Model all outcomes;Write as a fraction;Relate likelihood to numbers;Build a model
+4.PFA.1|Patterns|Identify, extend, create;Find the rule;Create from a rule;Solve pattern problems
+5.NS.1|Fractions and decimals|Fractions as decimals;Decimals as fractions;Match equivalents;Compare and order
+5.NS.2|Prime and composite|Model prime or composite;Classify and compare;Prime factorization to 100
+5.CE.1|Whole numbers|Estimate;Solve multistep problems;Interpret remainders
+5.CE.2|Fractions|Least common denominator;Add and subtract;Solve word problems;Whole number × fraction
+5.CE.3|Decimals|Estimate;Multiply>2-digit by 1-digit/3-digit by 1-digit/2-digit by 2-digit;Divide;Solve multistep problems;Solve division problems
+5.CE.4|Order of operations|Simplify expressions;Identify the order
+5.MG.1|Metric measurement|Choose units>for length/for mass/for liquid volume;Estimate and measure>length/mass/liquid volume;Convert units>of length/of mass/of liquid volume
+5.MG.2|Perimeter, area, volume|Develop triangle area formula;Find right triangle area;Volume as capacity;Develop prism volume formula;Find prism volume;Choose the right measure;Solve problems
+5.MG.3|Angles and triangles|Classify angles;Classify triangles;Read side and angle marks;Compare triangles;Identify angle tools;Measure angles;Angles sum to 180°;Solve angle problems
+5.PS.1|Line and stem-and-leaf plots|Ask data questions;Collect data;Make a line plot;Make a stem-and-leaf plot;Analyze plots>shape and spread/make inferences/greatest, least, same/conclude and predict/solve plot problems
+5.PS.2|Center and spread|Mean as fair share;Find the mean;Find the median;Find the mode;Find the range
+5.PS.3|Probability|Use a sample space;Counting principle
+5.PFA.1|Patterns|Identify and create;Find the rule;Solve problems
+5.PFA.2|Variables and equations|Variable as unknown;Write equations;Write expressions;Write a story problem
+6.NS.1|Fractions, decimals, percents|Percent from models;Decimals and percents;Fractions and percents;Connect all forms;Order rational numbers
+6.NS.2|Integers|Show on a number line;Order integers;Compare with symbols;Absolute value
+6.NS.3|Exponents and squares|Exponent patterns;Perfect square patterns;Justify squares to 400;Powers of 10
+6.CE.1|Fraction operations|Model multiplying and dividing;Multiply and divide;Effect of a fraction under 1;Add and subtract in context;Multiply and divide in context
+6.CE.2|Integer operations|Model operations;Compute with integers;Simplify absolute value;Solve integer problems
+6.MG.1|Circles|Parts of a circle;Relate measures>diameter and radius/radius and circumference/diameter and circumference;Approximate pi;Develop circumference formula;Solve circle problems
+6.MG.2|Triangles and parallelograms|Develop area formulas;Solve perimeter and area problems
+6.MG.3|Coordinate plane|Label axes and quadrants;Locate points;Graph ordered pairs;Name plotted points;Relate coordinates to distance;Draw polygons
+6.MG.4|Congruence|Identify regular polygons;Draw lines of symmetry;Determine congruence;Compare polygons
+6.PS.1|Circle graphs|Ask data questions;Collect data;Check the sample;Make circle graphs;Analyze circle graphs;Compare with other graphs
+6.PS.2|Mean and outliers|Mean as balance point;Effect of changing a value;Identify outliers
+6.PFA.1|Ratios|Represent with ratios;Use ratio notation;Show different comparisons;Describe a ratio in words;Ratio table from a ratio;Ratio table from context
+6.PFA.2|Proportions and unit rates|Identify unit rate;Find missing values;Proportional or not;Build a table or graph;Connect words, tables, graphs
+6.PFA.3|One-step equations|Name the parts;Solve with models;Solve with properties;Confirm solutions;Write equations;Write a matching situation
+6.PFA.4|Inequalities|Two forms from a graph;Write inequalities;Create context or graph;Justify a solution;Identify solution values`;
+const STR={NS:'Number sense',CE:'Computation',MG:'Measurement and geometry',PS:'Probability and statistics',PFA:'Patterns and algebra'};
+const WORDS=['Bud','Growing','Full leaf'],G={},all=[],leafById={},stemLeaves={};
+for(const line of RAW.trim().split('\n')){
+ const [code,topic,sk]=line.split('|'),[g,s]=code.split('.');
+ const stems=sk.split(';').map((t,i)=>{const [n,sub]=t.split('>'),ch=String.fromCharCode(97+i),sol=code+'.'+ch;
+  const items=(sub?sub.split('/').map((x,j)=>({n:n+': '+x,id:code+ch+(j+1),sol})):[{n,id:code+ch,sol}]).map(l=>({...l,ch}));
+  stemLeaves[code+ch]=items.map(l=>l.id);
+  items.forEach(l=>{leafById[l.id]=l});
+  return items});
+ G[g]??={};(G[g][s]??=[]).push({code,topic,stems});all.push(...stems.flat());
+}
+const KEY='skill-trees-v1',$=i=>document.getElementById(i);
+let own=null,st={},old=null,g='5',b='NS',studentName='',fromExternal=false;
+try{own=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(own&&typeof own==='object')st=own;else{own=null;sampleFill()}
+function sampleFill(){st={};for(const k in G)leavesOf(k).forEach((l,i)=>st[l.id]=[2,2,1,2,0,1,2,0,2][(i*5+ +k)%9])}
+function leavesOf(k){return Object.values(G[k]).flat().flatMap(s=>s.stems.flat())}
+function save(){if(own&&!fromExternal){own=st;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}}
+const val=l=>st[l.id]||0;
+
+// Normalize SOL codes ("5.NS.1.a", "5.NS.1a", "6.MG.1.b.1") into leaf IDs & apply JSON progress payload
+function normalizeSkillKey(raw){
+ return String(raw||'').trim().replace(/^(\d+\.[A-Z]+\.\d+)\.([a-z])(?:\.(\d+))?$/i,(_,base,ch,sub)=>base+ch.toLowerCase()+(sub||''));
+}
+function clampState(v){
+ if(typeof v==='string'){
+  const lv=v.trim().toLowerCase();
+  if(lv==='full'||lv==='full leaf'||lv==='mastered'||lv==='2')return 2;
+  if(lv==='growing'||lv==='in progress'||lv==='1')return 1;
+  return 0;
+ }
+ const n=Number(v);return n>=2?2:(n>=1?1:0);
+}
+function applyProgressPayload(obj, opts={}){
+ if(!obj||typeof obj!=='object')return 0;
+ const map=(obj.skills&&typeof obj.skills==='object')?obj.skills:obj;
+ if(typeof obj.student==='string'&&obj.student.trim())studentName=obj.student.trim();
+ if(obj.grade&&G[String(obj.grade)])g=String(obj.grade);
+ const next={};
+ let matched=0;
+ for(const [k,v] of Object.entries(map)){
+  if(k==='student'||k==='grade'||k==='updatedAt'||k==='notes')continue;
+  const nk=normalizeSkillKey(k), sv=clampState(v);
+  if(leafById[nk]){next[nk]=sv;matched++}
+  else if(stemLeaves[nk]){stemLeaves[nk].forEach(id=>{next[id]=sv;matched++})}
+ }
+ st=next;
+ own=st;
+ fromExternal=!!opts.external;
+ if(!fromExternal)save();
+ return matched;
+}
+function b64uDecode(tok){
+ const pad=tok.length%4?'='.repeat(4-(tok.length%4)):'';
+ const bin=atob(tok.replace(/-/g,'+').replace(/_/g,'/')+pad);
+ return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));
+}
+function b64uEncode(str){
+ const bytes=new TextEncoder().encode(str);
+ let bin='';bytes.forEach(c=>{bin+=String.fromCharCode(c)});
+ return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function forwardTeacherQuery(){
+ try{
+  const sp=new URLSearchParams(location.search);
+  const out=new URLSearchParams();
+  if(sp.get('t'))out.set('t',sp.get('t'));
+  if(sp.get('u'))out.set('u',sp.get('u'));
+  const s=out.toString();
+  return s?('?'+s):'';
+ }catch(e){return ''}
+}
+function loadFromUrl(){
+ try{
+  const sp=new URLSearchParams(location.search);
+  const sName=sp.get('student');
+  if(sName)studentName=sName.trim();
+  const qg=sp.get('grade');
+  if(qg&&G[qg])g=qg;
+  const dataTok=sp.get('data');
+  const jsonRaw=sp.get('json');
+  if(dataTok){
+   const parsed=JSON.parse(b64uDecode(dataTok));
+   applyProgressPayload(parsed,{external:true});
+  }else if(jsonRaw){
+   const parsed=JSON.parse(jsonRaw);
+   applyProgressPayload(parsed,{external:true});
+  }
+ }catch(e){}
+}
+
+const pt=(r,d)=>[190+r*Math.cos(d*Math.PI/180),190+r*Math.sin(d*Math.PI/180)].map(v=>+v.toFixed(1));
+const mid=a=>(a[0]+a[a.length-1])/2;
+const limb=(r1,a1,r2,a2,w)=>`<path class="limb" stroke-width="${w}" d="M${pt(r1,a1)} Q${pt((r1+r2)/2,a1)} ${pt(r2,a2)}"/>`;
+function shape(v,step){const ry=Math.max(2.6,Math.min(4.2,step*2.2));return [[2.8,2.4],[5.5,ry*.75],[9,ry]][v]}
+function tree(k,labels){
+ const ss=Object.entries(G[k]),n=leavesOf(k).length,gap=5,step=(212-gap*(ss.length-1))/n;let a=-196,o='<path class="trunk" d="M172 338Q184 270 182 188L198 188Q196 270 208 338Z"/>';
+ for(const [s,stds] of ss){let c=0,limbs='',leaf='';
+  const B=stds.map(d=>{const S=d.stems.map((t,i)=>{const as=t.map(l=>{const x=a+step/2;a+=step;const r=c++%2?144:128,[rx,ry]=shape(val(l),step),p=pt(r+rx,x);
+     leaf+=`<ellipse data-id="${l.id}" class="s${val(l)}" cx="${p[0]}" cy="${p[1]}" rx="${rx}" ry="${ry.toFixed(1)}" transform="rotate(${x.toFixed(1)} ${p})"/>`;return [x,r]});
+     return {a:mid(as.map(z=>z[0])),as}});return {a:mid(S.map(z=>z.a)),S}});
+  const ba=mid(B.map(z=>z.a));limbs+=limb(0,ba,56,ba,8);
+  for(const z of B){limbs+=limb(54,ba,96,z.a,4);for(const t of z.S){
+   if(t.as.length>1){limbs+=limb(95,z.a,114,t.a,1.6);for(const [x,r] of t.as)limbs+=limb(113,t.a,r,x,1)}
+   else limbs+=limb(95,z.a,t.as[0][1],t.as[0][0],1.6)}}
+  const p=pt(183,ba);
+  o+=`<g class="bough" data-s="${s}">${limbs}${leaf}${labels?`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central">${s}</text>`:''}</g>`;a+=gap}
+ return o}
+function counts(){const L=leavesOf(g);$('count').textContent=`${L.filter(l=>val(l)===2).length} of ${L.length} leaves full`}
+function trees(){
+ $('big').innerHTML=tree(g,true);$('big').setAttribute('aria-label',`Grade ${g} skill tree. The buttons below list every skill.`);
+ for(const e of $('big').querySelectorAll('.bough'))e.style.opacity=e.dataset.s===b?1:.5;
+ $('forest').querySelector(`[data-g="${g}"] svg`).innerHTML=tree(g,false);counts()}
+const icon=v=>{const [x,y]=[[3.5,3],[6.5,3.8],[10,5]][v];return `<svg width="24" height="14" viewBox="-12 -7 24 14" aria-hidden="true"><ellipse class="s${v}" rx="${x}" ry="${y}"/></svg>`};
+function list(){
+ const tq=forwardTeacherQuery();
+ $('boughs').innerHTML=Object.keys(G[g]).map(s=>`<button data-s="${s}" aria-pressed="${s===b}">${STR[s]}</button>`).join('');
+ $('list').innerHTML=G[g][b].map(d=>`<section><h3>${d.code} ${d.topic}</h3>${d.stems.flat().map(l=>`<div class="row-wrap"><button class="row" data-id="${l.id}"><i>${icon(val(l))}</i><b>${l.ch}. ${l.n}</b><em>${WORDS[val(l)]}</em></button><a class="prac" href="Grade_${g}_Worksheet_Generator.html${tq}#${l.sol}" target="_blank" rel="noopener" title="Open ${l.sol} interactive worksheet">Practice ↗</a></div>`).join('')}</section>`).join('')}
+function show(){
+ $('gt').textContent='Grade '+g;
+ const sb=$('student-banner');
+ if(studentName){sb.textContent='Student: '+studentName;sb.hidden=false}else{sb.hidden=true}
+ for(const e of $('forest').children)e.setAttribute('aria-pressed',e.dataset.g===g);
+ $('sample').hidden=!!own;$('tools').hidden=!own;$('undo').hidden=!old;trees();list()}
+function forest(){$('forest').innerHTML=Object.keys(G).map(k=>`<button data-g="${k}" aria-label="Grade ${k}" style="flex:${5+ +k} 1 0"><svg viewBox="16 18 348 322" aria-hidden="true">${tree(k,false)}</svg>${k}</button>`).join('')}
+$('forest').onclick=e=>{const x=e.target.closest('button');if(!x)return;g=x.dataset.g;old=null;try{history.replaceState(null,'',location.search+'#grade-'+g)}catch(_){}show()};
+$('big').onclick=e=>{const x=e.target.closest('.bough');if(x){b=x.dataset.s;trees();list()}};
+$('boughs').onclick=e=>{const x=e.target.closest('button');if(!x)return;b=x.dataset.s;trees();list();$('boughs').querySelector(`[data-s="${b}"]`).focus({preventScroll:true})};
+$('list').onclick=e=>{const r=e.target.closest('.row');if(!r)return;const v=((st[r.dataset.id]||0)+1)%3;st[r.dataset.id]=v;
+ r.querySelector('i').innerHTML=icon(v);r.querySelector('em').textContent=WORDS[v];old=null;$('undo').hidden=true;save();trees()};
+$('start').onclick=()=>{st={};own=st;fromExternal=false;save();forest();show()};
+$('bare').onclick=()=>{old={...st};for(const l of leavesOf(g))delete st[l.id];save();show()};
+$('undo').onclick=()=>{st=old;old=null;save();show()};
+
+// Import / Export AI JSON dialog
+const ioModal=$('io-modal'),ioStudent=$('io-student'),ioJson=$('io-json'),ioMsg=$('io-msg');
+function exportCurrentPayload(){
+ const skills={};
+ for(const l of leavesOf(g)){const v=val(l);if(v>0)skills[l.id]=v}
+ return {student:studentName||undefined,grade:Number(g),skills};
+}
+function openIo(){
+ ioStudent.value=studentName;
+ ioJson.value=JSON.stringify(exportCurrentPayload(),null,2);
+ ioMsg.textContent='';
+ if(ioModal.showModal)ioModal.showModal();else ioModal.setAttribute('open','');
+}
+$('open-io').onclick=openIo;
+$('open-io-sample').onclick=openIo;
+$('io-close').onclick=()=>{if(ioModal.close)ioModal.close();else ioModal.removeAttribute('open')};
+ioModal.addEventListener('click',e=>{if(e.target===ioModal){if(ioModal.close)ioModal.close();else ioModal.removeAttribute('open')}});
+$('io-apply').onclick=()=>{
+ try{
+  const parsed=JSON.parse(ioJson.value);
+  if(ioStudent.value.trim())parsed.student=ioStudent.value.trim();
+  const n=applyProgressPayload(parsed,{external:false});
+  forest();show();
+  ioMsg.textContent=`Applied ${n} skill state(s) to ${studentName||'this tree'}.`;
+ }catch(err){ioMsg.textContent='Invalid JSON: '+err.message}
+};
+$('io-copy-json').onclick=async()=>{
+ studentName=ioStudent.value.trim();show();
+ const txt=JSON.stringify(exportCurrentPayload(),null,2);
+ ioJson.value=txt;
+ try{await navigator.clipboard.writeText(txt);ioMsg.textContent='Copied progress JSON to clipboard.'}
+ catch(e){ioMsg.textContent='Select and copy the JSON above.'}
+};
+$('io-copy-link').onclick=async()=>{
+ studentName=ioStudent.value.trim();show();
+ const payload=exportCurrentPayload();
+ const sp=new URLSearchParams(forwardTeacherQuery());
+ if(payload.student)sp.set('student',payload.student);
+ sp.set('grade',String(g));
+ sp.set('data',b64uEncode(JSON.stringify(payload)));
+ const url=location.origin+location.pathname+'?'+sp.toString();
+ try{await navigator.clipboard.writeText(url);ioMsg.textContent='Copied shareable student skill-tree link!'}
+ catch(e){ioMsg.textContent=url}
+};
+
+function hash(){const m=/^#grade-([1-6])$/.exec(location.hash);if(m)g=m[1]}
+addEventListener('hashchange',()=>{hash();show()});
+loadFromUrl();hash();forest();show();
+}
+</script></body></html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virginia 2023 Math SOL — Grades 1–6 Interactive Worksheet Generators</title>
+<style>
+:root {
+  --bg: #eef0ee; --panel: #ffffff; --ink: #1c2124; --muted: #5b6569; --line: #d3d8d6;
+  --accent: #b3261e; --accent-ink: #ffffff; --green: #15803d; --sel: #e6ece9; --chip: #f4f6f5;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151918; --panel: #1d2221; --ink: #e7ebe9; --muted: #9aa5a1; --line: #343c3a;
+    --accent: #e3685e; --accent-ink: #1b0f0e; --green: #4ade80; --sel: #26302d; --chip: #222826;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+.shell { display: flex; flex-direction: column; height: 100%; }
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.brand { display: flex; flex-direction: column; margin-right: 4px; }
+.brand b { font-size: 15px; line-height: 1.2; }
+.brand span { font-size: 12px; color: var(--muted); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tab {
+  border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+  border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  transition: background 0.12s, border-color 0.12s;
+}
+.tab:hover { border-color: var(--ink); }
+.tab .cnt { font-size: 11px; font-weight: 700; opacity: 0.72; }
+.tab[aria-selected="true"] {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+}
+.tab[aria-selected="true"] .cnt { opacity: 0.92; }
+.actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.act {
+  border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+  border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 600;
+  text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+}
+.act:hover { border-color: var(--ink); }
+.act.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.frame-wrap { flex: 1; min-height: 0; position: relative; background: var(--bg); }
+iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <b>Virginia 2023 Math SOL Generators</b>
+      <span>456 SOL codes · 1,368 interactive sheets · Grades 1–6</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Select Grade or Skill Trees">
+      <button class="tab" role="tab" data-view="trees" aria-selected="false">🌳 Skill Trees</button>
+      <button class="tab" role="tab" data-grade="6" aria-selected="true">Grade 6 <span class="cnt">85</span></button>
+      <button class="tab" role="tab" data-grade="5" aria-selected="false">Grade 5 <span class="cnt">72</span></button>
+      <button class="tab" role="tab" data-grade="4" aria-selected="false">Grade 4 <span class="cnt">97</span></button>
+      <button class="tab" role="tab" data-grade="3" aria-selected="false">Grade 3 <span class="cnt">66</span></button>
+      <button class="tab" role="tab" data-grade="2" aria-selected="false">Grade 2 <span class="cnt">71</span></button>
+      <button class="tab" role="tab" data-grade="1" aria-selected="false">Grade 1 <span class="cnt">65</span></button>
+    </nav>
+    <div class="actions">
+      <a class="act primary" id="dl-grade" href="Grade_6_Worksheet_Generator.html" download>⬇ Download Grade 6 HTML</a>
+      <a class="act" id="open-full" href="Grade_6_Worksheet_Generator.html" target="_blank" rel="noopener">↗ Open Full Tab</a>
+      <a class="act" href="teacher_email_script.gs" download>✉ Apps Script (.gs)</a>
+    </div>
+  </header>
+  <div class="frame-wrap">
+    <iframe id="viewer" src="about:blank" title="Interactive Math Worksheet Generator"></iframe>
+  </div>
+</div>
+<script>
+(function () {
+  const viewer = document.getElementById("viewer");
+  const dlGrade = document.getElementById("dl-grade");
+  const openFull = document.getElementById("open-full");
+  const tabs = [...document.querySelectorAll(".tab")];
+  const qs = location.search || "";
+
+  function selectTrees(updateHash) {
+    const file = "skill-trees.html";
+    const target = file + qs;
+    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === "trees")));
+    if (viewer.getAttribute("src") !== target) viewer.src = target;
+    dlGrade.href = file;
+    dlGrade.textContent = "⬇ Download Skill Trees HTML";
+    openFull.href = target;
+    if (updateHash) {
+      try { history.replaceState(null, "", `${qs}#skill-trees`); } catch (e) {}
+    }
+  }
+
+  function selectGrade(g, updateHash) {
+    const file = `Grade_${g}_Worksheet_Generator.html`;
+    const target = file + qs;
+    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.grade === String(g))));
+    if (viewer.getAttribute("src") !== target) viewer.src = target;
+    dlGrade.href = file;
+    dlGrade.textContent = `⬇ Download Grade ${g} HTML`;
+    openFull.href = target;
+    if (updateHash) {
+      try { history.replaceState(null, "", `${qs}#grade-${g}`); } catch (e) {}
+    }
+  }
+
+  tabs.forEach(t => t.addEventListener("click", () => {
+    if (t.dataset.view === "trees") selectTrees(true);
+    else selectGrade(t.dataset.grade, true);
+  }));
+
+  function syncFromLocation(updateHash) {
+    const h = location.hash || "";
+    if (h === "#skill-trees" || /[?&](data|json|student)=/.test(qs)) {
+      selectTrees(updateHash);
+      return;
+    }
+    const m = h.match(/grade-([1-6])/);
+    selectGrade(m ? m[1] : "6", Boolean(m) && updateHash);
+  }
+
+  syncFromLocation(true);
+  window.addEventListener("hashchange", () => syncFromLocation(false));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+const SOL_INDEX = {
+  domains: {
+    NS: "Number and Number Sense",
+    CE: "Computation and Estimation",
+    MG: "Measurement and Geometry",
+    PS: "Probability and Statistics",
+    PFA: "Patterns, Functions, and Algebra"
+  },
+  codes: [
+    // 1.NS (19 codes)
+    { code: "1.NS.1", strand: "NS", desc: "Flexible counting up to 120, tens/ones, and like coins", plain: "Count forward to 120, backward from 30, skip-count by 2s/5s/10s, group tens/ones, and count pennies/nickels/dimes." },
+    { code: "1.NS.1.a", strand: "NS", desc: "Count forward by 1s from 0 to 120 starting at any number", plain: "Continue counting forward by ones up to 120." },
+    { code: "1.NS.1.b", strand: "NS", desc: "Count backward by 1s from any number 1 to 30", plain: "Count backward by ones within 30." },
+    { code: "1.NS.1.c", strand: "NS", desc: "Skip-count forward by 5s and 10s up to 120", plain: "Complete counting patterns by 5s and 10s up to 120." },
+    { code: "1.NS.1.d", strand: "NS", desc: "Skip-count forward by 2s up to 30", plain: "Count forward by twos up to 30." },
+    { code: "1.NS.1.e", strand: "NS", desc: "Group objects up to 120 into tens and ones and count total", plain: "Count groups of tens and extra ones up to 120." },
+    { code: "1.NS.1.f", strand: "NS", desc: "Identify penny, nickel, and dime and their penny values", plain: "Match pennies (1¢), nickels (5¢), and dimes (10¢) to names and values." },
+    { code: "1.NS.1.g", strand: "NS", desc: "Count collections of like coins (pennies, nickels, or dimes ≤ 100¢)", plain: "Skip-count by 1s, 5s, or 10s to value like coins up to $1.00." },
+    { code: "1.NS.2", strand: "NS", desc: "Represent, compare, and order quantities up to 120", plain: "Read/write numerals 0–120, estimate, tens & ones models, compare, and order 3 sets." },
+    { code: "1.NS.2.a", strand: "NS", desc: "Read and write numerals 0–120 in and out of sequence", plain: "Count models, number charts, and read/write numerals to 120." },
+    { code: "1.NS.2.b", strand: "NS", desc: "Estimate the number of objects (up to 120) in a collection", plain: "Choose a reasonable estimate for a group of objects." },
+    { code: "1.NS.2.c", strand: "NS", desc: "Represent numbers up to 120 with tens and ones models", plain: "Match and write numbers shown with base-10 rods and ones." },
+    { code: "1.NS.2.d", strand: "NS", desc: "Describe the tens and ones in a two-digit number", plain: "Break 2-digit numbers into groups of tens and ones." },
+    { code: "1.NS.2.e", strand: "NS", desc: "Compare two numbers (0–120) using greater than, less than, equal to", plain: "Compare quantities up to 120 using models and words/symbols." },
+    { code: "1.NS.2.f", strand: "NS", desc: "Order three sets/numbers (up to 120) least to greatest or greatest to least", plain: "Arrange three numbers up to 120 in order." },
+    { code: "1.NS.3", strand: "NS", desc: "Partition models into halves and fourths (2 or 4 equal shares)", plain: "Fair sharing for 2 or 4 sharers, naming halves and fourths, and equal parts." },
+    { code: "1.NS.3.a", strand: "NS", desc: "Represent equal shares with 2 or 4 sharers in context", plain: "Share wholes fairly between 2 or 4 people." },
+    { code: "1.NS.3.b", strand: "NS", desc: "Represent and name halves and fourths using area models", plain: "Identify and shade halves and fourths of shapes." },
+    { code: "1.NS.3.c", strand: "NS", desc: "Identify and justify equal parts vs. unequal parts (halves & fourths)", plain: "Tell whether a shape is split into equal shares." },
+
+    // 1.CE (13 codes)
+    { code: "1.CE.1", strand: "CE", desc: "Addition and subtraction facts within 10 and problems within 20", plain: "Part-part-whole, fluency to 10, strategies to 20, story problems, unknowns, +, −, and =." },
+    { code: "1.CE.1.a", strand: "CE", desc: "Part-part-whole relationships for numbers up to 10", plain: "Break apart and build numbers up to 10 with ten-frames and number bonds." },
+    { code: "1.CE.1.b", strand: "CE", desc: "Fluency strategies for addition and subtraction within 10", plain: "Use counting on, counting back, doubles, and make-ten within 10." },
+    { code: "1.CE.1.c", strand: "CE", desc: "Recall addition and subtraction facts within 10 with automaticity", plain: "Practice addition and subtraction facts up to 10." },
+    { code: "1.CE.1.d", strand: "CE", desc: "Part-part-whole relationships for numbers up to 20", plain: "Compose and decompose teen numbers and sums to 20." },
+    { code: "1.CE.1.e", strand: "CE", desc: "Solve addition and subtraction problems within 20", plain: "Use ten-frames, doubles, and number lines to add and subtract within 20." },
+    { code: "1.CE.1.f", strand: "CE", desc: "Single-step join, separate, and part-part-whole stories within 20", plain: "Solve real-world addition and subtraction word problems within 20." },
+    { code: "1.CE.1.g", strand: "CE", desc: "Find the unknown whole number for a sum or difference of 10 or 20", plain: "Solve missing-number equations making 10 or 20." },
+    { code: "1.CE.1.h", strand: "CE", desc: "Identify and use + for addition and − for subtraction", plain: "Choose + or − to make number sentences true." },
+    { code: "1.CE.1.i", strand: "CE", desc: "Understand = as a balance between equivalent expressions", plain: "Check whether both sides of an equation balance." },
+    { code: "1.CE.1.j", strand: "CE", desc: "Identify when two expressions are equal vs. not equal", plain: "Use models to tell if two expressions are equal or not equal." },
+    { code: "1.CE.1.k", strand: "CE", desc: "Complete balanced equations with equal expressions on both sides", plain: "Find the missing number that balances two expressions." },
+    { code: "1.CE.1.l", strand: "CE", desc: "Write an equation to match a picture or story problem", plain: "Connect pictures and stories to addition or subtraction equations." },
+
+    // 1.MG (20 codes)
+    { code: "1.MG.1", strand: "MG", desc: "Nonstandard measurement of length, weight, and volume", plain: "Measure and compare objects with nonstandard units (cubes, paperclips, cups)." },
+    { code: "1.MG.1.a", strand: "MG", desc: "Measure and compare length, weight, and volume with nonstandard units", plain: "Compare longer/shorter, heavier/lighter, and holds more/less." },
+    { code: "1.MG.1.b", strand: "MG", desc: "Measure the same object with two different units and compare", plain: "Understand why smaller units take more units to measure the same length." },
+    { code: "1.MG.2", strand: "MG", desc: "Describe, sort, name, and compose plane figures", plain: "Circles, triangles, squares, rectangles, right angles, and composing shapes." },
+    { code: "1.MG.2.a", strand: "MG", desc: "Describe triangles, squares, rectangles (sides, vertices) and circles (round)", plain: "Count sides and vertices of 2D shapes." },
+    { code: "1.MG.2.b", strand: "MG", desc: "Sort plane figures by sides, vertices, and curved/straight edges", plain: "Classify shapes by their attributes." },
+    { code: "1.MG.2.c", strand: "MG", desc: "Name a shape given its number of sides, vertices, and angles", plain: "Solve shape riddles from side and vertex clues." },
+    { code: "1.MG.2.d", strand: "MG", desc: "Identify circles, triangles, squares, and rectangles in any orientation", plain: "Spot shapes even when rotated or in everyday objects." },
+    { code: "1.MG.2.e", strand: "MG", desc: "Recognize right angles (square corners) in rectangles and squares", plain: "Identify shapes and corners that have square right angles." },
+    { code: "1.MG.2.f", strand: "MG", desc: "Compose larger plane figures from 2 or 3 simple shapes", plain: "Combine triangles, squares, and rectangles into new shapes." },
+    { code: "1.MG.3", strand: "MG", desc: "Time to the hour and half-hour and calendar skills", plain: "Clocks, hour/minute hands, analog/digital matching, days, dates, and ordinals 1st–10th." },
+    { code: "1.MG.3.a", strand: "MG", desc: "Identify tools that measure time (analog clock, digital clock, calendar)", plain: "Match time questions to clocks or calendars." },
+    { code: "1.MG.3.b", strand: "MG", desc: "Describe units of time on a clock (minutes and hours)", plain: "Understand minutes and hours on a clock face." },
+    { code: "1.MG.3.c", strand: "MG", desc: "Tell and write time to the hour and half-hour", plain: "Read analog and digital clocks to :00 and :30." },
+    { code: "1.MG.3.d", strand: "MG", desc: "Describe the hour hand position at the hour and half-hour", plain: "Identify where the short hour hand points at :00 vs. :30." },
+    { code: "1.MG.3.e", strand: "MG", desc: "Describe the minute hand position at the hour (12) and half-hour (6)", plain: "Identify where the long minute hand points at o'clock and half-past." },
+    { code: "1.MG.3.f", strand: "MG", desc: "Match digital times to analog clocks (hour and half-hour)", plain: "Connect analog and digital clocks showing the same time." },
+    { code: "1.MG.3.g", strand: "MG", desc: "Identify specific days and dates on a calendar", plain: "Read days of the week and dates from a monthly calendar." },
+    { code: "1.MG.3.h", strand: "MG", desc: "Use ordinal numbers 1st through 10th with calendar dates and lists", plain: "Identify first through tenth positions." },
+    { code: "1.MG.3.i", strand: "MG", desc: "Find the day/date before, after, or days/weeks in the past or future", plain: "Use a calendar to count days or weeks forward and backward." },
+
+    // 1.PS (8 codes)
+    { code: "1.PS.1", strand: "PS", desc: "Data cycle: sorting, object/picture graphs, and tables (≤ 25 points)", plain: "Sort objects, pose questions, organize tallies/tables, build picture graphs, and analyze data." },
+    { code: "1.PS.1.a", strand: "PS", desc: "Sort and classify objects by 1 or 2 attributes (shape, size, color)", plain: "Group objects into matching categories." },
+    { code: "1.PS.1.b", strand: "PS", desc: "Describe and label the sorting rule of a sorted set", plain: "Tell how a group of objects was sorted." },
+    { code: "1.PS.1.c", strand: "PS", desc: "Pose questions requiring data collection (≤ 4 categories)", plain: "Pick good survey questions for class graphs." },
+    { code: "1.PS.1.d", strand: "PS", desc: "Collect and count data using objects, pictures, or tallies", plain: "Count survey responses and tallies." },
+    { code: "1.PS.1.e", strand: "PS", desc: "Organize data into tally charts and T-charts", plain: "Turn raw survey items into organized tally tables." },
+    { code: "1.PS.1.f", strand: "PS", desc: "Represent data in picture graphs and tables", plain: "Build and match picture graphs and tables." },
+    { code: "1.PS.1.g", strand: "PS", desc: "Ask and answer questions and draw conclusions from graphs", plain: "Find most, fewest, how many more, and totals from picture graphs." },
+
+    // 1.PFA (5 codes)
+    { code: "1.PFA.1", strand: "PFA", desc: "Repeating and increasing patterns using shapes, colors, and numbers", plain: "Identify, extend, create, and transfer repeating and growing patterns." },
+    { code: "1.PFA.1.a", strand: "PFA", desc: "Identify and describe repeating and increasing patterns", plain: "Spot the repeating core or growing step in a pattern." },
+    { code: "1.PFA.1.b", strand: "PFA", desc: "Extend repeating and increasing patterns", plain: "Choose or write what comes next in shape and number patterns." },
+    { code: "1.PFA.1.c", strand: "PFA", desc: "Create a repeating or increasing pattern from a rule", plain: "Complete patterns following AB, AAB, ABC, or +1/+2 rules." },
+    { code: "1.PFA.1.d", strand: "PFA", desc: "Transfer a repeating or increasing pattern to a new representation", plain: "Translate a shape pattern into matching letters or colors." }
+  ]
+};

@@ -1,0 +1,22 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies, logs, backups, and temp files
+node_modules/
+*.log
+*.bak
+*.tmp
+
+# Local environment secrets
+.env
+.env.*
+
+# Agent & local tool state
+.agents/
+.claude/settings.local.json
+
+# Note: Grade_1_Worksheet_Generator.html .. Grade_6_Worksheet_Generator.html
+# are intentionally tracked and committed so GitHub Pages serves them directly from main /.
