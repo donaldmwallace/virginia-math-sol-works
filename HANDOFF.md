@@ -10,8 +10,8 @@ Use this file to pass clear, verified state between **Antigravity** and **Claude
 - **Live GitHub Pages URL**: https://donaldmwallace.github.io/virginia-math-sol-works/
 - **Coverage**: 456 Virginia 2023 Math SOL codes × 3 levels = 1,368 interactive worksheet types (G1: 65, G2: 71, G3: 66, G4: 97, G5: 72, G6: 85)
 - **Build System**: Zero-dependency Node.js (`>=18`) via `npm run build` / `node build_all.js` (portable `__dirname`-relative paths; CWD-independent)
-- **Privacy Status**: Clean — `DEFAULT_TEACHER_EMAIL = ""`, `DEFAULT_SUBMIT_URL = ""`, `teacher_email_script.gs` uses `Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail()`, empty-email modal UX shows `#tm-unconfigured` and keeps Answer Key locked, and git history uses GitHub noreply identity (`218305928+donaldmwallace@users.noreply.github.com`).
-- **Landing Page (`index.html`)**: Forwards `?t=...&u=...` query parameters into `iframe#viewer` and `#open-full` on initial load and every grade switch, preserves query parameters in `history.replaceState`, and keeps direct HTML downloads clean.
+- **Privacy Status**: Clean — `DEFAULT_TEACHER_EMAIL = ""`, `DEFAULT_SUBMIT_URL = ""`, `teacher_email_script.gs` uses `Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail()`. When no teacher email is soft-coded, `#teacher-modal` shows `#tm-enter-email-wrap` so users can enter one; opening a teacher's `?t=`/`?u=` link automatically persists & locks the sender's address across all 6 grades (`va_math_teacher_locked = "1"`). Git history uses GitHub noreply identity (`218305928+donaldmwallace@users.noreply.github.com`).
+- **Landing Page (`index.html`)**: Forwards `?t=...&u=...` query parameters into `iframe#viewer` and `#open-full` on initial load and every grade switch, auto-persists sender params to `localStorage`, preserves query parameters in `history.replaceState`, and keeps direct HTML downloads clean.
 - **Skill Trees & AI Pipeline (`skill-trees.html`)**: Interactive Grades 1–6 VA SOL skill tree tracker integrated as a tab in `index.html` and standalone at `skill-trees.html`. Supports `?student=...&grade=...&data=<base64url>` / `?json=...`, an **Import / Export AI JSON** modal accepting either SOL codes (`"5.NS.1.a"`) or tree leaf IDs (`"5.NS.1a"`), and direct **Practice ↗** links to each worksheet. Every worksheet submission email now uses subject `[VA Math SOL] [<Student Name>] Grade N · <SOL Code> ...` and appends a `--- SOL_RESULT_JSON ---` block for AI mailbox analysis, plus `sortStudentMailboxes()` in `teacher_email_script.gs` for Gmail per-student label sorting.
 
 ---
@@ -41,6 +41,14 @@ Remember per [`CLAUDE.md`](CLAUDE.md):
 ---
 
 ## Session Log
+
+### 2026-12-27 — Antigravity (Manual Teacher Email Fallback + Auto-Coding from Sender Links)
+- **Changes**:
+  - Updated `va_shared/shell.js`, `va_grade6_src/build.js`, `index.html`, and `skill-trees.html`:
+    - When no teacher email is soft-coded into the page, `#teacher-modal` now shows an editable **Teacher's Email Address** field (`#t-teacher-email`) so anyone can enter a recipient email and send/check immediately (remembered in `localStorage`).
+    - When opened from a sender's shared link (`?t=...` / `?u=...`), `syncIncomingTeacherParams()` automatically saves and locks (`va_math_teacher_locked = "1"`) the sender's address across all 6 grades and future visits while keeping it hidden from students.
+  - Rebuilt all 6 `Grade_1..6_Worksheet_Generator.html` files and updated `README.md`, `CLAUDE.md`, and `HANDOFF.md`.
+- **Verification**: All 6 Node VM builds passed (0 errors), 0 personal email leaks, headless Chromium verified both manual entry (unconfigured page) and automatic sender lock/persistence across grades.
 
 ### 2026-12-27 — Antigravity (Initial Public Repo, Skill Trees & AI Mailbox Pipeline)
 - **Changes**:

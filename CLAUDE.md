@@ -53,9 +53,9 @@ All builders use **pure Node.js stdlib (`fs`, `path`, `vm`, `child_process`)** w
 
 Because Grades 1–5 use `va_shared/shell.js` while Grade 6 uses `va_grade6_src/build.js`, **any change to the following MUST be applied symmetrically to BOTH files**:
 - Teacher email / Apps Script defaults (`DEFAULT_TEACHER_EMAIL`, `DEFAULT_SUBMIT_URL`)
-- `localStorage` keys (`va_math_teacher_email_override`, `va_math_teacher_submit_url_override` — Grade 6 also supports legacy `va_g6_*` read fallback)
-- `#teacher-modal`, `#tm-unconfigured` empty-email notice, `syncTeacherModalMode()`, `openTeacherModal()`
-- Send handlers (`#t-auto`, `handleWebmailSend`, `#t-mailto`, `#t-share`) and empty-email early-return guards
+- `localStorage` keys (`va_math_teacher_email_override`, `va_math_teacher_submit_url_override`, `va_math_teacher_locked` — Grade 6 also supports legacy `va_g6_*` read fallback) and `syncIncomingTeacherParams()` auto-coding from `?t=`/`?u=`
+- `#teacher-modal`, `#tm-enter-email-wrap` / `#t-teacher-email` manual entry when not soft-coded, `isTeacherSoftCoded()`, `ensureTeacherEmailForSend()`, `syncTeacherModalMode()`, `openTeacherModal()`
+- Send handlers (`#t-auto`, `handleWebmailSend`, `#t-mailto`, `#t-share`) and email validation guards
 - Answer Key lock (`submittedSheets`, `syncLockUI`, `unlockAnswersAfterEmail`)
 - Hidden `Ctrl+Shift+E` / `Cmd+Shift+E` Teacher Settings modal (`#teacher-cfg-modal`, `#tcfg-save`, `#tcfg-reset`, `#tcfg-link`, `#tcfg-copy-gs`)
 - PDF export (`buildCheckedStudentPdf`, `loadLibs`), sidebar search, or top toolbar layout

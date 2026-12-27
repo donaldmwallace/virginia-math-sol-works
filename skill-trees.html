@@ -256,6 +256,18 @@ function forwardTeacherQuery(){
 function loadFromUrl(){
  try{
   const sp=new URLSearchParams(location.search);
+  const rawT=(sp.get('t')||'').trim(), rawU=(sp.get('u')||'').trim();
+  const em=rawT?(rawT.includes('@')?rawT:b64uDecode(rawT).trim()):'';
+  const su=rawU?(/^https?:\/\//i.test(rawU)?rawU:b64uDecode(rawU).trim()):'';
+  if(em&&em.includes('@')){
+   localStorage.setItem('va_math_teacher_email_override',em);
+   localStorage.setItem('va_math_teacher_locked','1');
+   if(!su)localStorage.removeItem('va_math_teacher_submit_url_override');
+  }
+  if(su&&/^https?:\/\//i.test(su)){
+   localStorage.setItem('va_math_teacher_submit_url_override',su);
+   localStorage.setItem('va_math_teacher_locked','1');
+  }
   const sName=sp.get('student');
   if(sName)studentName=sName.trim();
   const qg=sp.get('grade');

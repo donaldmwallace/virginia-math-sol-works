@@ -87,6 +87,30 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
   const tabs = [...document.querySelectorAll(".tab")];
   const qs = location.search || "";
 
+  // Auto-code and remember sender's teacher email / Apps Script URL when opened from a shared class link
+  (function syncIncomingTeacherParams() {
+    try {
+      const sp = new URLSearchParams(qs);
+      const b64uDecode = tok => {
+        const pad = tok.length % 4 ? "=".repeat(4 - (tok.length % 4)) : "";
+        return atob(tok.replace(/-/g, "+").replace(/_/g, "/") + pad);
+      };
+      const rawT = (sp.get("t") || "").trim();
+      const rawU = (sp.get("u") || "").trim();
+      const em = rawT ? (rawT.includes("@") ? rawT : b64uDecode(rawT).trim()) : "";
+      const su = rawU ? (/^https?:\/\//i.test(rawU) ? rawU : b64uDecode(rawU).trim()) : "";
+      if (em && em.includes("@")) {
+        localStorage.setItem("va_math_teacher_email_override", em);
+        localStorage.setItem("va_math_teacher_locked", "1");
+        if (!su) localStorage.removeItem("va_math_teacher_submit_url_override");
+      }
+      if (su && /^https?:\/\//i.test(su)) {
+        localStorage.setItem("va_math_teacher_submit_url_override", su);
+        localStorage.setItem("va_math_teacher_locked", "1");
+      }
+    } catch (e) {}
+  })();
+
   function selectTrees(updateHash) {
     const file = "skill-trees.html";
     const target = file + qs;

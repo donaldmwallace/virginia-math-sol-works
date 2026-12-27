@@ -42,7 +42,10 @@ Browser-fillable, self-contained interactive math worksheet generators aligned t
 
 ## Private Teacher Email Setup (Zero Public Email)
 
-No teacher email address is hardcoded in this public repository (`window.TEACHER_EMAIL = ""` and `window.TEACHER_SUBMIT_URL = ""`). Teachers configure their address privately without ever publishing it:
+No teacher email address is hardcoded in this public repository (`window.TEACHER_EMAIL = ""` and `window.TEACHER_SUBMIT_URL = ""`).
+
+- **No email preset on the page?** Anyone opening the public site directly can enter a teacher email right inside the **Check Work & Email PDF to Teacher** dialog (remembered in their browser).
+- **Opened from a teacher's shared link (`?t=...`)?** The page **automatically codes and remembers** the sender's address (and optional Apps Script URL) across all 6 grades and future visits, while keeping the teacher's address hidden from students.
 
 ### Option A — Hidden Teacher Settings & Class Link (Recommended)
 1. Open the [live site](https://donaldmwallace.github.io/virginia-math-sol-works/) (or any Grade 1–6 page).
@@ -50,7 +53,7 @@ No teacher email address is hardcoded in this public repository (`window.TEACHER
 3. Enter your email address (e.g., `teacher@school.edu`) and optional Google Apps Script Web App URL:
    - Click **Save for This Browser** to store it privately in `localStorage` across all 6 grades (`va_math_teacher_email_override`).
    - Click **Copy Hidden Class Link** to generate a shareable URL containing obfuscated parameters (`?t=<base64>&u=<base64>`) so your address is not shown in plain text.
-4. Both `index.html` and every `Grade_N_Worksheet_Generator.html` accept `?t=...&u=...`, and `index.html` automatically forwards those query parameters as students switch between Grades 1–6.
+4. When a student opens your link once (on `index.html`, `skill-trees.html`, or any `Grade_N_Worksheet_Generator.html`), their browser automatically saves and locks in your address across all 6 grades and future visits.
 
 ### Option B — Optional 60-Second 1-Click Automatic PDF Emailer (`teacher_email_script.gs`)
 For zero-friction 1-click PDF submission (no desktop mail app or manual attachment required):

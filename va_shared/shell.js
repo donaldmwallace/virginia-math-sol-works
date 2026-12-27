@@ -231,12 +231,12 @@ ${extraAppCss}
     <div class="tm-meta" id="tm-summary"></div>
     <div class="tm-field"><label for="t-name">Student Name (synced with worksheet)</label><input type="text" id="t-name" placeholder="Your full name" autocomplete="name"></div>
     <div class="tm-field"><label for="t-note">Optional Note to Teacher</label><input type="text" id="t-note" placeholder="e.g., Finished Level 1! Had a question on #4."></div>
-    <div id="tm-desc" style="font-size:12.5px;color:var(--muted)">Emailing your completed PDF automatically checks your work, includes your score on the PDF sent to your teacher, and unlocks the Answer Key for you to review.</div>
-    <div id="tm-unconfigured" class="tm-fallbacks" style="display:none">
-      <div class="tm-fb-note"><b>Teacher email not configured yet.</b></div>
-      <div class="tm-fb-note"><b>Students:</b> Please open the special class link shared by your teacher so your completed worksheet can be emailed and checked.</div>
-      <div class="tm-fb-note"><b>Teachers:</b> Press <b>Ctrl+Shift+E</b> (Windows/Chromebook) or <b>Cmd+Shift+E</b> (Mac) to privately save your email address (and optional 1-click Google Apps Script URL) or copy a hidden class link (<code>?t=...</code>) for your students.</div>
+    <div class="tm-field" id="tm-enter-email-wrap" style="display:none">
+      <label for="t-teacher-email">Teacher's Email Address</label>
+      <input type="email" id="t-teacher-email" placeholder="teacher@school.edu" autocomplete="email">
+      <div style="font-size:12px;color:var(--muted)">No teacher email is preset on this page. Enter your teacher's email to send &amp; check your work (remembered in this browser). Teachers can also press <b>Ctrl+Shift+E</b> / <b>Cmd+Shift+E</b> to create a hidden class link.</div>
     </div>
+    <div id="tm-desc" style="font-size:12.5px;color:var(--muted)">Emailing your completed PDF automatically checks your work, includes your score on the PDF sent to your teacher, and unlocks the Answer Key for you to review.</div>
     <div class="tm-btns" id="tm-auto-wrap" style="display:none">
       <button type="button" class="btn send-btn" id="t-auto">✉ Email Completed PDF to Teacher</button>
     </div>
@@ -364,6 +364,7 @@ ${keypadJs}
   }
   const TEACHER_STORE_KEY = "va_math_teacher_email_override";
   const TEACHER_SUBMIT_STORE_KEY = "va_math_teacher_submit_url_override";
+  const TEACHER_LOCKED_KEY = "va_math_teacher_locked";
   const APPS_SCRIPT_CODE = ${safeAppsScript};
   function b64uEncode(str) {
     return btoa(str).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
@@ -372,12 +373,55 @@ ${keypadJs}
     const pad = tok.length % 4 ? "=".repeat(4 - (tok.length % 4)) : "";
     return atob(tok.replace(/-/g, "+").replace(/_/g, "/") + pad);
   }
+  function decodeEmailParam(tok) {
+    if (!tok) return "";
+    const raw = tok.trim();
+    if (raw.includes("@")) return raw;
+    try { const d = b64uDecode(raw).trim(); return d.includes("@") ? d : ""; } catch (e) { return ""; }
+  }
+  function decodeUrlParam(tok) {
+    if (!tok) return "";
+    const raw = tok.trim();
+    if (/^https?:\\/\\//i.test(raw)) return raw;
+    try { const d = b64uDecode(raw).trim(); return /^https?:\\/\\//i.test(d) ? d : ""; } catch (e) { return ""; }
+  }
   function getFileDefaultTeacherEmail() { return String(window.TEACHER_EMAIL || "").trim(); }
   function getFileDefaultSubmitUrl() { return String(window.TEACHER_SUBMIT_URL || "").trim(); }
+  // Automatically code & remember the sender's email/submit URL when opened from a shared class link (?t=...&u=...)
+  (function syncIncomingTeacherParams() {
+    try {
+      const sp = new URLSearchParams(location.search);
+      const em = decodeEmailParam(sp.get("t"));
+      const su = decodeUrlParam(sp.get("u"));
+      if (em) {
+        localStorage.setItem(TEACHER_STORE_KEY, em);
+        localStorage.setItem(TEACHER_LOCKED_KEY, "1");
+        if (!su) localStorage.removeItem(TEACHER_SUBMIT_STORE_KEY);
+      }
+      if (su) {
+        localStorage.setItem(TEACHER_SUBMIT_STORE_KEY, su);
+        localStorage.setItem(TEACHER_LOCKED_KEY, "1");
+      }
+    } catch (e) {}
+  })();
+  function isTeacherSoftCoded() {
+    if (getFileDefaultTeacherEmail() || getFileDefaultSubmitUrl()) return true;
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (decodeEmailParam(sp.get("t")) || decodeUrlParam(sp.get("u"))) return true;
+    } catch (e) {}
+    try {
+      if (localStorage.getItem(TEACHER_LOCKED_KEY) === "1" && (localStorage.getItem(TEACHER_STORE_KEY) || localStorage.getItem(TEACHER_SUBMIT_STORE_KEY))) return true;
+    } catch (e) {}
+    return false;
+  }
+  function isValidEmail(s) {
+    return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(s || "").trim());
+  }
   function getTeacherEmail() {
     try {
-      const tok = new URLSearchParams(location.search).get("t");
-      if (tok) { const decoded = b64uDecode(tok).trim(); if (decoded && decoded.includes("@")) return decoded; }
+      const em = decodeEmailParam(new URLSearchParams(location.search).get("t"));
+      if (em) return em;
     } catch (e) {}
     try {
       const ov = (localStorage.getItem(TEACHER_STORE_KEY) || "").trim();
@@ -387,8 +431,8 @@ ${keypadJs}
   }
   function getSubmitUrl() {
     try {
-      const tok = new URLSearchParams(location.search).get("u");
-      if (tok) { const decoded = b64uDecode(tok).trim(); if (/^https?:\\/\\//i.test(decoded)) return decoded; }
+      const su = decodeUrlParam(new URLSearchParams(location.search).get("u"));
+      if (su) return su;
     } catch (e) {}
     try {
       const ov = localStorage.getItem(TEACHER_SUBMIT_STORE_KEY);
@@ -718,19 +762,36 @@ ${keypadJs}
   }
   function setModalBusy(busy) { [$("t-auto"), $("t-gmail"), $("t-outlook"), $("t-mailto"), $("t-share")].forEach(b => { if (b) b.disabled = busy; }); }
   function setModalStatus(msg, cls = "") { tStat.className = "tm-status" + (cls ? " " + cls : ""); tStat.textContent = msg; }
+  function ensureTeacherEmailForSend() {
+    if (isTeacherSoftCoded()) {
+      const em = getTeacherEmail();
+      if (isValidEmail(em)) return em;
+    }
+    const inp = $("t-teacher-email");
+    const typed = inp ? inp.value.trim() : getTeacherEmail();
+    if (!isValidEmail(typed)) {
+      setModalStatus("Please enter a valid teacher email address above first.", "err");
+      if (inp) { inp.focus(); inp.select(); }
+      return "";
+    }
+    try { localStorage.setItem(TEACHER_STORE_KEY, typed); } catch (e) {}
+    return typed;
+  }
   function syncTeacherModalMode() {
     const hasAuto = !!getSubmitUrl();
-    const hasEmail = !!getTeacherEmail();
-    const isConfigured = hasAuto || hasEmail;
-    $("tm-unconfigured").style.display = isConfigured ? "none" : "flex";
+    const softCoded = isTeacherSoftCoded();
+    const enterWrap = $("tm-enter-email-wrap");
+    const enterInput = $("t-teacher-email");
+    if (enterWrap) enterWrap.style.display = (!hasAuto && !softCoded) ? "flex" : "none";
+    if (enterInput && !hasAuto && !softCoded) enterInput.value = getTeacherEmail();
     $("tm-auto-wrap").style.display = hasAuto ? "" : "none";
-    $("tm-manual-btns").style.display = (!hasAuto && hasEmail) ? "" : "none";
-    $("tm-desc").style.display = isConfigured ? "" : "none";
+    $("tm-manual-btns").style.display = hasAuto ? "none" : "";
+    $("tm-desc").style.display = "";
     $("tm-desc").textContent = hasAuto
       ? "Clicking the button below automatically checks your work, emails your graded PDF directly to your teacher, and unlocks the Answer Key below."
       : "Choose your email option below to automatically check your work, save your graded PDF, open a pre-filled email to your teacher (attach the saved PDF & click Send), and unlock the Answer Key.";
     let canShareFiles = false;
-    if (!hasAuto && hasEmail) {
+    if (!hasAuto) {
       try { if (navigator.canShare && typeof File !== "undefined") canShareFiles = navigator.canShare({ files: [new File(["x"], "test.pdf", { type: "application/pdf" })] }); } catch (e) {}
     }
     $("t-share").style.display = canShareFiles ? "" : "none";
@@ -751,6 +812,12 @@ ${keypadJs}
   $("tm-close").addEventListener("click", () => { if (tModal.close) tModal.close(); else tModal.removeAttribute("open"); });
   tModal.addEventListener("click", e => { if (e.target === tModal) { if (tModal.close) tModal.close(); else tModal.removeAttribute("open"); } });
   tName.addEventListener("input", () => { FI.setStudentMeta(activeStudentPaper(), { name: tName.value }); refreshTeacherSummary(); });
+  if ($("t-teacher-email")) {
+    $("t-teacher-email").addEventListener("input", () => {
+      const v = $("t-teacher-email").value.trim();
+      if (isValidEmail(v)) { try { localStorage.setItem(TEACHER_STORE_KEY, v); } catch (e) {} }
+    });
+  }
 
   $("t-auto").addEventListener("click", async () => {
     const submitUrl = getSubmitUrl(); if (!submitUrl) return;
@@ -787,10 +854,7 @@ ${keypadJs}
   });
 
   async function handleWebmailSend(serviceName, linkKey) {
-    if (!getTeacherEmail()) {
-      setModalStatus("No teacher email is configured yet. Students: use your teacher's class link. Teachers: press Ctrl+Shift+E (or Cmd+Shift+E on Mac) to set your email.", "err");
-      return;
-    }
+    if (!ensureTeacherEmailForSend()) return;
     const win = openPendingComposeWindow(serviceName);
     setModalBusy(true); clearFallbacks();
     setModalStatus("Checking your answers & building completed PDF…");
@@ -817,10 +881,7 @@ ${keypadJs}
   $("t-gmail").addEventListener("click", () => handleWebmailSend("Gmail", "gmailUrl"));
   $("t-outlook").addEventListener("click", () => handleWebmailSend("Outlook Web", "outlookUrl"));
   $("t-mailto").addEventListener("click", async () => {
-    if (!getTeacherEmail()) {
-      setModalStatus("No teacher email is configured yet. Students: use your teacher's class link. Teachers: press Ctrl+Shift+E (or Cmd+Shift+E on Mac) to set your email.", "err");
-      return;
-    }
+    if (!ensureTeacherEmailForSend()) return;
     setModalBusy(true); clearFallbacks();
     setModalStatus("Checking your answers & building completed PDF…");
     try {
@@ -836,10 +897,7 @@ ${keypadJs}
     finally { setModalBusy(false); }
   });
   $("t-share").addEventListener("click", async () => {
-    if (!getTeacherEmail()) {
-      setModalStatus("No teacher email is configured yet. Students: use your teacher's class link. Teachers: press Ctrl+Shift+E (or Cmd+Shift+E on Mac) to set your email.", "err");
-      return;
-    }
+    if (!ensureTeacherEmailForSend()) return;
     setModalBusy(true); clearFallbacks();
     setModalStatus("Checking your answers & building completed PDF…");
     let built = null;
@@ -883,10 +941,11 @@ ${keypadJs}
   cfgModal.addEventListener("click", e => { if (e.target === cfgModal) { if (cfgModal.close) cfgModal.close(); else cfgModal.removeAttribute("open"); } });
   $("tcfg-save").addEventListener("click", () => {
     const em = cfgInput.value.trim(), url = cfgUrl.value.trim();
-    if (!em || !em.includes("@")) { cfgStat.className = "tm-status err"; cfgStat.textContent = "Enter a valid email address."; return; }
+    if (!isValidEmail(em)) { cfgStat.className = "tm-status err"; cfgStat.textContent = "Enter a valid email address."; return; }
     if (url && !/^https?:\\/\\//i.test(url)) { cfgStat.className = "tm-status err"; cfgStat.textContent = "Web App URL must start with https://"; return; }
     try {
       localStorage.setItem(TEACHER_STORE_KEY, em);
+      localStorage.setItem(TEACHER_LOCKED_KEY, "1");
       if (url) localStorage.setItem(TEACHER_SUBMIT_STORE_KEY, url);
       else if (getFileDefaultSubmitUrl()) localStorage.setItem(TEACHER_SUBMIT_STORE_KEY, "");
       else localStorage.removeItem(TEACHER_SUBMIT_STORE_KEY);
@@ -896,7 +955,7 @@ ${keypadJs}
     cfgStat.textContent = url ? "Saved email & 1-click automatic PDF emailer URL for this browser! (Students still never see them.)" : "Saved teacher email for this browser! (Students still never see it.)";
   });
   $("tcfg-reset").addEventListener("click", () => {
-    try { localStorage.removeItem(TEACHER_STORE_KEY); localStorage.removeItem(TEACHER_SUBMIT_STORE_KEY); } catch (e) {}
+    try { localStorage.removeItem(TEACHER_STORE_KEY); localStorage.removeItem(TEACHER_SUBMIT_STORE_KEY); localStorage.removeItem(TEACHER_LOCKED_KEY); } catch (e) {}
     cfgInput.value = getFileDefaultTeacherEmail(); cfgUrl.value = getFileDefaultSubmitUrl();
     if (tModal.open) { setModalStatus(""); clearFallbacks(); syncTeacherModalMode(); }
     cfgStat.className = "tm-status ok"; cfgStat.textContent = "Reset to the default settings in this file.";
