@@ -65,6 +65,7 @@ body.va-kp-open { padding-bottom: 260px; }
 
   function isAnswerInput(el) {
     if (!el || el.disabled || el.readOnly) return false;
+    if (el.id === "vag-ans-in") return true;
     if (!(el.matches && el.matches(ANSWER_INPUT_SEL))) return false;
     const paper = el.closest && el.closest(".paper");
     return !!(paper && paper.dataset.sheetRole === "student");

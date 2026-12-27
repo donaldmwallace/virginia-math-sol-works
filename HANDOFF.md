@@ -42,6 +42,14 @@ Remember per [`CLAUDE.md`](CLAUDE.md):
 
 ## Session Log
 
+### 2026-12-27 — Antigravity (All 4 Math Game Experiences — Grades 1–6)
+- **Changes**:
+  - Created `va_shared/game_mode.js` and wired it into `va_shared/shell.js` (Grades 1–5) and `va_grade6_src/build.js` (Grade 6), adding a **🎮 Play as Game** button to every worksheet (456 SOL codes × 3 levels) supporting **Grow-Your-Tree Quest** (auto-blooms `localStorage['skill-trees-v1']`), **60-Second Lightning Sprint**, and **3-Heart Boss Battle**, with Quick Choices or Type Answer (+ floating Numeric/ABC keypad via `va_shared/keypad.js`), Web Audio chimes, confetti, XP/Badges, `?play=quest|sprint|boss` deep links, and `SOL_RESULT_JSON` teacher emailing.
+  - Created `games.html` — standalone **Math Forest Games** hub with 5 tactile visual strand mini-games (*Leaf Memory Match*, *Stone Target Builder*, *Coordinate Acorn Hunt & Shape/Clock Explorer*, *Data & Spinner Lab*, *Equation Balance Scale & Patterns*) adapted for Grades 1–6, shared Forest XP/Badges, 456-SOL Arcade Launcher, and teacher email reporting.
+  - Added **🎮 Play** Quest links + live `storage` leaf-bloom sync to `skill-trees.html`, and added the **🎮 Math Games** tab to `index.html`.
+  - Rebuilt all 6 `Grade_1..6_Worksheet_Generator.html` files and updated `README.md` and `HANDOFF.md`.
+- **Verification**: All 6 Node VM builds passed (0 errors), 0 personal email leaks, headless Chromium verified Play-as-Game + keypad across all 6 grades, `?play=quest` deep-linking, all 5 visual strand mini-games in `games.html`, `skill-trees.html` Play buttons, and `index.html` Math Games tab.
+
 ### 2026-12-27 — Antigravity (Manual Teacher Email Fallback + Auto-Coding from Sender Links)
 - **Changes**:
   - Updated `va_shared/shell.js`, `va_grade6_src/build.js`, `index.html`, and `skill-trees.html`:

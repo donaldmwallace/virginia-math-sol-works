@@ -12,6 +12,7 @@ const g6Dir = path.join(repoRoot, "va_grade6_src");
 const fontsCss = fs.readFileSync(path.join(g6Dir, "fonts.css"), "utf8");
 const appsScriptCode = fs.readFileSync(path.join(repoRoot, "teacher_email_script.gs"), "utf8");
 const keypadJs = fs.readFileSync(path.join(__dirname, "keypad.js"), "utf8");
+const gameModeJs = fs.readFileSync(path.join(__dirname, "game_mode.js"), "utf8");
 
 /**
  * Assemble and verify a standalone Virginia 2023 Math SOL Interactive Worksheet Generator HTML file.
@@ -983,7 +984,27 @@ ${keypadJs}
 
   const start = (location.hash || "").slice(1);
   choose(ready.has(start) ? start : [...ready].find(c => c.startsWith("${grade}.NS")) || [...ready][0]);
+
+  window.__VA_GAME_BRIDGE = {
+    grade: ${grade},
+    getEngine: () => ENG,
+    getState: () => ({ code: state.code, level: state.level, v: state.v }),
+    getTeacherEmail,
+    getSubmitUrl,
+    isTeacherSoftCoded,
+    saveManualTeacherEmail: em => { try { localStorage.setItem(TEACHER_STORE_KEY, em); } catch (e) {} },
+    getStudentName: () => {
+      try {
+        const p = activeStudentPaper();
+        const meta = p ? FI.getStudentMeta(p) : null;
+        return (meta && meta.name) || tName.value || "";
+      } catch (e) { return ""; }
+    }
+  };
 })();
+</script>
+<script>
+${gameModeJs}
 </script>
 </body></html>`;
 

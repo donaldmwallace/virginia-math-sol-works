@@ -309,8 +309,10 @@ function trees(){
 const icon=v=>{const [x,y]=[[3.5,3],[6.5,3.8],[10,5]][v];return `<svg width="24" height="14" viewBox="-12 -7 24 14" aria-hidden="true"><ellipse class="s${v}" rx="${x}" ry="${y}"/></svg>`};
 function list(){
  const tq=forwardTeacherQuery();
+ const questQ=tq?(tq+'&play=quest'):'?play=quest';
  $('boughs').innerHTML=Object.keys(G[g]).map(s=>`<button data-s="${s}" aria-pressed="${s===b}">${STR[s]}</button>`).join('');
- $('list').innerHTML=G[g][b].map(d=>`<section><h3>${d.code} ${d.topic}</h3>${d.stems.flat().map(l=>`<div class="row-wrap"><button class="row" data-id="${l.id}"><i>${icon(val(l))}</i><b>${l.ch}. ${l.n}</b><em>${WORDS[val(l)]}</em></button><a class="prac" href="Grade_${g}_Worksheet_Generator.html${tq}#${l.sol}" target="_blank" rel="noopener" title="Open ${l.sol} interactive worksheet">Practice ↗</a></div>`).join('')}</section>`).join('')}
+ $('list').innerHTML=G[g][b].map(d=>`<section><h3>${d.code} ${d.topic}</h3>${d.stems.flat().map(l=>`<div class="row-wrap"><button class="row" data-id="${l.id}"><i>${icon(val(l))}</i><b>${l.ch}. ${l.n}</b><em>${WORDS[val(l)]}</em></button><a class="prac" href="Grade_${g}_Worksheet_Generator.html${questQ}#${l.sol}" target="_blank" rel="noopener" title="Play ${l.sol} Grow-Your-Tree Quest">🎮 Play</a><a class="prac" href="Grade_${g}_Worksheet_Generator.html${tq}#${l.sol}" target="_blank" rel="noopener" title="Open ${l.sol} interactive worksheet">Sheet ↗</a></div>`).join('')}</section>`).join('')}
+addEventListener('storage',e=>{if(e.key===KEY&&!fromExternal){try{const next=JSON.parse(e.newValue||'null');if(next&&typeof next==='object'){st=next;own=st;forest();show()}}catch(_){}}});
 function show(){
  $('gt').textContent='Grade '+g;
  const sb=$('student-banner');

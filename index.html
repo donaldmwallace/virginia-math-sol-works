@@ -60,7 +60,8 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
       <b>Virginia 2023 Math SOL Generators</b>
       <span>456 SOL codes · 1,368 interactive sheets · Grades 1–6</span>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Select Grade or Skill Trees">
+    <nav class="tabs" role="tablist" aria-label="Select Games, Skill Trees, or Grade">
+      <button class="tab" role="tab" data-view="games" aria-selected="false">🎮 Math Games</button>
       <button class="tab" role="tab" data-view="trees" aria-selected="false">🌳 Skill Trees</button>
       <button class="tab" role="tab" data-grade="6" aria-selected="true">Grade 6 <span class="cnt">85</span></button>
       <button class="tab" role="tab" data-grade="5" aria-selected="false">Grade 5 <span class="cnt">72</span></button>
@@ -111,16 +112,15 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     } catch (e) {}
   })();
 
-  function selectTrees(updateHash) {
-    const file = "skill-trees.html";
+  function selectView(viewName, file, dlLabel, hashTag, updateHash) {
     const target = file + qs;
-    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === "trees")));
+    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === viewName)));
     if (viewer.getAttribute("src") !== target) viewer.src = target;
     dlGrade.href = file;
-    dlGrade.textContent = "⬇ Download Skill Trees HTML";
+    dlGrade.textContent = dlLabel;
     openFull.href = target;
     if (updateHash) {
-      try { history.replaceState(null, "", `${qs}#skill-trees`); } catch (e) {}
+      try { history.replaceState(null, "", `${qs}${hashTag}`); } catch (e) {}
     }
   }
 
@@ -138,14 +138,19 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
   }
 
   tabs.forEach(t => t.addEventListener("click", () => {
-    if (t.dataset.view === "trees") selectTrees(true);
+    if (t.dataset.view === "games") selectView("games", "games.html", "⬇ Download Math Games HTML", "#games", true);
+    else if (t.dataset.view === "trees") selectView("trees", "skill-trees.html", "⬇ Download Skill Trees HTML", "#skill-trees", true);
     else selectGrade(t.dataset.grade, true);
   }));
 
   function syncFromLocation(updateHash) {
     const h = location.hash || "";
+    if (h === "#games") {
+      selectView("games", "games.html", "⬇ Download Math Games HTML", "#games", updateHash);
+      return;
+    }
     if (h === "#skill-trees" || /[?&](data|json|student)=/.test(qs)) {
-      selectTrees(updateHash);
+      selectView("trees", "skill-trees.html", "⬇ Download Skill Trees HTML", "#skill-trees", updateHash);
       return;
     }
     const m = h.match(/grade-([1-6])/);

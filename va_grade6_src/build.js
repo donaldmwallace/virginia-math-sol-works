@@ -19,6 +19,7 @@ const engineParts = ["core.js", "ns.js", "ce.js", "mg.js", "ps.js", "pfa12.js", 
 const indexDataJs = fs.readFileSync(path.join(dir, "index_data.js"), "utf8");
 const interactiveJs = fs.readFileSync(path.join(dir, "interactive.js"), "utf8");
 const keypadJs = fs.readFileSync(path.join(repoRoot, "va_shared", "keypad.js"), "utf8");
+const gameModeJs = fs.readFileSync(path.join(repoRoot, "va_shared", "game_mode.js"), "utf8");
 const appsScriptCode = fs.readFileSync(path.join(repoRoot, "teacher_email_script.gs"), "utf8");
 
 const engineBundle = `/* Grade 6 Virginia 2023 SOL worksheet engine. */
@@ -1125,7 +1126,27 @@ ${keypadJs}
 
   const start = (location.hash || "").slice(1);
   choose(ready.has(start) ? start : [...ready].find(c => c.startsWith("6.NS")) || [...ready][0]);
+
+  window.__VA_GAME_BRIDGE = {
+    grade: 6,
+    getEngine: () => G6,
+    getState: () => ({ code: state.code, level: state.level, v: state.v }),
+    getTeacherEmail,
+    getSubmitUrl,
+    isTeacherSoftCoded,
+    saveManualTeacherEmail: em => { try { localStorage.setItem(TEACHER_STORE_KEY, em); localStorage.removeItem(LEGACY_TEACHER_STORE_KEY); } catch (e) {} },
+    getStudentName: () => {
+      try {
+        const p = activeStudentPaper();
+        const meta = p ? FI.getStudentMeta(p) : null;
+        return (meta && meta.name) || tName.value || "";
+      } catch (e) { return ""; }
+    }
+  };
 })();
+</script>
+<script>
+${gameModeJs}
 </script>
 </body></html>`;
 

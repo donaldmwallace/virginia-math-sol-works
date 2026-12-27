@@ -3,6 +3,7 @@
 Browser-fillable, self-contained interactive math worksheet generators aligned to the **Virginia 2023 Mathematics Standards of Learning (SOL)** for **Grades 1 through 6**.
 
 - **Live GitHub Pages Site**: https://donaldmwallace.github.io/virginia-math-sol-works/
+- **Math Forest Games Hub (Grades 1–6)**: [Math Forest Games](https://donaldmwallace.github.io/virginia-math-sol-works/games.html)
 - **Interactive Skill Trees (Grades 1–6)**: [Math Skill Trees](https://donaldmwallace.github.io/virginia-math-sol-works/skill-trees.html)
 - **Direct Grade Links**:
   - [Grade 1 Worksheet Generator](https://donaldmwallace.github.io/virginia-math-sol-works/Grade_1_Worksheet_Generator.html)
@@ -32,8 +33,13 @@ Browser-fillable, self-contained interactive math worksheet generators aligned t
 
 ## Key Features
 
+- **🎮 Full Math Game Suite (All 4 Modes, Grades 1–6)**:
+  - **Grow-Your-Tree Quests** — click **🎮 Play** on any leaf in `skill-trees.html` (or **🎮 Play as Game** on any worksheet) to beat a mastery quest and bloom that leaf live from Bud → Growing → Full Leaf.
+  - **Arcade Modes** — 60-Second Lightning Sprints (endless novel versions + streak multipliers) and 3-Heart Math Guardian Boss Battles across all 456 SOL standards.
+  - **5 Visual Strand Mini-Games (`games.html`)** — *Leaf Memory Match* (NS), *Stone Target Builder* (CE), *Coordinate Acorn Hunt & Shape/Clock Explorer* (MG), *Data & Spinner Lab* (PS), and *Equation Balance Scale & Patterns* (PFA), all dynamically adapted for Grades 1–6.
+  - **Play-as-Game Toggle on Every Worksheet** — built directly into every Grade 1–6 generator with sound effects, confetti, XP/Badges, automatic Skill Tree updates, and optional `SOL_RESULT_JSON` teacher email reporting.
 - **100% Browser-Fillable Worksheets**: Students type answers, click models/circles/number lines/graphs, connect matching items, or drag shapes and chips directly on the sheet.
-- **Floating Numeric ↔ Alphanumeric Keypad**: Tap any answer field to use the built-in math keypad (`123` numeric/fractions/symbols ↔ `ABC ⌨` full alphanumeric keyboard) for touchscreens, Chromebooks, tablets, and desktops.
+- **Floating Numeric ↔ Alphanumeric Keypad**: Tap any answer field (on worksheets or in Game Mode) to use the built-in math keypad (`123` numeric/fractions/symbols ↔ `ABC ⌨` full alphanumeric keyboard).
 - **Endless Novel Versions**: Deterministically generated versions (`A–Z`, `AA–ZZ`, and beyond) with a rolling 26-version anti-repeat window, exact rational arithmetic, and automatic browser `localStorage` autosave.
 - **Locked Answer Key**: Student sheets keep the Answer Key hidden until the student checks and emails their completed graded PDF to their teacher.
 - **Zero-Dependency Static Hosting**: Each grade compiles into a single self-contained HTML file with embedded Atkinson Hyperlegible fonts, ready for GitHub Pages or offline download. PDF export lazily loads `html2canvas` and `jsPDF` from cdnjs only when requested.
