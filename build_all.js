@@ -38,6 +38,11 @@ for (const g of grades) {
   summary.push({ grade: g, file: path.basename(outFile), sizeKB, elapsedMs });
 }
 
+if (grades.length === ALL_GRADES.length) {
+  console.log("\n=== Building Math Forest Games Hub (All 456 SOLs) ===");
+  execFileSync(process.execPath, [path.join(repoRoot, "build_games.js")], { stdio: "inherit" });
+}
+
 const totalSec = ((Date.now() - startedAll) / 1000).toFixed(2);
 console.log("\n=== Build Summary ===");
 for (const row of summary) {
