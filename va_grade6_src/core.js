@@ -221,7 +221,7 @@ const escAttr = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/
 
 // ---------------------------------------------------------------- page shell & layout
 function header(title, sub, code, level, key) {
-  const tag = `${code} · LEVEL ${level}`;
+  const tag = `${code} · STEP ${level}`;
   const rowHtml = key ? `<div class="top"><div class="keybanner">ANSWER KEY</div><div class="tagr">${tag}</div></div>`
                       : `<div class="top"><div>Name: <input class="fi-hdr" type="text" data-fi-hdr="name" autocomplete="off" aria-label="Student name"></div><div class="date">Date: <input class="fi-hdr fi-date" type="text" data-fi-hdr="date" autocomplete="off" aria-label="Date"></div></div>`;
   return `${rowHtml}<div class="titlebar"><div class="title">${title}<small>${sub} · ${tag}</small></div></div>`;
@@ -231,7 +231,7 @@ function page(code, level, title, sub, directions, body, key, example = null, bo
   const ver = version && version !== "A" ? ` · Version ${version}` : "";
   return `<div class="paper" data-sheet-role="${key ? "key" : "student"}" data-code="${escAttr(code)}" data-level="${level}" data-ver="${escAttr(version || "A")}"><div class="page ${cls}">${header(title, sub, code, level, key)}<div class="box" style="${boxStyle}">` +
     `<p class="dir"><b>Directions:</b> ${directions}</p>${ex}${body}</div>` +
-    `<div class="foot">6th Grade Math · Virginia SOL ${code}${ver}</div></div></div>`;
+    `<div class="foot">Level 6 Math · Virginia SOL ${code}${ver}</div></div></div>`;
 }
 function sheet(ctx, level, title, sub, dirs, bodyf, ex = null, boxStyle = "") {
   need(ex, `${ctx.code} Level ${level}: every sheet needs a worked example`);

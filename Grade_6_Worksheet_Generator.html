@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grade 6 Interactive Worksheet Generator — Virginia 2023 Math SOL</title>
+<title>Level 6 Interactive Worksheet Generator — Virginia 2023 Math SOL</title>
 <!-- =========================================================================
      TEACHER CONFIGURATION — Edit below and save this file.
      Students never see these settings on screen.
@@ -151,7 +151,7 @@ details.plain th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: up
 </head><body>
 <div class="app">
   <nav class="side" aria-label="SOL codes">
-    <div class="brand"><b>Grade 6 Interactive Worksheets</b><span>Virginia 2023 Math SOL · browser-fillable sheets + answer keys</span></div>
+    <div class="brand"><b>Level 6 Interactive Worksheets</b><span>Virginia 2023 Math SOL · browser-fillable sheets + answer keys</span></div>
     <p class="count" id="count"></p>
     <input type="search" id="code-search" class="side-search" placeholder="Search SOL code or topic…" aria-label="Search SOL standards">
     <div id="code-list"></div>
@@ -160,14 +160,14 @@ details.plain th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: up
     <div class="mobile-pick"><label for="code-select" class="strand" style="margin:0">Switch Virginia 2023 SOL Standard</label><select id="code-select"></select></div>
     <div class="head"><span class="code" id="h-code"></span><h1 id="h-title"></h1><p id="h-plain"></p></div>
     <div class="controls">
-      <div class="group"><span class="lab">Level</span><div class="seg" id="levels" role="group" aria-label="Level"></div></div>
+      <div class="group"><span class="lab">Step</span><div class="seg" id="levels" role="group" aria-label="Step"></div></div>
       <div class="group"><span class="lab">Version</span>
         <div class="ver"><button class="btn" id="prev" aria-label="Previous version">◀</button><output id="ver-out" aria-live="polite">Version A</output><button class="btn" id="next" aria-label="Next version">▶</button><button class="btn" id="newv">New version</button><button class="btn" id="randv" title="Jump to a fresh random version">Random</button></div></div>
       <div class="group" id="show-group" style="display:none"><span class="lab">Show</span><div class="seg" id="show" role="group" aria-label="Show">
         <button data-show="0" aria-pressed="true">Student</button><button data-show="both" aria-pressed="false">Both</button><button data-show="1" aria-pressed="false">Key</button></div></div>
       <div class="actions">
         <button class="btn primary" id="dl-one">Download PDF</button>
-        <button class="btn" id="dl-all">PDF of all 3 levels</button>
+        <button class="btn" id="dl-all">PDF of all 3 steps</button>
         <button class="btn" id="print">Print</button>
       </div>
     </div>
@@ -181,7 +181,7 @@ details.plain th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: up
     <div class="status" id="status" role="status"></div>
     <div class="preview single" id="preview"></div>
     <details class="plain" id="plain-box" style="display:none"><summary>Problems and answers (text)</summary><div class="tablewrap"><table id="plain"><thead><tr><th>#</th><th>Problem</th><th>Answer</th><th>Key note</th></tr></thead><tbody></tbody></table></div></details>
-    <p class="note">Every answer is computed with exact arithmetic, and every sheet is aligned to the Virginia 2023 Grade 6 Mathematics Standards of Learning (SOL). All 85 SOL codes (× 3 levels) support unlimited novel versions (A–Z, AA–ZZ, and beyond) and auto-save in your browser. Email your completed worksheet PDF to your teacher to check your answers and unlock the Answer Key.</p>
+    <p class="note">Every answer is computed with exact arithmetic, and every sheet is aligned to the Virginia 2023 Level 6 Mathematics Standards of Learning (SOL). All 85 SOL codes (× 3 steps) support unlimited novel versions (A–Z, AA–ZZ, and beyond) and auto-save in your browser. Email your completed worksheet PDF to your teacher to check your answers and unlock the Answer Key.</p>
   </main>
 </div>
 <dialog class="tmodal" id="teacher-modal" aria-labelledby="tm-title">
@@ -189,7 +189,7 @@ details.plain th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: up
   <div class="tm-body">
     <div class="tm-meta" id="tm-summary"></div>
     <div class="tm-field"><label for="t-name">Student Name (synced with worksheet)</label><input type="text" id="t-name" placeholder="Your full name" autocomplete="name"></div>
-    <div class="tm-field"><label for="t-note">Optional Note to Teacher</label><input type="text" id="t-note" placeholder="e.g., Finished Level 1! Had a question on #4."></div>
+    <div class="tm-field"><label for="t-note">Optional Note to Teacher</label><input type="text" id="t-note" placeholder="e.g., Finished Step 1! Had a question on #4."></div>
     <div class="tm-field" id="tm-enter-email-wrap" style="display:none">
       <label for="t-teacher-email">Teacher's Email Address</label>
       <input type="email" id="t-teacher-email" placeholder="teacher@school.edu" autocomplete="email">
@@ -466,7 +466,7 @@ const escAttr = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/
 
 // ---------------------------------------------------------------- page shell & layout
 function header(title, sub, code, level, key) {
-  const tag = `${code} · LEVEL ${level}`;
+  const tag = `${code} · STEP ${level}`;
   const rowHtml = key ? `<div class="top"><div class="keybanner">ANSWER KEY</div><div class="tagr">${tag}</div></div>`
                       : `<div class="top"><div>Name: <input class="fi-hdr" type="text" data-fi-hdr="name" autocomplete="off" aria-label="Student name"></div><div class="date">Date: <input class="fi-hdr fi-date" type="text" data-fi-hdr="date" autocomplete="off" aria-label="Date"></div></div>`;
   return `${rowHtml}<div class="titlebar"><div class="title">${title}<small>${sub} · ${tag}</small></div></div>`;
@@ -476,7 +476,7 @@ function page(code, level, title, sub, directions, body, key, example = null, bo
   const ver = version && version !== "A" ? ` · Version ${version}` : "";
   return `<div class="paper" data-sheet-role="${key ? "key" : "student"}" data-code="${escAttr(code)}" data-level="${level}" data-ver="${escAttr(version || "A")}"><div class="page ${cls}">${header(title, sub, code, level, key)}<div class="box" style="${boxStyle}">` +
     `<p class="dir"><b>Directions:</b> ${directions}</p>${ex}${body}</div>` +
-    `<div class="foot">6th Grade Math · Virginia SOL ${code}${ver}</div></div></div>`;
+    `<div class="foot">Level 6 Math · Virginia SOL ${code}${ver}</div></div></div>`;
 }
 function sheet(ctx, level, title, sub, dirs, bodyf, ex = null, boxStyle = "") {
   need(ex, `${ctx.code} Level ${level}: every sheet needs a worked example`);
@@ -13315,7 +13315,7 @@ body.va-kp-open { padding-bottom: 260px; }
   const TEACHER_LOCKED_KEY = "va_math_teacher_locked";
   const LEGACY_TEACHER_STORE_KEY = "va_g6_teacher_email_override";
   const LEGACY_TEACHER_SUBMIT_STORE_KEY = "va_g6_teacher_submit_url_override";
-  const APPS_SCRIPT_CODE = "/**\n * Virginia Math SOL (Grades 1–6) — Automatic Student PDF Emailer & Mailbox Sorter (Google Apps Script)\n *\n * 60-Second Setup (free with any Google account):\n * 1. Go to https://script.google.com (signed into your dedicated teacher mailbox) and click \"New project\".\n * 2. Delete the sample code and paste this entire file.\n * 3. Click \"Deploy\" -> \"New deployment\" -> gear icon -> \"Web app\".\n *    - Execute as: \"Me\"\n *    - Who has access: \"Anyone\"\n * 4. Click \"Deploy\", authorize Gmail permission once, and copy the Web App URL\n *    (it looks like https://script.google.com/macros/s/.../exec).\n * 5. Press Ctrl+Shift+E (or Cmd+Shift+E on Mac) in any Grade 1–6 Worksheet Generator\n *    to paste that URL and click \"Copy Hidden Class Link\" to share with students.\n *\n * Automatic Student Mailbox Sorting:\n * - Every email subject starts with: [VA Math SOL] [<Student Name>] Grade N · <SOL Code> ...\n * - Every email body includes a machine-readable `--- SOL_RESULT_JSON ---` block for AI analysis\n *   and automatic population of `skill-trees.html`.\n * - Optional: run `sortStudentMailboxes()` on a 5-minute time trigger (or call automatically below)\n *   to auto-create and apply Gmail labels `VA Math SOL/<Student Name>` for every incoming submission.\n */\nvar ROOT_LABEL = \"VA Math SOL\";\n\nfunction doGet() {\n  return ContentService\n    .createTextOutput(\"Virginia Math SOL Automatic PDF Emailer is active.\")\n    .setMimeType(ContentService.MimeType.TEXT);\n}\n\nfunction doPost(e) {\n  try {\n    var data = JSON.parse(e.postData.contents);\n    var to = data.to || Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail();\n    if (!to) throw new Error(\"No recipient email configured.\");\n    var subject = data.subject || \"Completed Virginia Math SOL Worksheet\";\n    var body = data.body || \"Attached is a completed Virginia Math SOL worksheet.\";\n    var filename = data.filename || \"completed-worksheet.pdf\";\n    var options = {};\n\n    if (data.pdfBase64) {\n      var bytes = Utilities.base64Decode(data.pdfBase64);\n      var blob = Utilities.newBlob(bytes, \"application/pdf\", filename);\n      options.attachments = [blob];\n    }\n\n    MailApp.sendEmail(to, subject, body, options);\n\n    return ContentService\n      .createTextOutput(JSON.stringify({ ok: true }))\n      .setMimeType(ContentService.MimeType.JSON);\n  } catch (err) {\n    return ContentService\n      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))\n      .setMimeType(ContentService.MimeType.JSON);\n  }\n}\n\n/**\n * Optional Gmail Trigger: auto-sort all incoming `[VA Math SOL] [<Student Name>]` threads\n * into per-student Gmail labels (`VA Math SOL/<Student Name>`).\n * Add a time-driven trigger in Apps Script (Triggers -> Add Trigger -> sortStudentMailboxes -> Every 5 minutes).\n */\nfunction sortStudentMailboxes() {\n  var root = GmailApp.getUserLabelByName(ROOT_LABEL) || GmailApp.createLabel(ROOT_LABEL);\n  var threads = GmailApp.search('subject:\"[VA Math SOL]\" -label:\"' + ROOT_LABEL + '\"', 0, 50);\n  for (var i = 0; i < threads.length; i++) {\n    var subj = threads[i].getFirstMessageSubject() || \"\";\n    var m = subj.match(/\\[VA Math SOL\\]\\s*\\[([^\\]]+)\\]/);\n    var student = m ? m[1].replace(/[\\/\\\\]+/g, \" \").trim() : \"Unsorted\";\n    var subName = ROOT_LABEL + \"/\" + (student || \"Unsorted\");\n    var sub = GmailApp.getUserLabelByName(subName) || GmailApp.createLabel(subName);\n    threads[i].addLabel(root);\n    threads[i].addLabel(sub);\n  }\n}\n";
+  const APPS_SCRIPT_CODE = "/**\n * Virginia Math SOL (Levels 1–6) — Automatic Student PDF Emailer & Mailbox Sorter (Google Apps Script)\n *\n * 60-Second Setup (free with any Google account):\n * 1. Go to https://script.google.com (signed into your dedicated teacher mailbox) and click \"New project\".\n * 2. Delete the sample code and paste this entire file.\n * 3. Click \"Deploy\" -> \"New deployment\" -> gear icon -> \"Web app\".\n *    - Execute as: \"Me\"\n *    - Who has access: \"Anyone\"\n * 4. Click \"Deploy\", authorize Gmail permission once, and copy the Web App URL\n *    (it looks like https://script.google.com/macros/s/.../exec).\n * 5. Press Ctrl+Shift+E (or Cmd+Shift+E on Mac) in any Level 1–6 Worksheet Generator\n *    to paste that URL and click \"Copy Hidden Class Link\" to share with students.\n *\n * Automatic Student Mailbox Sorting:\n * - Every email subject starts with: [VA Math SOL] [<Student Name>] Level N · <SOL Code> ...\n * - Every email body includes a machine-readable `--- SOL_RESULT_JSON ---` block for AI analysis\n *   and automatic population of `skill-trees.html`.\n * - Optional: run `sortStudentMailboxes()` on a 5-minute time trigger\n *   to auto-create and apply Gmail labels `VA Math SOL/<Student Name>` for every incoming submission.\n */\nvar ROOT_LABEL = \"VA Math SOL\";\n\nfunction doGet() {\n  return ContentService\n    .createTextOutput(\"Virginia Math SOL Automatic PDF Emailer is active.\")\n    .setMimeType(ContentService.MimeType.TEXT);\n}\n\nfunction doPost(e) {\n  try {\n    var data = JSON.parse(e.postData.contents);\n    var to = data.to || Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail();\n    if (!to) throw new Error(\"No recipient email configured.\");\n    var subject = data.subject || \"Completed Virginia Math SOL Worksheet\";\n    var body = data.body || \"Attached is a completed Virginia Math SOL worksheet.\";\n    var filename = data.filename || \"completed-worksheet.pdf\";\n    var options = {};\n\n    if (data.pdfBase64) {\n      var bytes = Utilities.base64Decode(data.pdfBase64);\n      var blob = Utilities.newBlob(bytes, \"application/pdf\", filename);\n      options.attachments = [blob];\n    }\n\n    MailApp.sendEmail(to, subject, body, options);\n\n    return ContentService\n      .createTextOutput(JSON.stringify({ ok: true }))\n      .setMimeType(ContentService.MimeType.JSON);\n  } catch (err) {\n    return ContentService\n      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))\n      .setMimeType(ContentService.MimeType.JSON);\n  }\n}\n\n/**\n * Optional Gmail Trigger: auto-sort all incoming `[VA Math SOL] [<Student Name>]` threads\n * into per-student Gmail labels (`VA Math SOL/<Student Name>`).\n * Add a time-driven trigger in Apps Script (Triggers -> Add Trigger -> sortStudentMailboxes -> Every 5 minutes).\n */\nfunction sortStudentMailboxes() {\n  var root = GmailApp.getUserLabelByName(ROOT_LABEL) || GmailApp.createLabel(ROOT_LABEL);\n  var threads = GmailApp.search('subject:\"[VA Math SOL]\" -label:\"' + ROOT_LABEL + '\"', 0, 50);\n  for (var i = 0; i < threads.length; i++) {\n    var subj = threads[i].getFirstMessageSubject() || \"\";\n    var student = \"Unsorted\";\n    var start = subj.indexOf(\"] [\");\n    if (start !== -1) {\n      var end = subj.indexOf(\"]\", start + 3);\n      if (end !== -1) {\n        student = subj.substring(start + 3, end).split(\"/\").join(\" \").split(\"\\\\\").join(\" \").trim() || \"Unsorted\";\n      }\n    }\n    var subName = ROOT_LABEL + \"/\" + student;\n    var sub = GmailApp.getUserLabelByName(subName) || GmailApp.createLabel(subName);\n    threads[i].addLabel(root);\n    threads[i].addLabel(sub);\n  }\n}\n";
   function b64uEncode(str) {
     return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
@@ -13460,7 +13460,7 @@ body.va-kp-open { padding-bottom: 260px; }
     $("prev").disabled = state.v === 0;
     document.querySelectorAll("#levels button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === state.level)));
     const def = G6.CODES[state.code];
-    $("levelname").textContent = `Level ${state.level}: ${def.levels[state.level - 1]}`;
+    $("levelname").textContent = `Step ${state.level}: ${def.levels[state.level - 1]}`;
     $("status").className = "status"; $("status").textContent = state.v > 0 ? "Making the version…" : "";
     setTimeout(() => {
       try {
@@ -13632,7 +13632,7 @@ body.va-kp-open { padding-bottom: 260px; }
     const lab = vLab(state.v);
     const title = G6.CODES[state.code] ? G6.CODES[state.code].title : "";
     const fname = studentPdfName(tName.value);
-    $("tm-summary").innerHTML = `<b>Worksheet:</b> ${state.code} — ${title} · Level ${state.level} · Version ${lab}<br><b>PDF file:</b> <code>${fname}</code>`;
+    $("tm-summary").innerHTML = `<b>Worksheet:</b> ${state.code} — ${title} · Step ${state.level} · Version ${lab}<br><b>PDF file:</b> <code>${fname}</code>`;
   }
   function emailPayload(pdfName, scoreText = "", autoAttached = false) {
     const lab = vLab(state.v);
@@ -13651,6 +13651,7 @@ body.va-kp-open { padding-bottom: 260px; }
       solCode: state.code,
       treeLeafId,
       level: state.level,
+      step: state.level,
       version: lab,
       correct,
       total,
@@ -13658,13 +13659,13 @@ body.va-kp-open { padding-bottom: 260px; }
       suggestedTreeState,
       submittedAt: new Date().toISOString()
     });
-    const subject = `[VA Math SOL] [${student}] Grade 6 · ${state.code} (L${state.level} ${lab})${scoreText ? " — " + scoreText : ""}`;
+    const subject = `[VA Math SOL] [${student}] Level 6 · ${state.code} (Step ${state.level} ${lab})${scoreText ? " — " + scoreText : ""}`;
     const lines = [
       `Hi,`,
       ``,
       `Student: ${student}`,
-      `Worksheet: Grade 6 Math — ${state.code} (${title})`,
-      `Level: ${state.level}  |  Version: ${lab}`,
+      `Worksheet: Level 6 Math — ${state.code} (${title})`,
+      `Step: ${state.level}  |  Version: ${lab}`,
       ...(scoreText ? [`Auto-Checked ${scoreText}`] : []),
       ...(note ? [`Student note: ${note}`] : []),
       ``,
@@ -13864,12 +13865,15 @@ body.va-kp-open { padding-bottom: 260px; }
       });
       let resData = null;
       try { resData = await resp.json(); } catch (e2) {}
-      if (!resp.ok || (resData && resData.ok === false)) {
-        throw new Error((resData && resData.error) || ("HTTP " + resp.status));
+      if (!resp.ok || !resData || resData.ok !== true) {
+        throw new Error((resData && resData.error) || (!resp.ok ? "HTTP " + resp.status : "Apps Script did not confirm delivery (check that 'Who has access' is set to 'Anyone' and redeploy as a New version)."));
       }
       unlockAnswersAfterEmail();
-      setModalStatus(`Emailed! Your graded PDF ("${built.name}", ${built.scoreText || "checked"}) was sent directly to your teacher. Your checked work and Answer Key are now unlocked below.`, "ok");
-      showAutoCopyOption(built.doc, built.name);
+      const attachMsg = (built.pdfSkipped || !built.pdfBase64)
+        ? `Emailed your score (${built.scoreText || "checked"}) to your teacher, but the PDF could not be generated in this browser — your checked work and Answer Key are now unlocked below.`
+        : `Emailed! Your graded PDF ("${built.name}", ${built.scoreText || "checked"}) was sent directly to your teacher. Your checked work and Answer Key are now unlocked below.`;
+      setModalStatus(attachMsg, "ok");
+      if (built.doc) showAutoCopyOption(built.doc, built.name);
     } catch (e) {
       const p = activeStudentPaper();
       if (p) FI.clearChecks(p);
@@ -14565,7 +14569,7 @@ body.va-kp-open { padding-bottom: 260px; }
     const bestSprint = prof.sprints[st.code] || 0;
     const card = document.getElementById("vag-card");
     card.innerHTML =
-      renderTopBar(`${st.code} — ${def.title}`, `Grade ${bridge.grade} · Level ${st.level}`) +
+      renderTopBar(`${st.code} — ${def.title}`, `Level ${bridge.grade} · Step ${st.level}`) +
       `<div class="vag-body">` +
         `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">` +
           `<div style="font-size:14px;color:#4b5f51">Pick a game mode powered by live <b>${escHtml(st.code)}</b> problems. Winning grows your leaf on the Skill Tree!</div>` +
@@ -14589,8 +14593,8 @@ body.va-kp-open { padding-bottom: 260px; }
           `</button>` +
         `</div>` +
         `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:4px">` +
-          `<a class="vag-btn sm" href="games.html" target="_blank" rel="noopener">🎮 Open Full Strand Mini-Games Hub ↗</a>` +
-          `<a class="vag-btn sm" href="skill-trees.html#grade-${bridge.grade}" target="_blank" rel="noopener">🌳 View Grade ${bridge.grade} Skill Tree ↗</a>` +
+          `<a class="vag-btn sm" href="games.html#level-${bridge.grade}" target="_blank" rel="noopener">🎮 Open Full Strand Mini-Games Hub ↗</a>` +
+          `<a class="vag-btn sm" href="skill-trees.html#level-${bridge.grade}" target="_blank" rel="noopener">🌳 View Level ${bridge.grade} Skill Tree ↗</a>` +
         `</div>` +
       `</div>`;
     bindTopBar();
@@ -14726,7 +14730,7 @@ body.va-kp-open { padding-bottom: 260px; }
 
     const card = document.getElementById("vag-card");
     card.innerHTML =
-      renderTopBar(`${modeTitle} · ${session.code}`, `Grade ${session.grade} · L${session.level}`) +
+      renderTopBar(`${modeTitle} · ${session.code}`, `Level ${session.grade} · Step ${session.level}`) +
       `<div class="vag-body">` +
         `<div class="vag-hud">` +
           (session.mode === "sprint"
@@ -14874,7 +14878,7 @@ body.va-kp-open { padding-bottom: 260px; }
 
     const card = document.getElementById("vag-card");
     card.innerHTML =
-      renderTopBar(headline, `${session.code} · Level ${session.level}`) +
+      renderTopBar(headline, `${session.code} · Step ${session.level}`) +
       `<div class="vag-body">` +
         `<div class="vag-summary">` +
           `<div class="vag-sum-grid">` +
@@ -14910,7 +14914,7 @@ body.va-kp-open { padding-bottom: 260px; }
               `<button type="button" class="vag-btn pri" id="vag-again">↻ Play Again</button>` +
               `<button type="button" class="vag-btn" id="vag-pick-mode">Switch Mode</button>` +
             `</div>` +
-            `<a class="vag-btn" href="skill-trees.html#grade-${session.grade}" target="_blank" rel="noopener">🌳 Open Skill Tree ↗</a>` +
+            `<a class="vag-btn" href="skill-trees.html#level-${session.grade}" target="_blank" rel="noopener">🌳 Open Skill Tree ↗</a>` +
           `</div>` +
         `</div>` +
       `</div>`;
@@ -14942,6 +14946,7 @@ body.va-kp-open { padding-bottom: 260px; }
         solCode: session.code,
         treeLeafId,
         level: session.level,
+        step: session.level,
         correct: session.correct,
         total: session.attempted,
         percent: pct,
@@ -14951,13 +14956,13 @@ body.va-kp-open { padding-bottom: 260px; }
         suggestedTreeState: treeState,
         submittedAt: new Date().toISOString()
       });
-      const subject = `[VA Math SOL] [${stu}] Grade ${session.grade} · ${session.code} (Game: ${session.mode}, L${session.level}) — ${pct}% (${session.correct}/${session.attempted})`;
+      const subject = `[VA Math SOL] [${stu}] Level ${session.grade} · ${session.code} (Game: ${session.mode}, Step ${session.level}) — ${pct}% (${session.correct}/${session.attempted})`;
       const body = [
         "Hi,",
         "",
         `Student: ${stu}`,
-        `Activity: Grade ${session.grade} Math Game (${session.mode}) — ${session.code} (${session.title})`,
-        `Level: ${session.level} | Score: ${session.score} pts | Best Streak: ${session.bestStreak}`,
+        `Activity: Level ${session.grade} Math Game (${session.mode}) — ${session.code} (${session.title})`,
+        `Step: ${session.level} | Score: ${session.score} pts | Best Streak: ${session.bestStreak}`,
         `Accuracy: ${session.correct} / ${session.attempted} (${pct}%)`,
         `Skill Tree Leaf: ${leafWords[finalLeafState]}`,
         "",
@@ -14983,7 +14988,11 @@ body.va-kp-open { padding-bottom: 260px; }
             body: JSON.stringify({ to: em.to, subject: em.subject, body: em.body, studentName: em.stu, code: session.code, level: session.level }),
             redirect: "follow"
           });
-          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          let resData = null;
+          try { resData = await resp.json(); } catch (e2) {}
+          if (!resp.ok || !resData || resData.ok !== true) {
+            throw new Error((resData && resData.error) || (!resp.ok ? "HTTP " + resp.status : "Apps Script did not confirm delivery (set 'Who has access' to 'Anyone' and redeploy as a New version)."));
+          }
           statEl.textContent = "Sent! Your game result was emailed to your teacher.";
         } catch (err) {
           statEl.textContent = "Could not auto-send: " + (err && err.message ? err.message : err);

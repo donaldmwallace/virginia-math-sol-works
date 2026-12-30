@@ -458,7 +458,7 @@
     const bestSprint = prof.sprints[st.code] || 0;
     const card = document.getElementById("vag-card");
     card.innerHTML =
-      renderTopBar(`${st.code} — ${def.title}`, `Grade ${bridge.grade} · Level ${st.level}`) +
+      renderTopBar(`${st.code} — ${def.title}`, `Level ${bridge.grade} · Step ${st.level}`) +
       `<div class="vag-body">` +
         `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">` +
           `<div style="font-size:14px;color:#4b5f51">Pick a game mode powered by live <b>${escHtml(st.code)}</b> problems. Winning grows your leaf on the Skill Tree!</div>` +
@@ -482,8 +482,8 @@
           `</button>` +
         `</div>` +
         `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:4px">` +
-          `<a class="vag-btn sm" href="games.html" target="_blank" rel="noopener">🎮 Open Full Strand Mini-Games Hub ↗</a>` +
-          `<a class="vag-btn sm" href="skill-trees.html#grade-${bridge.grade}" target="_blank" rel="noopener">🌳 View Grade ${bridge.grade} Skill Tree ↗</a>` +
+          `<a class="vag-btn sm" href="games.html#level-${bridge.grade}" target="_blank" rel="noopener">🎮 Open Full Strand Mini-Games Hub ↗</a>` +
+          `<a class="vag-btn sm" href="skill-trees.html#level-${bridge.grade}" target="_blank" rel="noopener">🌳 View Level ${bridge.grade} Skill Tree ↗</a>` +
         `</div>` +
       `</div>`;
     bindTopBar();
@@ -619,7 +619,7 @@
 
     const card = document.getElementById("vag-card");
     card.innerHTML =
-      renderTopBar(`${modeTitle} · ${session.code}`, `Grade ${session.grade} · L${session.level}`) +
+      renderTopBar(`${modeTitle} · ${session.code}`, `Level ${session.grade} · Step ${session.level}`) +
       `<div class="vag-body">` +
         `<div class="vag-hud">` +
           (session.mode === "sprint"
@@ -767,7 +767,7 @@
 
     const card = document.getElementById("vag-card");
     card.innerHTML =
-      renderTopBar(headline, `${session.code} · Level ${session.level}`) +
+      renderTopBar(headline, `${session.code} · Step ${session.level}`) +
       `<div class="vag-body">` +
         `<div class="vag-summary">` +
           `<div class="vag-sum-grid">` +
@@ -803,7 +803,7 @@
               `<button type="button" class="vag-btn pri" id="vag-again">↻ Play Again</button>` +
               `<button type="button" class="vag-btn" id="vag-pick-mode">Switch Mode</button>` +
             `</div>` +
-            `<a class="vag-btn" href="skill-trees.html#grade-${session.grade}" target="_blank" rel="noopener">🌳 Open Skill Tree ↗</a>` +
+            `<a class="vag-btn" href="skill-trees.html#level-${session.grade}" target="_blank" rel="noopener">🌳 Open Skill Tree ↗</a>` +
           `</div>` +
         `</div>` +
       `</div>`;
@@ -835,6 +835,7 @@
         solCode: session.code,
         treeLeafId,
         level: session.level,
+        step: session.level,
         correct: session.correct,
         total: session.attempted,
         percent: pct,
@@ -844,13 +845,13 @@
         suggestedTreeState: treeState,
         submittedAt: new Date().toISOString()
       });
-      const subject = `[VA Math SOL] [${stu}] Grade ${session.grade} · ${session.code} (Game: ${session.mode}, L${session.level}) — ${pct}% (${session.correct}/${session.attempted})`;
+      const subject = `[VA Math SOL] [${stu}] Level ${session.grade} · ${session.code} (Game: ${session.mode}, Step ${session.level}) — ${pct}% (${session.correct}/${session.attempted})`;
       const body = [
         "Hi,",
         "",
         `Student: ${stu}`,
-        `Activity: Grade ${session.grade} Math Game (${session.mode}) — ${session.code} (${session.title})`,
-        `Level: ${session.level} | Score: ${session.score} pts | Best Streak: ${session.bestStreak}`,
+        `Activity: Level ${session.grade} Math Game (${session.mode}) — ${session.code} (${session.title})`,
+        `Step: ${session.level} | Score: ${session.score} pts | Best Streak: ${session.bestStreak}`,
         `Accuracy: ${session.correct} / ${session.attempted} (${pct}%)`,
         `Skill Tree Leaf: ${leafWords[finalLeafState]}`,
         "",
@@ -876,7 +877,11 @@
             body: JSON.stringify({ to: em.to, subject: em.subject, body: em.body, studentName: em.stu, code: session.code, level: session.level }),
             redirect: "follow"
           });
-          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          let resData = null;
+          try { resData = await resp.json(); } catch (e2) {}
+          if (!resp.ok || !resData || resData.ok !== true) {
+            throw new Error((resData && resData.error) || (!resp.ok ? "HTTP " + resp.status : "Apps Script did not confirm delivery (set 'Who has access' to 'Anyone' and redeploy as a New version)."));
+          }
           statEl.textContent = "Sent! Your game result was emailed to your teacher.";
         } catch (err) {
           statEl.textContent = "Could not auto-send: " + (err && err.message ? err.message : err);

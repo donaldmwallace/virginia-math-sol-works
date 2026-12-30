@@ -230,7 +230,7 @@ function frac(n, d) { return `<span class="fr"><span class="nu">${n}</span><span
 function mixed(w, n, d) { return w ? `${w} ${frac(n, d)}` : frac(n, d); }
 
 function makePage(grade, code, level, title, sub, dirs, body, key, exHtml, version) {
-  const tag = `SOL ${code} · Level ${level}`;
+  const tag = `SOL ${code} · Step ${level}`;
   const top = key
     ? `<div class="top"><span class="ktag">Answer Key</span><span>${tag}${version && version !== "A" ? " · Version " + version : ""}</span></div>`
     : `<div class="top"><div>Name: <input type="text" class="fi-hdr-in fi-name" placeholder="Student Name" aria-label="Student Name"></div><div>Date: <input type="text" class="fi-hdr-in fi-date" placeholder="Date" aria-label="Date"></div></div>`;
@@ -239,7 +239,7 @@ function makePage(grade, code, level, title, sub, dirs, body, key, exHtml, versi
   return `<div class="paper" data-sheet-role="${key ? "key" : "student"}" data-code="${code}" data-level="${level}" data-ver="${version || "A"}">` +
     `<div class="page">${top}<div class="titlebar"><div class="title">${title}<small>${sub} · ${tag}</small></div></div>` +
     `<div class="box"><p class="dir"><b>Directions:</b> ${dirs}</p>${ex}${body}</div>` +
-    `<div class="foot">Grade ${grade} Math · Virginia 2023 SOL ${code}${ver}</div></div></div>`;
+    `<div class="foot">Level ${grade} Math · Virginia 2023 SOL ${code}${ver}</div></div></div>`;
 }
 
 function sheet(grade, ctx, level, title, sub, dirs, bodyf, exHtml) {

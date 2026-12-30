@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Create Student Invite Link — Virginia 2023 Math SOL</title>
-<meta name="description" content="Generate a private student invite link that automatically fills in your teacher email across all 6 grades, Math Forest Games, and Skill Trees.">
+<meta name="description" content="Generate a private student invite link that automatically fills in your teacher email across all 6 levels, Math Forest Games, and Skill Trees.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Figtree:wght@400;600;700&display=swap">
 <style>
 :root {
@@ -78,7 +78,7 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
   <div class="w">
     <a class="back-link" href="index.html">← Back to Math SOL Hub</a>
     <h1>Create a Student Invite Link</h1>
-    <p>Generate one private link that automatically codes your teacher email into every student's browser across Grades 1–6, Math Forest Games, and Skill Trees — without showing your email on screen or in GitHub.</p>
+    <p>Generate one private link that automatically codes your teacher email into every student's browser across Levels 1–6, Math Forest Games, and Skill Trees — without showing your email on screen or in GitHub.</p>
   </div>
 </header>
 
@@ -94,25 +94,25 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
       <div class="field">
         <label for="inv-dest">Where Students Land</label>
         <select id="inv-dest">
-          <option value="hub">Full Hub (Games + Skill Trees + Grades 1–6)</option>
+          <option value="hub">Full Hub (Games + Skill Trees + Levels 1–6)</option>
           <option value="games">🎮 Math Forest Games (All 456 SOLs)</option>
-          <option value="trees">🌳 Interactive Skill Trees (Grades 1–6)</option>
-          <option value="grade-6">Grade 6 Worksheets (Hub View)</option>
-          <option value="grade-5">Grade 5 Worksheets (Hub View)</option>
-          <option value="grade-4">Grade 4 Worksheets (Hub View)</option>
-          <option value="grade-3">Grade 3 Worksheets (Hub View)</option>
-          <option value="grade-2">Grade 2 Worksheets (Hub View)</option>
-          <option value="grade-1">Grade 1 Worksheets (Hub View)</option>
-          <option value="direct-6">Grade 6 Only (Standalone Page)</option>
-          <option value="direct-5">Grade 5 Only (Standalone Page)</option>
-          <option value="direct-4">Grade 4 Only (Standalone Page)</option>
-          <option value="direct-3">Grade 3 Only (Standalone Page)</option>
-          <option value="direct-2">Grade 2 Only (Standalone Page)</option>
-          <option value="direct-1">Grade 1 Only (Standalone Page)</option>
+          <option value="trees">🌳 Interactive Skill Trees (Levels 1–6)</option>
+          <option value="level-6">Level 6 Worksheets (Hub View)</option>
+          <option value="level-5">Level 5 Worksheets (Hub View)</option>
+          <option value="level-4">Level 4 Worksheets (Hub View)</option>
+          <option value="level-3">Level 3 Worksheets (Hub View)</option>
+          <option value="level-2">Level 2 Worksheets (Hub View)</option>
+          <option value="level-1">Level 1 Worksheets (Hub View)</option>
+          <option value="direct-6">Level 6 Only (Standalone Page)</option>
+          <option value="direct-5">Level 5 Only (Standalone Page)</option>
+          <option value="direct-4">Level 4 Only (Standalone Page)</option>
+          <option value="direct-3">Level 3 Only (Standalone Page)</option>
+          <option value="direct-2">Level 2 Only (Standalone Page)</option>
+          <option value="direct-1">Level 1 Only (Standalone Page)</option>
         </select>
       </div>
       <div class="field">
-        <label for="inv-sol">Optional Specific SOL Code (Direct Grade Only)</label>
+        <label for="inv-sol">Optional Specific SOL Code (Direct Level Only)</label>
         <input type="text" id="inv-sol" placeholder="e.g., 5.NS.1.a or 6.PFA.3.b" autocomplete="off">
         <div class="hint">Leave blank to let students pick any standard.</div>
       </div>
@@ -140,7 +140,7 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
     <b>How your student invite link works:</b>
     <ul>
       <li>Your email address is encoded into the <code>?t=…</code> parameter so it is not displayed in plain text to students.</li>
-      <li>The first time a student clicks your invite link, their browser <b>automatically saves and locks in</b> your teacher email across all 6 grades, Math Forest Games, and Skill Trees — even on future visits.</li>
+      <li>The first time a student clicks your invite link, their browser <b>automatically saves and locks in</b> your teacher email across all 6 levels, Math Forest Games, and Skill Trees — even on future visits.</li>
       <li>Students never see your email address or the Create Invite Link button when using your invite link.</li>
       <li>Every completed worksheet or game report arrives with subject <code>[VA Math SOL] [&lt;Student Name&gt;] …</code> and a machine-readable <code>SOL_RESULT_JSON</code> block ready for student mailbox sorting and AI Skill Tree updates.</li>
     </ul>
@@ -234,7 +234,7 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
       pathPart = ""; hashPart = "#games";
     } else if (dest === "trees") {
       pathPart = ""; hashPart = "#skill-trees";
-    } else if (dest.startsWith("grade-")) {
+    } else if (dest.startsWith("level-") || dest.startsWith("grade-")) {
       pathPart = ""; hashPart = "#" + dest;
     } else if (dest.startsWith("direct-")) {
       const g = dest.split("-")[1];

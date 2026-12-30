@@ -60,6 +60,8 @@ const oldPaper = 'return `<div class="paper"><div class="page ${cls}">';
 const newPaper = 'return `<div class="paper" data-sheet-role="${key ? "key" : "student"}" data-auto-hydrate="${key ? "0" : "1"}" data-code="${code}" data-level="${level}" data-ver="${version || "A"}"><div class="page ${cls}">';
 if (!eng.includes(oldPaper)) throw new Error("Could not find page paper line");
 eng = eng.replace(oldPaper, newPaper);
+eng = eng.replace('const tag = `${code} · LEVEL ${level}`;', 'const tag = `${code} · STEP ${level}`;');
+eng = eng.replace('<div class="foot">5th Grade Math · Virginia SOL ${code}${ver}</div>', '<div class="foot">Level 5 Math · Virginia SOL ${code}${ver}</div>');
 
 // 5. Upgrade makeVersion() to unlimited versions with rolling 26-version anti-repeat window
 const mvStart = eng.indexOf("function makeVersion(code, letter = \"A\") {");

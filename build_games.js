@@ -69,8 +69,8 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Math Forest Games — All 456 Virginia 2023 Math SOL Standards (Grades 1–6)</title>
-<meta name="description" content="Play Grow-Your-Tree Quests, 60-Second Sprints, 3-Heart Boss Battles, and 5 visual Strand Mini-Games across all 456 Virginia 2023 Math SOL standards (Grades 1–6).">
+<title>Math Forest Games — All 456 Virginia 2023 Math SOL Standards (Levels 1–6)</title>
+<meta name="description" content="Play Grow-Your-Tree Quests, 60-Second Sprints, 3-Heart Boss Battles, and 5 visual Strand Mini-Games across all 456 Virginia 2023 Math SOL standards (Levels 1–6).">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Figtree:wght@400;600;700&display=swap">
 <style>
 :root {
@@ -278,7 +278,7 @@ main { padding: 18px 0 42px; display: flex; flex-direction: column; gap: 18px; }
     <div class="hd-top">
       <div>
         <h1>Math Forest Games</h1>
-        <p>Switch between all <b>456 Virginia 2023 Math SOL standards</b> (Grades 1–6) to play Quests, 60-Second Sprints, 3-Heart Boss Battles, or 5 visual Strand Mini-Games.</p>
+        <p>Switch between all <b>456 Virginia 2023 Math SOL standards</b> (Levels 1–6) to play Quests, 60-Second Sprints, 3-Heart Boss Battles, or 5 visual Strand Mini-Games.</p>
       </div>
       <div class="profile-strip">
         <span class="rank" id="p-rank">🌰 Seedling</span>
@@ -287,14 +287,14 @@ main { padding: 18px 0 42px; display: flex; flex-direction: column; gap: 18px; }
         <button type="button" class="iconbtn" id="btn-mute">🔊 Sound</button>
       </div>
     </div>
-    <div class="grade-bar" role="group" aria-label="Choose Grade Level">
-      <span class="lbl">Grade</span>
-      <button type="button" class="gbtn" data-g="1" aria-pressed="false">Grade 1 <span class="cnt">65</span></button>
-      <button type="button" class="gbtn" data-g="2" aria-pressed="false">Grade 2 <span class="cnt">71</span></button>
-      <button type="button" class="gbtn" data-g="3" aria-pressed="false">Grade 3 <span class="cnt">66</span></button>
-      <button type="button" class="gbtn" data-g="4" aria-pressed="false">Grade 4 <span class="cnt">97</span></button>
-      <button type="button" class="gbtn" data-g="5" aria-pressed="true">Grade 5 <span class="cnt">72</span></button>
-      <button type="button" class="gbtn" data-g="6" aria-pressed="false">Grade 6 <span class="cnt">85</span></button>
+    <div class="grade-bar" role="group" aria-label="Choose Level">
+      <span class="lbl">Level</span>
+      <button type="button" class="gbtn" data-g="1" aria-pressed="false">Level 1 <span class="cnt">65</span></button>
+      <button type="button" class="gbtn" data-g="2" aria-pressed="false">Level 2 <span class="cnt">71</span></button>
+      <button type="button" class="gbtn" data-g="3" aria-pressed="false">Level 3 <span class="cnt">66</span></button>
+      <button type="button" class="gbtn" data-g="4" aria-pressed="false">Level 4 <span class="cnt">97</span></button>
+      <button type="button" class="gbtn" data-g="5" aria-pressed="true">Level 5 <span class="cnt">72</span></button>
+      <button type="button" class="gbtn" data-g="6" aria-pressed="false">Level 6 <span class="cnt">85</span></button>
     </div>
   </div>
 </header>
@@ -312,10 +312,10 @@ main { padding: 18px 0 42px; display: flex; flex-direction: column; gap: 18px; }
         <button type="button" class="spill" data-s="PS" aria-pressed="false">PS · Data &amp; Prob</button>
         <button type="button" class="spill" data-s="PFA" aria-pressed="false">PFA · Patterns/Alg</button>
       </div>
-      <div class="lvl-seg" id="lvl-seg" role="group" aria-label="Difficulty Level" style="margin-left:auto">
-        <button type="button" data-lv="1" aria-pressed="true">Level 1</button>
-        <button type="button" data-lv="2" aria-pressed="false">Level 2</button>
-        <button type="button" data-lv="3" aria-pressed="false">Level 3</button>
+      <div class="lvl-seg" id="lvl-seg" role="group" aria-label="Difficulty Step" style="margin-left:auto">
+        <button type="button" data-lv="1" aria-pressed="true">Step 1</button>
+        <button type="button" data-lv="2" aria-pressed="false">Step 2</button>
+        <button type="button" data-lv="3" aria-pressed="false">Step 3</button>
       </div>
     </div>
     <div class="sol-row">
@@ -328,7 +328,7 @@ main { padding: 18px 0 42px; display: flex; flex-direction: column; gap: 18px; }
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span class="leaf-pill" id="sol-leaf-status">🔴 Bud</span>
         <a class="btn sm" id="open-sheet-link" href="Grade_5_Worksheet_Generator.html#5.NS.1.a" target="_blank" rel="noopener">📄 Open Worksheet ↗</a>
-        <a class="btn sm" id="open-tree-link" href="skill-trees.html#grade-5" target="_blank" rel="noopener">🌳 Skill Tree ↗</a>
+        <a class="btn sm" id="open-tree-link" href="skill-trees.html#level-5" target="_blank" rel="noopener">🌳 Skill Tree ↗</a>
       </div>
     </div>
   </section>
@@ -354,7 +354,7 @@ main { padding: 18px 0 42px; display: flex; flex-direction: column; gap: 18px; }
   </section>
 
   <!-- 5 Visual Strand Mini-Games -->
-  <div class="sec-lbl">5 Visual Strand Mini-Games — Adapted for Grade <span id="strand-grade-lbl">5</span></div>
+  <div class="sec-lbl">5 Visual Strand Mini-Games — Adapted for Level <span id="strand-grade-lbl">5</span></div>
   <section class="picker-strand" role="group" aria-label="Visual Strand Mini-Games">
     <button type="button" class="gcard" data-game="memory" aria-pressed="false">
       <span class="strand">NS · Number Sense</span>
@@ -369,7 +369,7 @@ main { padding: 18px 0 42px; display: flex; flex-direction: column; gap: 18px; }
     <button type="button" class="gcard" data-game="coord" aria-pressed="false">
       <span class="strand">MG · Geometry &amp; Grids</span>
       <b>🧭 Treasure Grid &amp; Shapes</b>
-      <p>Plot coordinates to dig up golden acorns (G4–G6) or solve shapes &amp; clocks (G1–G3).</p>
+      <p>Plot coordinates to dig up golden acorns (L4–L6) or solve shapes &amp; clocks (L1–L3).</p>
     </button>
     <button type="button" class="gcard" data-game="data" aria-pressed="false">
       <span class="strand">PS · Data &amp; Chance</span>
@@ -635,12 +635,12 @@ ${safeKeypadJs}
     activeCode = obj.c;
     document.getElementById("sol-cur-code").textContent = obj.c;
     document.getElementById("sol-cur-title").textContent = obj.t;
-    document.getElementById("sol-cur-lvl").textContent = \`Level \${level}: \${(obj.l && obj.l[level - 1]) || ""}\`;
+    document.getElementById("sol-cur-lvl").textContent = \`Step \${level}: \${(obj.l && obj.l[level - 1]) || ""}\`;
     const ts = getTreeState(obj.c);
     document.getElementById("sol-leaf-status").textContent = ts === 2 ? "🌿 Full Leaf (Mastered)" : (ts === 1 ? "🌱 Growing" : "🔴 Bud");
     const tq = teacherQueryStr();
     document.getElementById("open-sheet-link").href = \`Grade_\${grade}_Worksheet_Generator.html\${tq}#\${obj.c}\`;
-    document.getElementById("open-tree-link").href = \`skill-trees.html\${tq}#grade-\${grade}\`;
+    document.getElementById("open-tree-link").href = \`skill-trees.html\${tq}#level-\${grade}\`;
     document.getElementById("strand-grade-lbl").textContent = String(grade);
   }
 
@@ -744,7 +744,7 @@ ${safeKeypadJs}
     r.choices = useChoice ? buildDistractors(item.a, r.sibPool) : null;
 
     const modeLabel = r.mode === "quest" ? "🌱 Grow-Your-Tree Quest" : (r.mode === "sprint" ? "⚡ 60-Second Sprint" : \`\${r.boss.emoji} Boss Battle\`);
-    document.getElementById("stage-title").textContent = \`\${modeLabel} · \${r.obj.c} (Level \${level})\`;
+    document.getElementById("stage-title").textContent = \`\${modeLabel} · \${r.obj.c} (Step \${level})\`;
     const ex = document.getElementById("hud-extra");
     ex.style.display = "";
     ex.textContent = r.mode === "sprint" ? \`⏱ \${r.timeLeft}s\` : ("❤️".repeat(r.hearts) + "🤍".repeat(r.maxHearts - r.hearts));
@@ -897,12 +897,12 @@ ${safeKeypadJs}
   }
   function renderMemory() {
     document.getElementById("hud-extra").style.display = "none";
-    document.getElementById("stage-title").textContent = \`🍂 Leaf Memory Match (Grade \${grade} · NS)\`;
+    document.getElementById("stage-title").textContent = \`🍂 Leaf Memory Match (Level \${grade} · NS)\`;
     const pairs = makeMemoryPairs(grade);
     const deck = shuf(pairs.flatMap(([a, b], pid) => [{ pid, txt: a }, { pid, txt: b }]));
     let flipped = [], matched = new Set(), moves = 0, busy = false;
     const bd = document.getElementById("stage-body");
-    bd.innerHTML = \`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--soft)"><span>Match all 6 equivalent Grade \${grade} Number Sense leaf pairs!</span><b id="mem-moves" style="color:var(--deep)">Moves: 0 · Pairs: 0 / 6</b></div><div class="mem-grid" id="mem-grid"></div><div class="fb" id="mem-fb"></div>\`;
+    bd.innerHTML = \`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--soft)"><span>Match all 6 equivalent Level \${grade} Number Sense leaf pairs!</span><b id="mem-moves" style="color:var(--deep)">Moves: 0 · Pairs: 0 / 6</b></div><div class="mem-grid" id="mem-grid"></div><div class="fb" id="mem-fb"></div>\`;
     const grid = document.getElementById("mem-grid");
     const draw = () => {
       grid.innerHTML = deck.map((c, idx) => {
@@ -940,7 +940,7 @@ ${safeKeypadJs}
   }
   function renderTarget() {
     document.getElementById("hud-extra").style.display = "none";
-    document.getElementById("stage-title").textContent = \`🪨 Stone Target Builder (Grade \${grade} · CE)\`;
+    document.getElementById("stage-title").textContent = \`🪨 Stone Target Builder (Level \${grade} · CE)\`;
     const puz = makeTargetPuzzle(grade); let picked = [], done = false;
     const bd = document.getElementById("stage-body");
     bd.innerHTML = \`<div class="target-banner"><div><div style="font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#b7d7c0;font-weight:700">Target Value</div><div class="target-num">\${puz.target}</div></div><div style="font-size:14px;color:#d5e8d9;max-width:44ch">\${esc(puz.hint)}</div></div><div class="stones" id="stone-grid"></div><div class="fb" id="t-fb"></div><div id="t-next" style="display:none"><button type="button" class="btn pri" id="t-next-btn">Next Target →</button></div>\`;
@@ -968,7 +968,7 @@ ${safeKeypadJs}
   function renderCoordOrGeo() {
     document.getElementById("hud-extra").style.display = "none";
     if (grade <= 3) { renderGeoLower(); return; }
-    document.getElementById("stage-title").textContent = \`🧭 Coordinate Acorn Hunt (Grade \${grade} · MG)\`;
+    document.getElementById("stage-title").textContent = \`🧭 Coordinate Acorn Hunt (Level \${grade} · MG)\`;
     const fullQuad = grade === 6, minV = fullQuad ? -5 : 0, maxV = fullQuad ? 5 : 8;
     const tx = rand(minV, maxV), ty = rand(minV, maxV);
     let found = false, tries = 0;
@@ -1001,7 +1001,7 @@ ${safeKeypadJs}
   }
 
   function renderGeoLower() {
-    document.getElementById("stage-title").textContent = \`🧭 Shape & Clock Explorer (Grade \${grade} · MG)\`;
+    document.getElementById("stage-title").textContent = \`🧭 Shape & Clock Explorer (Level \${grade} · MG)\`;
     const shapes = [
       { name: "Triangle", sides: 3, svg: \`<polygon points="150,35 260,230 40,230" fill="#e3ec86" stroke="#0f3d2a" stroke-width="5"/>\` },
       { name: "Square", sides: 4, svg: \`<rect x="65" y="55" width="170" height="170" fill="#a9e696" stroke="#0f3d2a" stroke-width="5"/>\` },
@@ -1040,7 +1040,7 @@ ${safeKeypadJs}
 
   function renderDataSpinner() {
     document.getElementById("hud-extra").style.display = "none";
-    document.getElementById("stage-title").textContent = \`🎡 Data & Spinner Lab (Grade \${grade} · PS)\`;
+    document.getElementById("stage-title").textContent = \`🎡 Data & Spinner Lab (Level \${grade} · PS)\`;
     let locked = false, ans = "", choices = [], prompt = "", visual = "", rot = 0;
     if (grade >= 4) {
       const slices = pick([4, 5, 8, 10]), green = rand(1, slices - 1);
@@ -1086,7 +1086,7 @@ ${safeKeypadJs}
 
   function renderBalance() {
     document.getElementById("hud-extra").style.display = "none";
-    document.getElementById("stage-title").textContent = \`⚖️ Balance Scale & Patterns (Grade \${grade} · PFA)\`;
+    document.getElementById("stage-title").textContent = \`⚖️ Balance Scale & Patterns (Level \${grade} · PFA)\`;
     let leftTxt = "", rightTxt = "", xVal = 0, prompt = "";
     if (grade === 1) { const a = rand(2, 9); xVal = rand(2, 10); leftTxt = \`? + \${a}\`; rightTxt = \`\${a + xVal}\`; prompt = "Find the missing number (?) to balance the scale!"; }
     else if (grade === 2) { const a = rand(10, 35); xVal = rand(5, 25); leftTxt = \`? + \${a}\`; rightTxt = \`\${a + xVal}\`; prompt = "Which weight (?) makes both pans equal?"; }
@@ -1179,11 +1179,11 @@ ${safeKeypadJs}
     const p = loadProfile(), obj = currentSolObj();
     const resultJson = JSON.stringify({
       source: "games-hub", gameMode: activeGame, student: stu, grade, solCode: obj ? obj.c : "", treeLeafId: obj ? codeToStem(obj.c) : "",
-      level, score, correct: sessionCorrect, total: sessionTotal, percent: pct, bestStreak: p.bestStreak, totalXp: p.xp,
+      level, step: level, score, correct: sessionCorrect, total: sessionTotal, percent: pct, bestStreak: p.bestStreak, totalXp: p.xp,
       suggestedTreeState: pct >= 80 ? 2 : (sessionTotal > 0 ? 1 : 0), submittedAt: new Date().toISOString()
     });
-    const subj = \`[VA Math SOL] [\${stu}] Grade \${grade} · \${obj ? obj.c : activeGame} (Game: \${activeGame}, L\${level}) — \${score} pts (\${pct}%)\`;
-    const body = ["Hi,", "", \`Student: \${stu}\`, \`Activity: Math Forest Games — Grade \${grade} · \${obj ? obj.c + " (" + obj.t + ")" : activeGame} (\${activeGame})\`, \`Score: \${score} pts | Accuracy: \${sessionCorrect}/\${sessionTotal} (\${pct}%)\`, \`Forest XP: \${p.xp} (\${rankFor(p.xp)})\`, "", "--- SOL_RESULT_JSON ---", resultJson, "--- END_SOL_RESULT_JSON ---"].join("\\n");
+    const subj = \`[VA Math SOL] [\${stu}] Level \${grade} · \${obj ? obj.c : activeGame} (Game: \${activeGame}, Step \${level}) — \${score} pts (\${pct}%)\`;
+    const body = ["Hi,", "", \`Student: \${stu}\`, \`Activity: Math Forest Games — Level \${grade} · \${obj ? obj.c + " (" + obj.t + ")" : activeGame} (\${activeGame})\`, \`Step: \${level} | Score: \${score} pts | Accuracy: \${sessionCorrect}/\${sessionTotal} (\${pct}%)\`, \`Forest XP: \${p.xp} (\${rankFor(p.xp)})\`, "", "--- SOL_RESULT_JSON ---", resultJson, "--- END_SOL_RESULT_JSON ---"].join("\\n");
     const urls = {
       gmail: \`https://mail.google.com/mail/?view=cm&fs=1&to=\${encodeURIComponent(to)}&su=\${encodeURIComponent(subj)}&body=\${encodeURIComponent(body)}\`,
       outlook: \`https://outlook.office.com/mail/deeplink/compose?to=\${encodeURIComponent(to)}&su=\${encodeURIComponent(subj)}&body=\${encodeURIComponent(body)}\`,
@@ -1196,7 +1196,7 @@ ${safeKeypadJs}
   document.getElementById("g-send-outlook").addEventListener("click", () => sendReport("outlook"));
   document.getElementById("g-send-mailto").addEventListener("click", () => sendReport("mailto"));
 
-  const hm = (location.hash || "").match(/grade-([1-6])/);
+  const hm = (location.hash || "").match(/(?:level|grade)-([1-6])/);
   if (hm) { grade = +hm[1]; document.querySelectorAll(".gbtn").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.g === grade))); }
   populateStandards(false);
   launch();

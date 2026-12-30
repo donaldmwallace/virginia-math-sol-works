@@ -1,5 +1,5 @@
 /**
- * Virginia Math SOL (Grades 1–6) — Automatic Student PDF Emailer & Mailbox Sorter (Google Apps Script)
+ * Virginia Math SOL (Levels 1–6) — Automatic Student PDF Emailer & Mailbox Sorter (Google Apps Script)
  *
  * 60-Second Setup (free with any Google account):
  * 1. Go to https://script.google.com (signed into your dedicated teacher mailbox) and click "New project".
@@ -9,14 +9,14 @@
  *    - Who has access: "Anyone"
  * 4. Click "Deploy", authorize Gmail permission once, and copy the Web App URL
  *    (it looks like https://script.google.com/macros/s/.../exec).
- * 5. Press Ctrl+Shift+E (or Cmd+Shift+E on Mac) in any Grade 1–6 Worksheet Generator
+ * 5. Press Ctrl+Shift+E (or Cmd+Shift+E on Mac) in any Level 1–6 Worksheet Generator
  *    to paste that URL and click "Copy Hidden Class Link" to share with students.
  *
  * Automatic Student Mailbox Sorting:
- * - Every email subject starts with: [VA Math SOL] [<Student Name>] Grade N · <SOL Code> ...
+ * - Every email subject starts with: [VA Math SOL] [<Student Name>] Level N · <SOL Code> ...
  * - Every email body includes a machine-readable `--- SOL_RESULT_JSON ---` block for AI analysis
  *   and automatic population of `skill-trees.html`.
- * - Optional: run `sortStudentMailboxes()` on a 5-minute time trigger (or call automatically below)
+ * - Optional: run `sortStudentMailboxes()` on a 5-minute time trigger
  *   to auto-create and apply Gmail labels `VA Math SOL/<Student Name>` for every incoming submission.
  */
 var ROOT_LABEL = "VA Math SOL";
@@ -65,9 +65,15 @@ function sortStudentMailboxes() {
   var threads = GmailApp.search('subject:"[VA Math SOL]" -label:"' + ROOT_LABEL + '"', 0, 50);
   for (var i = 0; i < threads.length; i++) {
     var subj = threads[i].getFirstMessageSubject() || "";
-    var m = subj.match(/\[VA Math SOL\]\s*\[([^\]]+)\]/);
-    var student = m ? m[1].replace(/[\/\\]+/g, " ").trim() : "Unsorted";
-    var subName = ROOT_LABEL + "/" + (student || "Unsorted");
+    var student = "Unsorted";
+    var start = subj.indexOf("] [");
+    if (start !== -1) {
+      var end = subj.indexOf("]", start + 3);
+      if (end !== -1) {
+        student = subj.substring(start + 3, end).split("/").join(" ").split("\\").join(" ").trim() || "Unsorted";
+      }
+    }
+    var subName = ROOT_LABEL + "/" + student;
     var sub = GmailApp.getUserLabelByName(subName) || GmailApp.createLabel(subName);
     threads[i].addLabel(root);
     threads[i].addLabel(sub);

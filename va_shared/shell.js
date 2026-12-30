@@ -39,7 +39,7 @@ function buildGradeHtml(cfg) {
   } = cfg;
 
   const storePrefix = `va_g${grade}_`;
-  const gradeLabel = `Grade ${grade}`;
+  const gradeLabel = `Level ${grade}`;
   const safeAppsScript = JSON.stringify(appsScriptCode).replace(/<\/script>/gi, "<\\/script>");
 
   const html = `<!doctype html>
@@ -202,14 +202,14 @@ ${extraAppCss}
     <div class="mobile-pick"><label for="code-select" class="strand" style="margin:0">Switch Virginia 2023 SOL Standard</label><select id="code-select"></select></div>
     <div class="head"><span class="code" id="h-code"></span><h1 id="h-title"></h1><p id="h-plain"></p></div>
     <div class="controls">
-      <div class="group"><span class="lab">Level</span><div class="seg" id="levels" role="group" aria-label="Level"></div></div>
+      <div class="group"><span class="lab">Step</span><div class="seg" id="levels" role="group" aria-label="Step"></div></div>
       <div class="group"><span class="lab">Version</span>
         <div class="ver"><button class="btn" id="prev" aria-label="Previous version">◀</button><output id="ver-out" aria-live="polite">Version A</output><button class="btn" id="next" aria-label="Next version">▶</button><button class="btn" id="newv">New version</button><button class="btn" id="randv" title="Jump to a fresh random version">Random</button></div></div>
       <div class="group" id="show-group" style="display:none"><span class="lab">Show</span><div class="seg" id="show" role="group" aria-label="Show">
         <button data-show="0" aria-pressed="true">Student</button><button data-show="both" aria-pressed="false">Both</button><button data-show="1" aria-pressed="false">Key</button></div></div>
       <div class="actions">
         <button class="btn primary" id="dl-one">Download PDF</button>
-        <button class="btn" id="dl-all">PDF of all 3 levels</button>
+        <button class="btn" id="dl-all">PDF of all 3 steps</button>
         <button class="btn" id="print">Print</button>
       </div>
     </div>
@@ -223,7 +223,7 @@ ${extraAppCss}
     <div class="status" id="status" role="status"></div>
     <div class="preview single" id="preview"></div>
     <details class="plain" id="plain-box" style="display:none"><summary>Problems and answers (text)</summary><div class="tablewrap"><table id="plain"><thead><tr><th>#</th><th>Problem</th><th>Answer</th><th>Key note</th></tr></thead><tbody></tbody></table></div></details>
-    <p class="note">Every answer is computed with exact arithmetic, and every sheet is aligned to the Virginia 2023 ${gradeLabel} Mathematics Standards of Learning (SOL). All SOL codes (× 3 levels) support unlimited novel versions (A–Z, AA–ZZ, and beyond) and auto-save in your browser. Email your completed worksheet PDF to your teacher to check your answers and unlock the Answer Key.</p>
+    <p class="note">Every answer is computed with exact arithmetic, and every sheet is aligned to the Virginia 2023 ${gradeLabel} Mathematics Standards of Learning (SOL). All SOL codes (× 3 steps) support unlimited novel versions (A–Z, AA–ZZ, and beyond) and auto-save in your browser. Email your completed worksheet PDF to your teacher to check your answers and unlock the Answer Key.</p>
   </main>
 </div>
 <dialog class="tmodal" id="teacher-modal" aria-labelledby="tm-title">
@@ -231,7 +231,7 @@ ${extraAppCss}
   <div class="tm-body">
     <div class="tm-meta" id="tm-summary"></div>
     <div class="tm-field"><label for="t-name">Student Name (synced with worksheet)</label><input type="text" id="t-name" placeholder="Your full name" autocomplete="name"></div>
-    <div class="tm-field"><label for="t-note">Optional Note to Teacher</label><input type="text" id="t-note" placeholder="e.g., Finished Level 1! Had a question on #4."></div>
+    <div class="tm-field"><label for="t-note">Optional Note to Teacher</label><input type="text" id="t-note" placeholder="e.g., Finished Step 1! Had a question on #4."></div>
     <div class="tm-field" id="tm-enter-email-wrap" style="display:none">
       <label for="t-teacher-email">Teacher's Email Address</label>
       <input type="email" id="t-teacher-email" placeholder="teacher@school.edu" autocomplete="email">
@@ -493,7 +493,7 @@ ${keypadJs}
     $("prev").disabled = state.v === 0;
     document.querySelectorAll("#levels button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === state.level)));
     const def = ENG.CODES[state.code];
-    $("levelname").textContent = \`Level \${state.level}: \${def.levels[state.level - 1]}\`;
+    $("levelname").textContent = \`Step \${state.level}: \${def.levels[state.level - 1]}\`;
     $("status").className = "status"; $("status").textContent = state.v > 0 ? "Making the version…" : "";
     setTimeout(() => {
       try {
@@ -665,7 +665,7 @@ ${keypadJs}
     const lab = vLab(state.v);
     const title = ENG.CODES[state.code] ? ENG.CODES[state.code].title : "";
     const fname = studentPdfName(tName.value);
-    $("tm-summary").innerHTML = \`<b>Worksheet:</b> \${state.code} — \${title} · Level \${state.level} · Version \${lab}<br><b>PDF file:</b> <code>\${fname}</code>\`;
+    $("tm-summary").innerHTML = \`<b>Worksheet:</b> \${state.code} — \${title} · Step \${state.level} · Version \${lab}<br><b>PDF file:</b> <code>\${fname}</code>\`;
   }
   function emailPayload(pdfName, scoreText = "", autoAttached = false) {
     const lab = vLab(state.v);
@@ -684,6 +684,7 @@ ${keypadJs}
       solCode: state.code,
       treeLeafId,
       level: state.level,
+      step: state.level,
       version: lab,
       correct,
       total,
@@ -691,13 +692,13 @@ ${keypadJs}
       suggestedTreeState,
       submittedAt: new Date().toISOString()
     });
-    const subject = \`[VA Math SOL] [\${student}] \${GRADE_LABEL} · \${state.code} (L\${state.level} \${lab})\${scoreText ? " — " + scoreText : ""}\`;
+    const subject = \`[VA Math SOL] [\${student}] \${GRADE_LABEL} · \${state.code} (Step \${state.level} \${lab})\${scoreText ? " — " + scoreText : ""}\`;
     const lines = [
       \`Hi,\`,
       \`\`,
       \`Student: \${student}\`,
       \`Worksheet: \${GRADE_LABEL} Math — \${state.code} (\${title})\`,
-      \`Level: \${state.level}  |  Version: \${lab}\`,
+      \`Step: \${state.level}  |  Version: \${lab}\`,
       ...(scoreText ? [\`Auto-Checked \${scoreText}\`] : []),
       ...(note ? [\`Student note: \${note}\`] : []),
       \`\`,
@@ -834,10 +835,15 @@ ${keypadJs}
       };
       const resp = await fetch(submitUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" });
       let resData = null; try { resData = await resp.json(); } catch (e2) {}
-      if (!resp.ok || (resData && resData.ok === false)) throw new Error((resData && resData.error) || ("HTTP " + resp.status));
+      if (!resp.ok || !resData || resData.ok !== true) {
+        throw new Error((resData && resData.error) || (!resp.ok ? "HTTP " + resp.status : "Apps Script did not confirm delivery (check that 'Who has access' is set to 'Anyone' and redeploy as a New version)."));
+      }
       unlockAnswersAfterEmail();
-      setModalStatus(\`Emailed! Your graded PDF ("\${built.name}", \${built.scoreText || "checked"}) was sent directly to your teacher. Your checked work and Answer Key are now unlocked below.\`, "ok");
-      showAutoCopyOption(built.doc, built.name);
+      const attachMsg = (built.pdfSkipped || !built.pdfBase64)
+        ? \`Emailed your score (\${built.scoreText || "checked"}) to your teacher, but the PDF could not be generated in this browser — your checked work and Answer Key are now unlocked below.\`
+        : \`Emailed! Your graded PDF ("\${built.name}", \${built.scoreText || "checked"}) was sent directly to your teacher. Your checked work and Answer Key are now unlocked below.\`;
+      setModalStatus(attachMsg, "ok");
+      if (built.doc) showAutoCopyOption(built.doc, built.name);
     } catch (e) {
       const p = activeStudentPaper(); if (p) FI.clearChecks(p); setScore(null);
       if (built) {
