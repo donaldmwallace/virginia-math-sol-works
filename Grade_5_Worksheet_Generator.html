@@ -75,6 +75,11 @@ button { cursor: pointer; }
 .btn.check { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
 .btn.send-btn { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
 .btn.send-btn:hover:not(:disabled) { filter: brightness(0.94); border-color: var(--green); }
+.btn.tree-btn { background: #e9f5ec; border-color: #9ac5a6; color: #0f3d2a; font-weight: 700; }
+.btn.tree-btn:hover:not(:disabled) { background: #0f3d2a; border-color: #0f3d2a; color: #fff; }
+dialog.tree-modal { width: min(1080px, calc(100vw - 24px)); height: min(860px, calc(100vh - 28px)); max-width: none; max-height: none; display: none; flex-direction: column; }
+dialog.tree-modal[open] { display: flex; }
+.tree-frame { flex: 1; width: 100%; border: 0; background: #faf8f2; border-radius: 0 0 13px 13px; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; align-items: center; }
 .workbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
@@ -175,6 +180,7 @@ details.plain th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: up
       <span class="wb-tip">Complete right on the sheet below: type answers, click circles/models/graphs, connect matching terms, or drag chips &amp; shapes. When done, email your sheet to your teacher to check your work and see the answers.</span>
       <span class="score" id="score-badge" aria-live="polite"></span>
       <button class="btn" id="reset-sheet" type="button">Reset Sheet</button>
+      <button class="btn tree-btn" id="open-tree-btn" type="button" title="Show the interactive Skills Tree">🌳 Tree</button>
       <button class="btn send-btn" id="send-teacher-top" type="button">✉ Check &amp; Email to Teacher</button>
     </div>
     <div class="levelname" id="levelname"></div>
@@ -234,6 +240,16 @@ details.plain th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: up
       </div>
     </details>
   </div>
+</dialog>
+<dialog class="tmodal tree-modal" id="tree-modal" aria-labelledby="tree-modal-title">
+  <div class="tm-head">
+    <h2 id="tree-modal-title">🌳 Level 5 Skills Tree</h2>
+    <div style="display:flex;align-items:center;gap:8px">
+      <a class="btn" id="tree-open-tab" href="skill-trees.html#level-5" target="_blank" rel="noopener" style="padding:4px 10px;font-size:13px">↗ Open Full Tab</a>
+      <button type="button" class="tm-close" id="tree-close" aria-label="Close">×</button>
+    </div>
+  </div>
+  <iframe class="tree-frame" id="tree-frame" src="about:blank" title="Level 5 Interactive Skills Tree"></iframe>
 </dialog>
 <div id="render-host" aria-hidden="true"></div>
 <div id="print-host" aria-hidden="true"></div>
@@ -10830,6 +10846,39 @@ body.va-kp-open { padding-bottom: 260px; }
 
   const start = (location.hash || "").slice(1);
   choose(ready.has(start) ? start : [...ready].find(c => c.startsWith("5.NS")) || [...ready][0]);
+
+  const treeBtn = $("open-tree-btn");
+  const treeModal = $("tree-modal");
+  const treeFrame = $("tree-frame");
+  const treeOpenTab = $("tree-open-tab");
+  function buildTreeUrl() {
+    const qs = location.search || "";
+    const base = /^https?:$/i.test(location.protocol)
+      ? "skill-trees.html"
+      : "https://donaldmwallace.github.io/virginia-math-sol-works/skill-trees.html";
+    return `${base}${qs}#level-5`;
+  }
+  if (treeBtn) {
+    treeBtn.addEventListener("click", () => {
+      try {
+        if (window.parent && window.parent !== window && window.parent.__VA_HUB) {
+          window.parent.postMessage({ type: "va-open-tree", level: 5 }, "*");
+          return;
+        }
+      } catch (e) {}
+      const url = buildTreeUrl();
+      if (treeOpenTab) treeOpenTab.href = url;
+      if (treeFrame && treeFrame.getAttribute("src") !== url) treeFrame.src = url;
+      if (treeModal) {
+        if (typeof treeModal.showModal === "function") treeModal.showModal();
+        else treeModal.setAttribute("open", "");
+      }
+    });
+  }
+  if ($("tree-close") && treeModal) {
+    $("tree-close").addEventListener("click", () => { if (treeModal.close) treeModal.close(); else treeModal.removeAttribute("open"); });
+    treeModal.addEventListener("click", e => { if (e.target === treeModal) { if (treeModal.close) treeModal.close(); else treeModal.removeAttribute("open"); } });
+  }
 
   window.__VA_GAME_BRIDGE = {
     grade: 5,

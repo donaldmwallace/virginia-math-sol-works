@@ -37,9 +37,12 @@ html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, Seg
 }
 .tab:hover { border-color: var(--ink); }
 .tab .cnt { font-size: 11px; font-weight: 700; opacity: 0.72; }
+.tab.tab-tree { background: #e9f5ec; border-color: #9ac5a6; color: #0f3d2a; }
+.tab.tab-tree:hover { border-color: #0f3d2a; background: #dcf0e1; }
 .tab[aria-selected="true"] {
   background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
 }
+.tab.tab-tree[aria-selected="true"] { background: #0f3d2a; border-color: #0f3d2a; color: #ffffff; }
 .tab[aria-selected="true"] .cnt { opacity: 0.92; }
 .actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .act {
@@ -60,9 +63,9 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
       <b>Virginia 2023 Math SOL Generators</b>
       <span>456 SOL codes · 1,368 interactive sheets · Levels 1–6</span>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Select Games, Skill Trees, or Level">
+    <nav class="tabs" role="tablist" aria-label="Select Tree, Games, or Level">
+      <button class="tab tab-tree" role="tab" data-view="trees" aria-selected="false" title="Show the interactive Skills Tree">🌳 Tree</button>
       <button class="tab" role="tab" data-view="games" aria-selected="false">🎮 Math Games</button>
-      <button class="tab" role="tab" data-view="trees" aria-selected="false">🌳 Skill Trees</button>
       <button class="tab" role="tab" data-grade="6" aria-selected="true">Level 6 <span class="cnt">85</span></button>
       <button class="tab" role="tab" data-grade="5" aria-selected="false">Level 5 <span class="cnt">72</span></button>
       <button class="tab" role="tab" data-grade="4" aria-selected="false">Level 4 <span class="cnt">97</span></button>
@@ -83,12 +86,14 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
 </div>
 <script>
 (function () {
+  window.__VA_HUB = true;
   const viewer = document.getElementById("viewer");
   const dlGrade = document.getElementById("dl-grade");
   const openFull = document.getElementById("open-full");
   const inviteBtn = document.getElementById("teacher-invite-btn");
   const tabs = [...document.querySelectorAll(".tab")];
   const qs = location.search || "";
+  let currentLevel = "6";
 
   // Auto-code and remember sender's teacher email / Apps Script URL when opened from a shared class link
   let openedFromInvite = false;
@@ -130,8 +135,8 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     }
   });
 
-  function selectView(viewName, file, dlLabel, hashTag, updateHash) {
-    const target = file + qs;
+  function selectView(viewName, file, dlLabel, hashTag, updateHash, fileHash) {
+    const target = file + qs + (fileHash || "");
     tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === viewName)));
     if (viewer.getAttribute("src") !== target) viewer.src = target;
     dlGrade.href = file;
@@ -142,7 +147,13 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     }
   }
 
+  function openTree(lvl, updateHash) {
+    const g = /^[1-6]$/.test(String(lvl || "")) ? String(lvl) : currentLevel;
+    selectView("trees", "skill-trees.html", "⬇ Download Skill Tree HTML", "#tree", updateHash, `#level-${g}`);
+  }
+
   function selectGrade(g, updateHash) {
+    currentLevel = String(g);
     const file = `Grade_${g}_Worksheet_Generator.html`;
     const target = file + qs;
     tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.grade === String(g))));
@@ -157,9 +168,15 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
 
   tabs.forEach(t => t.addEventListener("click", () => {
     if (t.dataset.view === "games") selectView("games", "games.html", "⬇ Download Math Games HTML", "#games", true);
-    else if (t.dataset.view === "trees") selectView("trees", "skill-trees.html", "⬇ Download Skill Trees HTML", "#skill-trees", true);
+    else if (t.dataset.view === "trees") openTree(currentLevel, true);
     else selectGrade(t.dataset.grade, true);
   }));
+
+  window.addEventListener("message", e => {
+    if (e.data && e.data.type === "va-open-tree") {
+      openTree(e.data.level, true);
+    }
+  });
 
   function syncFromLocation(updateHash) {
     const h = location.hash || "";
@@ -167,8 +184,8 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
       selectView("games", "games.html", "⬇ Download Math Games HTML", "#games", updateHash);
       return;
     }
-    if (h === "#skill-trees" || /[?&](data|json|student)=/.test(qs)) {
-      selectView("trees", "skill-trees.html", "⬇ Download Skill Trees HTML", "#skill-trees", updateHash);
+    if (h === "#tree" || h === "#skill-trees" || /[?&](data|json|student)=/.test(qs)) {
+      openTree(currentLevel, updateHash);
       return;
     }
     const m = h.match(/(?:level|grade)-([1-6])/);

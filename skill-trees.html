@@ -27,8 +27,17 @@ header p{margin:8px 0 0;max-width:62ch;color:#d5e8d9}
 #forest svg{display:block;width:100%}
 #top{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:20px}
 #big{width:100%;max-width:560px;display:block;margin:auto}
-#big .bough{cursor:pointer;transition:opacity .2s}
-#big text{fill:#fff;font:600 14px Figtree,sans-serif}
+#big .trunk{cursor:pointer;transition:filter .15s}
+#big .trunk:hover{filter:brightness(1.18)}
+#big .bough{transition:opacity .2s}
+#big .bough-stem,#big .bough-lbl{cursor:pointer}
+#big .bough-hit,#big .branch-hit{fill:none;stroke:transparent;stroke-linecap:round;cursor:pointer}
+#big .branch{cursor:pointer;transition:opacity .2s}
+#big .branch:hover .limb{stroke:#f6d38b}
+#big .branch.sel .limb{stroke:#ffe08a;filter:drop-shadow(0 0 4px rgba(255,224,138,.65))}
+#big .bough-lbl{fill:#fff;font:700 14px Figtree,sans-serif}
+#big .bough-lbl:hover{fill:#e3ec86}
+#big .bough.sel .bough-lbl{fill:#e3ec86}
 h2{font-size:28px}
 #student-banner{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);color:#e3ec86;font-size:13px;font-weight:600}
 #count{margin:4px 0 0;font-weight:600;color:#fff}
@@ -42,7 +51,7 @@ h2{font-size:28px}
 </style>
 <header><div class="w">
 <h1>Math skill trees, levels 1 to 6</h1>
-<p>Each trunk is a level. Boughs are strands, branches are standards, stems are lettered skills, and leaves are single skills.</p>
+<p>Each trunk is a level. Tap the trunk for the whole level, a bough for a strand, or any individual branch for a specific standard.</p>
 <div id="forest" role="group" aria-label="Pick a level"></div>
 <div id="top">
 <svg id="big" viewBox="-12 0 404 345" role="img"></svg>
@@ -54,12 +63,26 @@ h2{font-size:28px}
 <div id="tools" hidden><button class="btn" id="bare">Set this level to buds</button><button class="btn" id="undo" hidden>Undo</button><button class="btn" id="open-io">Import / Export AI JSON</button></div>
 </div></div></div></header>
 <style>
-#boughs{display:flex;flex-wrap:wrap;gap:8px;padding-block:20px 4px}
-#boughs button{border:1px solid var(--line);border-radius:8px;padding:6px 14px}
+.filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:16px}
+.filter-lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-right:4px}
+#boughs,#branches{display:flex;flex-wrap:wrap;gap:6px}
+#boughs button,#branches button{border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:38px;font-size:14px;transition:background .12s,border-color .12s}
+#boughs button:hover,#branches button:hover{border-color:var(--deep)}
 #boughs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:600}
-#list{columns:2 340px;column-gap:40px;padding-bottom:24px}
-#list section{break-inside:avoid;padding-top:20px}
-h3{font-size:20px;margin-bottom:6px}
+#branches button{font-size:13px;padding:5px 10px;min-height:34px}
+#branches button[aria-pressed=true]{background:#c79a6b;color:#14261a;border-color:#9e7448;font-weight:700}
+#sel-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:14px;padding:10px 14px;border-radius:10px;background:light-dark(#f3f7f3,#17261c);border:1px solid var(--line);font-size:14px}
+#sel-bar .sel-crumb{font-weight:600}
+#sel-bar .sel-acts{display:flex;flex-wrap:wrap;gap:6px}
+#sel-bar .sel-btn{border:1px solid var(--line);border-radius:7px;padding:4px 10px;min-height:32px;font-size:13px;font-weight:600;background:var(--bg)}
+#sel-bar .sel-btn:hover{border-color:var(--deep);background:var(--deep);color:#fff}
+.strand-hdr{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin:20px 0 0;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.strand-grid{columns:2 340px;column-gap:40px;padding-bottom:8px}
+#list{padding-bottom:28px}
+#list section{break-inside:avoid;padding-top:16px}
+h3{font-size:19px;margin-bottom:6px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h3 .br-focus{font-size:12px;font-weight:600;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px;min-height:26px;white-space:nowrap}
+h3 .br-focus:hover{background:var(--deep);color:#fff;border-color:var(--deep)}
 .row-wrap{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:12px;flex:1;text-align:left;padding:6px 0}
 .row i{flex:none;width:36px;height:28px;border-radius:8px;background:var(--deep);display:grid;place-items:center}
@@ -82,7 +105,12 @@ dialog#io-modal::backdrop{background:rgba(10,20,14,.55);backdrop-filter:blur(2px
 footer{border-top:1px solid var(--line);padding:16px 0 32px;font-size:14px;color:var(--soft)}
 footer p{max-width:70ch;margin:0 0 8px}footer a{color:inherit}
 </style>
-<main class="w"><div id="boughs" role="group" aria-label="Pick a bough"></div><div id="list"></div></main>
+<main class="w">
+  <div class="filter-row"><span class="filter-lbl">Boughs</span><div id="boughs" role="group" aria-label="Pick a bough"></div></div>
+  <div class="filter-row"><span class="filter-lbl">Branches</span><div id="branches" role="group" aria-label="Pick a branch"></div></div>
+  <div id="sel-bar" aria-live="polite"></div>
+  <div id="list"></div>
+</main>
 <dialog id="io-modal" aria-labelledby="io-title">
   <div class="io-hd"><h3 id="io-title">Import / Export Student Skill Tree (AI JSON)</h3><button type="button" class="io-btn" id="io-close" aria-label="Close">×</button></div>
   <div class="io-bd">
@@ -193,7 +221,7 @@ for(const line of RAW.trim().split('\n')){
  G[g]??={};(G[g][s]??=[]).push({code,topic,stems});all.push(...stems.flat());
 }
 const KEY='skill-trees-v1',$=i=>document.getElementById(i);
-let own=null,st={},old=null,g='5',b='NS',studentName='',fromExternal=false;
+let own=null,st={},old=null,g='5',b='ALL',br=null,studentName='',fromExternal=false;
 try{own=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(own&&typeof own==='object')st=own;else{own=null;sampleFill()}
 function sampleFill(){st={};for(const k in G)leavesOf(k).forEach((l,i)=>st[l.id]=[2,2,1,2,0,1,2,0,2][(i*5+ +k)%9])}
@@ -218,7 +246,7 @@ function applyProgressPayload(obj, opts={}){
  if(!obj||typeof obj!=='object')return 0;
  const map=(obj.skills&&typeof obj.skills==='object')?obj.skills:obj;
  if(typeof obj.student==='string'&&obj.student.trim())studentName=obj.student.trim();
- if((obj.level||obj.grade)&&G[String(obj.level||obj.grade)])g=String(obj.level||obj.grade);
+ if((obj.level||obj.grade)&&G[String(obj.level||obj.grade)]){g=String(obj.level||obj.grade);b='ALL';br=null;}
  const next={};
  let matched=0;
  for(const [k,v] of Object.entries(map)){
@@ -289,41 +317,158 @@ const mid=a=>(a[0]+a[a.length-1])/2;
 const limb=(r1,a1,r2,a2,w)=>`<path class="limb" stroke-width="${w}" d="M${pt(r1,a1)} Q${pt((r1+r2)/2,a1)} ${pt(r2,a2)}"/>`;
 function shape(v,step){const ry=Math.max(2.6,Math.min(4.2,step*2.2));return [[2.8,2.4],[5.5,ry*.75],[9,ry]][v]}
 function tree(k,labels){
- const ss=Object.entries(G[k]),n=leavesOf(k).length,gap=5,step=(212-gap*(ss.length-1))/n;let a=-196,o='<path class="trunk" d="M172 338Q184 270 182 188L198 188Q196 270 208 338Z"/>';
- for(const [s,stds] of ss){let c=0,limbs='',leaf='';
-  const B=stds.map(d=>{const S=d.stems.map((t,i)=>{const as=t.map(l=>{const x=a+step/2;a+=step;const r=c++%2?144:128,[rx,ry]=shape(val(l),step),p=pt(r+rx,x);
-     leaf+=`<ellipse data-id="${l.id}" class="s${val(l)}" cx="${p[0]}" cy="${p[1]}" rx="${rx}" ry="${ry.toFixed(1)}" transform="rotate(${x.toFixed(1)} ${p})"/>`;return [x,r]});
-     return {a:mid(as.map(z=>z[0])),as}});return {a:mid(S.map(z=>z.a)),S}});
-  const ba=mid(B.map(z=>z.a));limbs+=limb(0,ba,56,ba,8);
-  for(const z of B){limbs+=limb(54,ba,96,z.a,4);for(const t of z.S){
-   if(t.as.length>1){limbs+=limb(95,z.a,114,t.a,1.6);for(const [x,r] of t.as)limbs+=limb(113,t.a,r,x,1)}
-   else limbs+=limb(95,z.a,t.as[0][1],t.as[0][0],1.6)}}
+ const ss=Object.entries(G[k]),n=leavesOf(k).length,gap=5,step=(212-gap*(ss.length-1))/n;
+ let a=-196,o=`<path class="trunk" data-trunk="1" d="M172 338Q184 270 182 188L198 188Q196 270 208 338Z">${labels?`<title>Level ${k} trunk — click to show all standards</title>`:''}</path>`;
+ for(const [s,stds] of ss){
+  let c=0;
+  const B=stds.map(d=>{
+   let brLeaf='';
+   const S=d.stems.map(t=>{
+    const as=t.map(l=>{
+     const x=a+step/2;a+=step;
+     const r=c++%2?144:128,[rx,ry]=shape(val(l),step),p=pt(r+rx,x);
+     brLeaf+=`<ellipse data-id="${l.id}" class="s${val(l)}" cx="${p[0]}" cy="${p[1]}" rx="${rx}" ry="${ry.toFixed(1)}" transform="rotate(${x.toFixed(1)} ${p})"/>`;
+     return [x,r];
+    });
+    return {a:mid(as.map(z=>z[0])),as};
+   });
+   return {code:d.code,topic:d.topic,a:mid(S.map(z=>z.a)),S,brLeaf};
+  });
+  const ba=mid(B.map(z=>z.a));
+  const boughBase=limb(0,ba,56,ba,8);
+  const boughHit=labels?`<path class="bough-hit" stroke-width="16" d="M${pt(0,ba)} Q${pt(28,ba)} ${pt(56,ba)}"/>`:'';
+  let branchesSvg='';
+  for(const z of B){
+   let bl=limb(54,ba,96,z.a,4);
+   const brHit=labels?`<path class="branch-hit" stroke-width="10" d="M${pt(54,ba)} Q${pt(75,ba)} ${pt(96,z.a)}"/>`:'';
+   for(const t of z.S){
+    if(t.as.length>1){bl+=limb(95,z.a,114,t.a,1.6);for(const [x,r] of t.as)bl+=limb(113,t.a,r,x,1)}
+    else bl+=limb(95,z.a,t.as[0][1],t.as[0][0],1.6);
+   }
+   branchesSvg+=`<g class="branch" data-s="${s}" data-br="${z.code}">${labels?`<title>${z.code} — ${z.topic} (click to select branch)</title>`:''}${brHit}${bl}${z.brLeaf}</g>`;
+  }
   const p=pt(183,ba);
-  o+=`<g class="bough" data-s="${s}">${limbs}${leaf}${labels?`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central">${s}</text>`:''}</g>`;a+=gap}
- return o}
-function counts(){const L=leavesOf(g);$('count').textContent=`${L.filter(l=>val(l)===2).length} of ${L.length} leaves full`}
+  o+=`<g class="bough" data-s="${s}">${labels?`<g class="bough-stem" data-s="${s}"><title>${STR[s]} (${s}) — click to select bough</title>${boughHit}${boughBase}</g>`:boughBase}${branchesSvg}${labels?`<text class="bough-lbl" data-s="${s}" x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central"><title>${STR[s]} — click to select bough</title>${s}</text>`:''}</g>`;
+  a+=gap;
+ }
+ return o;
+}
+function activeStds(){
+ if(b==='ALL'){
+  return Object.entries(G[g]).flatMap(([s,stds])=>stds.map(d=>({...d,strand:s})));
+ }
+ const stds=(G[g][b]||[]).map(d=>({...d,strand:b}));
+ return br?stds.filter(d=>d.code===br):stds;
+}
+function counts(){
+ const L=leavesOf(g), allFull=L.filter(l=>val(l)===2).length;
+ if(b==='ALL'&&!br){
+  $('count').textContent=`${allFull} of ${L.length} leaves full`;
+ }else{
+  const selLeaves=activeStds().flatMap(d=>d.stems.flat());
+  const selFull=selLeaves.filter(l=>val(l)===2).length;
+  const lbl=br?br:STR[b];
+  $('count').textContent=`${lbl}: ${selFull} of ${selLeaves.length} full · Level ${g} total: ${allFull}/${L.length}`;
+ }
+}
 function trees(){
- $('big').innerHTML=tree(g,true);$('big').setAttribute('aria-label',`Level ${g} skill tree. The buttons below list every skill.`);
- for(const e of $('big').querySelectorAll('.bough'))e.style.opacity=e.dataset.s===b?1:.5;
- $('forest').querySelector(`[data-g="${g}"] svg`).innerHTML=tree(g,false);counts()}
+ $('big').innerHTML=tree(g,true);$('big').setAttribute('aria-label',`Level ${g} skill tree. Click the trunk, any bough, or any branch to filter standards below.`);
+ for(const e of $('big').querySelectorAll('.bough')){
+  const isB=(b==='ALL')||(e.dataset.s===b);
+  e.classList.toggle('sel',b!=='ALL'&&e.dataset.s===b);
+  e.style.opacity=isB?1:(br?.25:.38);
+  for(const brEl of e.querySelectorAll('.branch')){
+   const isSel=!!br&&brEl.dataset.br===br;
+   brEl.classList.toggle('sel',isSel);
+   brEl.style.opacity=(!br||isSel)?1:(e.dataset.s===b?.35:1);
+  }
+ }
+ $('forest').querySelector(`[data-g="${g}"] svg`).innerHTML=tree(g,false);counts();
+}
 const icon=v=>{const [x,y]=[[3.5,3],[6.5,3.8],[10,5]][v];return `<svg width="24" height="14" viewBox="-12 -7 24 14" aria-hidden="true"><ellipse class="s${v}" rx="${x}" ry="${y}"/></svg>`};
 function list(){
  const tq=forwardTeacherQuery();
  const questQ=tq?(tq+'&play=quest'):'?play=quest';
- $('boughs').innerHTML=Object.keys(G[g]).map(s=>`<button data-s="${s}" aria-pressed="${s===b}">${STR[s]}</button>`).join('');
- $('list').innerHTML=G[g][b].map(d=>`<section><h3>${d.code} ${d.topic}</h3>${d.stems.flat().map(l=>`<div class="row-wrap"><button class="row" data-id="${l.id}"><i>${icon(val(l))}</i><b>${l.ch}. ${l.n}</b><em>${WORDS[val(l)]}</em></button><a class="prac" href="Grade_${g}_Worksheet_Generator.html${questQ}#${l.sol}" target="_blank" rel="noopener" title="Play ${l.sol} Grow-Your-Tree Quest">🎮 Play</a><a class="prac" href="Grade_${g}_Worksheet_Generator.html${tq}#${l.sol}" target="_blank" rel="noopener" title="Open ${l.sol} interactive worksheet">Sheet ↗</a></div>`).join('')}</section>`).join('')}
+ const strandEntries=Object.entries(G[g]);
+ const allStdCount=strandEntries.reduce((sum,[,arr])=>sum+arr.length,0);
+ $('boughs').innerHTML=
+  `<button data-s="ALL" aria-pressed="${b==='ALL'}">All boughs (${allStdCount})</button>`+
+  strandEntries.map(([s,arr])=>`<button data-s="${s}" aria-pressed="${b===s}">${STR[s]} (${arr.length})</button>`).join('');
+
+ const visibleBranches=b==='ALL'
+  ? strandEntries.flatMap(([s,arr])=>arr.map(d=>({...d,strand:s})))
+  : (G[g][b]||[]).map(d=>({...d,strand:b}));
+ $('branches').innerHTML=
+  `<button data-br="" aria-pressed="${!br}">All branches (${visibleBranches.length})</button>`+
+  visibleBranches.map(d=>`<button data-s="${d.strand}" data-br="${d.code}" aria-pressed="${br===d.code}">${d.code} · ${d.topic}</button>`).join('');
+
+ const shown=activeStds();
+ const shownSkillCount=shown.reduce((n,d)=>n+d.stems.flat().length,0);
+ const crumb=br
+  ? `Level ${g} › ${STR[b]} › ${shown[0]?shown[0].code+' '+shown[0].topic:br} (${shownSkillCount} skills)`
+  : (b==='ALL'
+    ? `Level ${g} · All boughs — showing all ${shown.length} standards (${shownSkillCount} skills)`
+    : `Level ${g} › ${STR[b]} — showing ${shown.length} standards (${shownSkillCount} skills)`);
+ let acts='';
+ if(br)acts+=`<button type="button" class="sel-btn" data-act="bough">All in ${STR[b]}</button>`;
+ if(b!=='ALL'||br)acts+=`<button type="button" class="sel-btn" data-act="all">All Level ${g} standards</button>`;
+ $('sel-bar').innerHTML=`<span class="sel-crumb">${crumb}</span><span class="sel-acts">${acts}</span>`;
+
+ const renderSection=d=>`<section><h3><span>${d.code} ${d.topic}</span>${!br?`<button type="button" class="br-focus" data-s="${d.strand}" data-br="${d.code}" title="Focus this branch on the tree">Focus branch</button>`:''}</h3>${d.stems.flat().map(l=>`<div class="row-wrap"><button class="row" data-id="${l.id}"><i>${icon(val(l))}</i><b>${l.ch}. ${l.n}</b><em>${WORDS[val(l)]}</em></button><a class="prac" href="Grade_${g}_Worksheet_Generator.html${questQ}#${l.sol}" target="_blank" rel="noopener" title="Play ${l.sol} Grow-Your-Tree Quest">🎮 Play</a><a class="prac" href="Grade_${g}_Worksheet_Generator.html${tq}#${l.sol}" target="_blank" rel="noopener" title="Open ${l.sol} interactive worksheet">Sheet ↗</a></div>`).join('')}</section>`;
+
+ if(b==='ALL'&&!br){
+  $('list').innerHTML=strandEntries.map(([s,stds])=>
+   `<div class="strand-hdr">${s} — ${STR[s]} (${stds.length} standards)</div><div class="strand-grid">${stds.map(d=>renderSection({...d,strand:s})).join('')}</div>`
+  ).join('');
+ }else{
+  $('list').innerHTML=`<div class="strand-grid">${shown.map(renderSection).join('')}</div>`;
+ }
+}
 addEventListener('storage',e=>{if(e.key===KEY&&!fromExternal){try{const next=JSON.parse(e.newValue||'null');if(next&&typeof next==='object'){st=next;own=st;forest();show()}}catch(_){}}});
 function show(){
+ if(b!=='ALL'&&!G[g][b])b='ALL';
+ if(br&&!(G[g][b]||[]).some(d=>d.code===br))br=null;
  $('gt').textContent='Level '+g;
  const sb=$('student-banner');
  if(studentName){sb.textContent='Student: '+studentName;sb.hidden=false}else{sb.hidden=true}
  for(const e of $('forest').children)e.setAttribute('aria-pressed',e.dataset.g===g);
  $('sample').hidden=!!own;$('tools').hidden=!own;$('undo').hidden=!old;trees();list()}
 function forest(){$('forest').innerHTML=Object.keys(G).map(k=>`<button data-g="${k}" aria-label="Level ${k}" style="flex:${5+ +k} 1 0"><svg viewBox="16 18 348 322" aria-hidden="true">${tree(k,false)}</svg>${k}</button>`).join('')}
-$('forest').onclick=e=>{const x=e.target.closest('button');if(!x)return;g=x.dataset.g;old=null;try{history.replaceState(null,'',location.search+'#level-'+g)}catch(_){}show()};
-$('big').onclick=e=>{const x=e.target.closest('.bough');if(x){b=x.dataset.s;trees();list()}};
-$('boughs').onclick=e=>{const x=e.target.closest('button');if(!x)return;b=x.dataset.s;trees();list();$('boughs').querySelector(`[data-s="${b}"]`).focus({preventScroll:true})};
-$('list').onclick=e=>{const r=e.target.closest('.row');if(!r)return;const v=((st[r.dataset.id]||0)+1)%3;st[r.dataset.id]=v;
+$('forest').onclick=e=>{const x=e.target.closest('button');if(!x)return;g=x.dataset.g;b='ALL';br=null;old=null;try{history.replaceState(null,'',location.search+'#level-'+g)}catch(_){}show()};
+$('big').onclick=e=>{
+ if(e.target.closest('[data-trunk]')){b='ALL';br=null;trees();list();return}
+ const brEl=e.target.closest('.branch');
+ if(brEl){
+  const ns=brEl.dataset.s, nb=brEl.dataset.br;
+  if(b===ns&&br===nb){br=null}else{b=ns;br=nb}
+  trees();list();return;
+ }
+ const boughEl=e.target.closest('.bough-stem,.bough-lbl,.bough');
+ if(boughEl){
+  const ns=boughEl.dataset.s;
+  if(b===ns&&!br){b='ALL';br=null}else{b=ns;br=null}
+  trees();list();
+ }
+};
+$('boughs').onclick=e=>{const x=e.target.closest('button');if(!x)return;b=x.dataset.s;br=null;trees();list();const btn=$('boughs').querySelector(`[data-s="${b}"]`);if(btn)btn.focus({preventScroll:true})};
+$('branches').onclick=e=>{
+ const x=e.target.closest('button');if(!x)return;
+ const nb=x.dataset.br;
+ if(!nb){br=null}else{b=x.dataset.s||b;br=nb}
+ trees();list();
+ const btn=$('branches').querySelector(br?`[data-br="${br}"]`:'[data-br=""]');
+ if(btn)btn.focus({preventScroll:true});
+};
+$('sel-bar').onclick=e=>{
+ const x=e.target.closest('[data-act]');if(!x)return;
+ if(x.dataset.act==='bough'){br=null}
+ else if(x.dataset.act==='all'){b='ALL';br=null}
+ trees();list();
+};
+$('list').onclick=e=>{
+ const fb=e.target.closest('.br-focus');
+ if(fb){b=fb.dataset.s;br=fb.dataset.br;trees();list();$('big').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ const r=e.target.closest('.row');if(!r)return;const v=((st[r.dataset.id]||0)+1)%3;st[r.dataset.id]=v;
  r.querySelector('i').innerHTML=icon(v);r.querySelector('em').textContent=WORDS[v];old=null;$('undo').hidden=true;save();trees()};
 $('start').onclick=()=>{st={};own=st;fromExternal=false;save();forest();show()};
 $('bare').onclick=()=>{old={...st};for(const l of leavesOf(g))delete st[l.id];save();show()};
@@ -374,7 +519,7 @@ $('io-copy-link').onclick=async()=>{
  catch(e){ioMsg.textContent=url}
 };
 
-function hash(){const m=/^#(?:level|grade)-([1-6])$/.exec(location.hash);if(m)g=m[1]}
+function hash(){const m=/^#(?:level|grade)-([1-6])$/.exec(location.hash);if(m&&m[1]!==g){g=m[1];b='ALL';br=null}}
 addEventListener('hashchange',()=>{hash();show()});
 loadFromUrl();hash();forest();show();
 }

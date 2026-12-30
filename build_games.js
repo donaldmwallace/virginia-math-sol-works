@@ -328,7 +328,7 @@ main { padding: 18px 0 42px; display: flex; flex-direction: column; gap: 18px; }
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span class="leaf-pill" id="sol-leaf-status">🔴 Bud</span>
         <a class="btn sm" id="open-sheet-link" href="Grade_5_Worksheet_Generator.html#5.NS.1.a" target="_blank" rel="noopener">📄 Open Worksheet ↗</a>
-        <a class="btn sm" id="open-tree-link" href="skill-trees.html#level-5" target="_blank" rel="noopener">🌳 Skill Tree ↗</a>
+        <a class="btn sm" id="open-tree-link" href="skill-trees.html#level-5" target="_blank" rel="noopener">🌳 Tree ↗</a>
       </div>
     </div>
   </section>
