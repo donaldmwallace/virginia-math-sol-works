@@ -122,6 +122,8 @@ button { cursor: pointer; }
 dialog.tree-modal { width: min(1080px, calc(100vw - 24px)); height: min(860px, calc(100vh - 28px)); max-width: none; max-height: none; display: none; flex-direction: column; }
 dialog.tree-modal[open] { display: flex; }
 .tree-frame { flex: 1; width: 100%; border: 0; background: #faf8f2; border-radius: 0 0 13px 13px; }
+body.classic-view #play-game-btn, body.classic-view #open-tree-btn, body.classic-view #locate-tree-btn { display: none !important; }
+.btn.classic-on { background: var(--ink); border-color: var(--ink); color: var(--panel); font-weight: 700; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; align-items: center; }
 .workbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
@@ -216,6 +218,7 @@ ${extraAppCss}
         <button class="btn primary" id="dl-one">Download PDF</button>
         <button class="btn" id="dl-all">PDF of all 3 steps</button>
         <button class="btn" id="print">Print</button>
+        <button class="btn" id="classic-toggle" type="button" aria-pressed="false" title="Switch to the original worksheet view (before games)">📄 Classic View</button>
       </div>
     </div>
     <div class="workbar">
@@ -612,13 +615,81 @@ ${keypadJs}
     if (!res || !res.total) return "";
     return \`Score: \${res.ok} / \${res.total}\${res.openCount ? \` (+\${res.openCount} written)\` : ""}\`;
   }
-  function unlockAnswersAfterEmail() {
+  const TREE_KEY = "skill-trees-v1";
+  const TREE_MULTI_STEMS = {
+    "1.MG.1a": 3, "1.PS.1g": 2,
+    "2.NS.3e": 3, "2.MG.1a": 3, "2.MG.1b": 3, "2.PS.1e": 2,
+    "3.NS.3a": 3, "3.MG.1b": 3, "3.MG.2a": 2, "3.MG.2b": 3, "3.MG.3c": 3, "3.PS.1e": 5,
+    "4.CE.2g": 3, "4.MG.1a": 3, "4.MG.1b": 3, "4.MG.1d": 3, "4.MG.2a": 3, "4.MG.5d": 4, "4.PS.1d": 5,
+    "5.CE.3b": 3, "5.MG.1a": 3, "5.MG.1b": 3, "5.MG.1c": 3, "5.PS.1e": 5,
+    "6.MG.1b": 3
+  };
+  function toTreeLeafId(code) {
+    return String(code || "").replace(/^(\\d+\\.[A-Z]+\\.\\d+)\\.([a-z])(?:\\.(\\d+))?$/i, (_, base, ch, sub) => base + ch.toLowerCase() + (sub || ""));
+  }
+  function loadTreeState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(TREE_KEY) || "null");
+      if (!raw || typeof raw !== "object") return { _v: 4 };
+      if (raw._v === 4) return raw;
+      const out = { _v: 4 };
+      for (const [k, v] of Object.entries(raw)) {
+        if (k.startsWith("_")) continue;
+        const n = Number(v);
+        if (n >= 2) out[k] = 3;
+        else if (n === 1) out[k] = 2;
+      }
+      return out;
+    } catch (e) { return { _v: 4 }; }
+  }
+  function recordSkillTreeProgress(code, stepLevel, scoreRes) {
+    if (!scoreRes || !scoreRes.total) return null;
+    const pct = Math.round((scoreRes.ok / scoreRes.total) * 100);
+    if (pct < 80) return { pct, earned: 0, upgraded: false, treeState: 0 };
+    const earned = Math.min(3, Math.max(1, Number(stepLevel) || 1));
+    const stem = toTreeLeafId(code);
+    if (!stem) return null;
+    let upgraded = false;
+    let finalState = earned;
+    try {
+      const obj = loadTreeState();
+      const nSub = TREE_MULTI_STEMS[stem] || 0;
+      const ids = nSub ? Array.from({ length: nSub }, (_, i) => stem + (i + 1)) : [stem];
+      for (const id of ids) {
+        const prev = Number(obj[id]) || 0;
+        const next = Math.max(prev, earned);
+        if (next > prev) upgraded = true;
+        obj[id] = next;
+        finalState = next;
+      }
+      obj._v = 4;
+      localStorage.setItem(TREE_KEY, JSON.stringify(obj));
+    } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "va-tree-updated", code, step: stepLevel, percent: pct, treeState: finalState }, "*");
+      }
+    } catch (e) {}
+    return { pct, earned, upgraded, treeState: finalState };
+  }
+  function unlockAnswersAfterEmail(scoreResOpt) {
     submittedSheets.add(curSheetId());
     state.show = "both";
     syncLockUI();
     document.querySelectorAll("#show button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.show === "both")));
     layout();
     plain();
+    const p = activeStudentPaper();
+    const scoreRes = (scoreResOpt && scoreResOpt.total) ? scoreResOpt : (p ? FI.checkWork(p) : null);
+    const treeRes = recordSkillTreeProgress(state.code, state.level, scoreRes);
+    if (treeRes && treeRes.earned > 0) {
+      const labels = ["", "🟢 Green bud (Step 1 mastered)", "💛 Yellow Growing leaf (Step 2 mastered)", "🌿 Full leaf (Step 3 mastered)"];
+      const stEl = $("status");
+      if (stEl) {
+        stEl.className = "status";
+        stEl.textContent = \`Skill Tree updated for \${state.code} (\${treeRes.pct}%): \${labels[treeRes.treeState] || labels[treeRes.earned]}!\`;
+      }
+    }
   }
   async function buildCheckedStudentPdf() {
     const live = ensureLiveStudentPaper();
@@ -701,8 +772,8 @@ ${keypadJs}
     const correct = mScore ? +mScore[1] : null;
     const total = mScore ? +mScore[2] : null;
     const percent = (total && total > 0) ? Math.round((correct / total) * 100) : null;
-    const suggestedTreeState = percent === null ? 1 : (percent >= 80 ? 2 : (percent > 0 ? 1 : 0));
-    const treeLeafId = String(state.code || "").replace(/^(\\d+\\.[A-Z]+\\.\\d+)\\.([a-z])(?:\\.(\\d+))?$/i, (_, base, ch, sub) => base + ch.toLowerCase() + (sub || ""));
+    const suggestedTreeState = (percent !== null && percent >= 80) ? Math.min(3, Math.max(1, Number(state.level) || 1)) : 0;
+    const treeLeafId = toTreeLeafId(state.code);
     const resultJson = JSON.stringify({
       student,
       grade: ${grade},
@@ -1058,7 +1129,50 @@ ${keypadJs}
     $("tree-close").addEventListener("click", () => { if (treeModal.close) treeModal.close(); else treeModal.removeAttribute("open"); });
     treeModal.addEventListener("click", e => { if (e.target === treeModal) { if (treeModal.close) treeModal.close(); else treeModal.removeAttribute("open"); } });
   }
+  const CLASSIC_KEY = "va_math_classic_view";
+  function applyClassicView(on, persist) {
+    const isOn = !!on;
+    document.body.classList.toggle("classic-view", isOn);
+    if (isOn && window.VAGameMode && typeof window.VAGameMode.close === "function") {
+      try { window.VAGameMode.close(); } catch (e) {}
+    }
+    const ct = $("classic-toggle");
+    if (ct) {
+      ct.textContent = isOn ? "🎮 Full View" : "📄 Classic View";
+      ct.title = isOn
+        ? "Return to Full View (show Math Games and Skills Tree buttons)"
+        : "Switch to the original worksheet view (before games)";
+      ct.setAttribute("aria-pressed", String(isOn));
+      ct.classList.toggle("classic-on", isOn);
+    }
+    if (persist) {
+      try { localStorage.setItem(CLASSIC_KEY, isOn ? "1" : "0"); } catch (e) {}
+    }
+  }
+  (function initClassicView() {
+    let isOn = false;
+    let isEmbedded = false;
+    try {
+      isEmbedded = !!(window.parent && window.parent !== window && (window.parent.__VA_HUB || window.parent.__VA_TREE_HOST));
+    } catch (e) {}
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (sp.get("classic") === "1") { isOn = true; localStorage.setItem(CLASSIC_KEY, "1"); }
+      else if (sp.get("classic") === "0") { isOn = false; localStorage.setItem(CLASSIC_KEY, "0"); }
+      else isOn = localStorage.getItem(CLASSIC_KEY) === "1";
+    } catch (e) {}
+    const ct = $("classic-toggle");
+    if (ct) {
+      if (isEmbedded) ct.style.display = "none";
+      ct.addEventListener("click", () => applyClassicView(!document.body.classList.contains("classic-view"), true));
+    }
+    applyClassicView(isOn, false);
+  })();
   window.addEventListener("message", e => {
+    if (e.data && e.data.type === "va-set-classic") {
+      applyClassicView(!!e.data.classic, false);
+      return;
+    }
     if (e.data && e.data.type === "va-select-sol" && e.data.code) {
       const c = String(e.data.code);
       if (ready.has(c)) {

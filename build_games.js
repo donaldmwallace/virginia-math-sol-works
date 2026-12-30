@@ -529,25 +529,41 @@ ${safeKeypadJs}
   function codeToStem(code) {
     return String(code || "").replace(/^(\\d+\\.[A-Z]+\\.\\d+)\\.([a-z])(?:\\.(\\d+))?$/i, (_, base, ch, sub) => base + ch.toLowerCase() + (sub || ""));
   }
-  function getTreeState(code) {
+  function loadTreeObj() {
     try {
       const raw = JSON.parse(localStorage.getItem(TREE_KEY) || "null");
-      if (!raw || typeof raw !== "object") return 0;
+      if (!raw || typeof raw !== "object") return { _v: 4 };
+      if (raw._v === 4) return { ...raw };
+      const out = { _v: 4 };
+      for (const [k, v] of Object.entries(raw)) {
+        if (k.startsWith("_")) continue;
+        const n = Number(v);
+        if (n >= 2) out[k] = 3;
+        else if (n === 1) out[k] = 2;
+      }
+      return out;
+    } catch (e) { return { _v: 4 }; }
+  }
+  function getTreeState(code) {
+    try {
+      const raw = loadTreeObj();
       const stem = codeToStem(code);
-      if (MULTI_STEMS[stem]) return raw[stem + "1"] || 0;
-      return raw[stem] || 0;
+      if (MULTI_STEMS[stem]) return Number(raw[stem + "1"]) || 0;
+      return Number(raw[stem]) || 0;
     } catch (e) { return 0; }
   }
   function setTreeState(code, val) {
     try {
       const stem = codeToStem(code);
-      let st = {};
-      try { const raw = JSON.parse(localStorage.getItem(TREE_KEY) || "null"); if (raw && typeof raw === "object") st = raw; } catch (e) {}
+      const st = loadTreeObj();
       const multi = MULTI_STEMS[stem];
       const ids = multi ? Array.from({ length: multi }, (_, i) => stem + (i + 1)) : [stem];
-      ids.forEach(id => { st[id] = Math.max(st[id] || 0, val); });
-      localStorage.setItem(TREE_KEY, JSON.stringify(st));
-      return st[ids[0]];
+      if (val > 0) {
+        ids.forEach(id => { st[id] = Math.max(Number(st[id]) || 0, val); });
+        st._v = 4;
+        localStorage.setItem(TREE_KEY, JSON.stringify(st));
+      }
+      return Number(st[ids[0]]) || 0;
     } catch (e) { return val; }
   }
   function loadProfile() {
@@ -621,7 +637,7 @@ ${safeKeypadJs}
     const shown = filtered.length ? filtered : list;
     solSelect.innerHTML = shown.map(item => {
       const ts = getTreeState(item.c);
-      const ico = ts === 2 ? "🌿" : (ts === 1 ? "🌱" : "🔴");
+      const ico = ["🔴", "🟢", "💛", "🌿"][ts] || "🔴";
       return \`<option value="\${esc(item.c)}">\${ico} \${esc(item.c)} · \${esc(item.d)}</option>\`;
     }).join("");
     if (preserveCode && shown.some(x => x.c === activeCode)) solSelect.value = activeCode;
@@ -637,7 +653,7 @@ ${safeKeypadJs}
     document.getElementById("sol-cur-title").textContent = obj.t;
     document.getElementById("sol-cur-lvl").textContent = \`Step \${level}: \${(obj.l && obj.l[level - 1]) || ""}\`;
     const ts = getTreeState(obj.c);
-    document.getElementById("sol-leaf-status").textContent = ts === 2 ? "🌿 Full Leaf (Mastered)" : (ts === 1 ? "🌱 Growing" : "🔴 Bud");
+    document.getElementById("sol-leaf-status").textContent = ["🔴 Pale red bud", "🟢 Green bud (Step 1)", "💛 Growing (Step 2)", "🌿 Full leaf (Step 3)"][ts] || "🔴 Pale red bud";
     const tq = teacherQueryStr();
     const treeQ = tq ? \`\${tq}&skill=\${encodeURIComponent(obj.c)}\` : \`?skill=\${encodeURIComponent(obj.c)}\`;
     document.getElementById("open-sheet-link").href = \`Grade_\${grade}_Worksheet_Generator.html\${tq}#\${obj.c}\`;
@@ -851,14 +867,15 @@ ${safeKeypadJs}
     stopTimer();
     const r = solRun; if (!r) return;
     const pct = r.attempted ? Math.round((r.correct / r.attempted) * 100) : 0;
-    const treeState = pct >= 80 && r.correct >= 3 ? 2 : (r.attempted > 0 ? 1 : 0);
+    const treeState = pct >= 80 && r.correct >= 3 ? Math.min(3, Math.max(1, level)) : 0;
     const wonBoss = r.mode === "boss" && r.bossHp <= 0;
-    const xpGain = Math.max(25, Math.round(r.roundScore / 5) + (wonBoss ? 120 : 0) + (treeState === 2 ? 60 : 20));
+    const xpGain = Math.max(25, Math.round(r.roundScore / 5) + (wonBoss ? 120 : 0) + (treeState >= 3 ? 60 : (treeState > 0 ? 35 : 15)));
     const finalLeaf = setTreeState(r.obj.c, treeState);
     award(xpGain, null, { wonBoss, sprintCode: r.mode === "sprint" ? r.obj.c : null, sprintScore: r.roundScore });
     populateStandards(true);
-    if (pct >= 75 || wonBoss) { sfxWin(); confetti(); }
-    const leafWords = ["Bud (Not started)", "Growing 🌱", "Full Leaf (Mastered) 🌿"];
+    if (pct >= 80 || wonBoss) { sfxWin(); confetti(); }
+    const leafWords = ["Pale red bud (Score 80%+ on Step 1)", "Green bud (Step 1 · 80%+)", "Growing 💛 (Step 2 · 80%+)", "Full leaf 🌿 (Step 3 · 80%+)"];
+    const leafEmoji = ["🔴", "🟢", "💛", "🌿"][finalLeaf] || "🔴";
     document.getElementById("stage-title").textContent = \`\${headline} — \${r.obj.c}\`;
     document.getElementById("stage-body").innerHTML =
       \`<div class="sum-grid">\` +
@@ -868,7 +885,7 @@ ${safeKeypadJs}
         \`<div class="sum-tile"><small>Best Streak</small><strong>🔥 \${r.bestRoundStreak}</strong></div>\` +
         \`<div class="sum-tile"><small>XP Earned</small><strong>+\${xpGain}</strong></div>\` +
       \`</div>\` +
-      \`<div class="leaf-note"><span style="font-size:24px">\${finalLeaf === 2 ? "🌿" : "🌱"}</span><div><b>Skill Tree Updated!</b> <code>\${esc(r.obj.c)}</code> is now <b>\${leafWords[finalLeaf]}</b>.</div></div>\` +
+      \`<div class="leaf-note"><span style="font-size:24px">\${leafEmoji}</span><div><b>Skill Tree:</b> <code>\${esc(r.obj.c)}</code> is now <b>\${leafWords[finalLeaf]}</b>.</div></div>\` +
       \`<div style="display:flex;flex-wrap:wrap;gap:8px">\` +
         \`<button type="button" class="btn pri" id="sr-again">↻ Play \${esc(r.obj.c)} Again</button>\` +
         \`<button type="button" class="btn" id="sr-next-sol">Next Standard →</button>\` +
@@ -1181,7 +1198,7 @@ ${safeKeypadJs}
     const resultJson = JSON.stringify({
       source: "games-hub", gameMode: activeGame, student: stu, grade, solCode: obj ? obj.c : "", treeLeafId: obj ? codeToStem(obj.c) : "",
       level, step: level, score, correct: sessionCorrect, total: sessionTotal, percent: pct, bestStreak: p.bestStreak, totalXp: p.xp,
-      suggestedTreeState: pct >= 80 ? 2 : (sessionTotal > 0 ? 1 : 0), submittedAt: new Date().toISOString()
+      suggestedTreeState: pct >= 80 ? Math.min(3, Math.max(1, level)) : 0, submittedAt: new Date().toISOString()
     });
     const subj = \`[VA Math SOL] [\${stu}] Level \${grade} · \${obj ? obj.c : activeGame} (Game: \${activeGame}, Step \${level}) — \${score} pts (\${pct}%)\`;
     const body = ["Hi,", "", \`Student: \${stu}\`, \`Activity: Math Forest Games — Level \${grade} · \${obj ? obj.c + " (" + obj.t + ")" : activeGame} (\${activeGame})\`, \`Step: \${level} | Score: \${score} pts | Accuracy: \${sessionCorrect}/\${sessionTotal} (\${pct}%)\`, \`Forest XP: \${p.xp} (\${rankFor(p.xp)})\`, "", "--- SOL_RESULT_JSON ---", resultJson, "--- END_SOL_RESULT_JSON ---"].join("\\n");

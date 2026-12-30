@@ -124,6 +124,11 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
       <div class="hint">Optional — if you deployed <a href="teacher_email_script.gs" download style="color:var(--deep);font-weight:700">teacher_email_script.gs</a>, paste its Web App URL here so students can submit graded PDFs in 1 click.</div>
     </div>
 
+    <label style="display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;cursor:pointer;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#faf8f2">
+      <input type="checkbox" id="inv-classic" style="width:18px;height:18px;accent-color:var(--deep);cursor:pointer;flex:none">
+      <span>📄 Classic View only <span style="font-weight:400;color:var(--soft)">(original worksheet view — hides Math Games for distraction-free practice)</span></span>
+    </label>
+
     <div class="out-box">
       <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)">Your Generated Student Invite Link</div>
       <div class="out-url" id="out-url">Enter your teacher email address above to generate your link…</div>
@@ -158,6 +163,7 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
   const urlIn = document.getElementById("inv-url");
   const destSel = document.getElementById("inv-dest");
   const solIn = document.getElementById("inv-sol");
+  const classicChk = document.getElementById("inv-classic");
   const outEl = document.getElementById("out-url");
   const copyLinkBtn = document.getElementById("btn-copy-link");
   const copyMsgBtn = document.getElementById("btn-copy-msg");
@@ -190,8 +196,12 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
   function updateLink() {
     const em = emailIn.value.trim();
     const su = urlIn.value.trim();
+    if (classicChk && classicChk.checked && destSel.value === "games") {
+      destSel.value = "hub";
+    }
     const dest = destSel.value;
     const sol = solIn.value.trim();
+    const classic = !!(classicChk && classicChk.checked);
     statEl.className = "status";
     statEl.textContent = "";
 
@@ -225,6 +235,7 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
     const params = new URLSearchParams();
     params.set("t", b64uEncode(em));
     if (su) params.set("u", b64uEncode(su));
+    if (classic) params.set("classic", "1");
 
     let pathPart = "";
     let hashPart = "";
@@ -273,19 +284,25 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
 
   copyMsgBtn.addEventListener("click", () => {
     if (!currentLink) return;
+    const isClassic = !!(classicChk && classicChk.checked);
     const msg = [
       "Hi class!",
       "",
-      "Use our Virginia Math SOL link below to play math games, grow your Skill Tree, and complete interactive worksheets:",
+      isClassic
+        ? "Use our Virginia Math SOL link below to complete interactive worksheets and grow your Skill Tree:"
+        : "Use our Virginia Math SOL link below to play math games, grow your Skill Tree, and complete interactive worksheets:",
       currentLink,
       "",
-      "When you finish a worksheet or game, enter your name and click Check & Email to Teacher to submit your work and check your answers!"
+      isClassic
+        ? "When you finish a worksheet, enter your name and click Check & Email to Teacher to submit your work and check your answers!"
+        : "When you finish a worksheet or game, enter your name and click Check & Email to Teacher to submit your work and check your answers!"
     ].join("\n");
     copyText(msg, "✓ Copied ready-to-post Classroom message with your invite link!");
   });
 
   [emailIn, urlIn, destSel, solIn].forEach(el => el.addEventListener("input", updateLink));
   destSel.addEventListener("change", updateLink);
+  if (classicChk) classicChk.addEventListener("change", updateLink);
   updateLink();
 })();
 </script>

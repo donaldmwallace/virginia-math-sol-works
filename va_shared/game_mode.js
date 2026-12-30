@@ -235,19 +235,41 @@
   function codeToTreeStem(code) {
     return String(code || "").replace(/^(\d+\.[A-Z]+\.\d+)\.([a-z])(?:\.(\d+))?$/i, (_, base, ch, sub) => base + ch.toLowerCase() + (sub || ""));
   }
+  function loadTreeObj() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(TREE_KEY) || "null");
+      if (!raw || typeof raw !== "object") return { _v: 4 };
+      if (raw._v === 4) return { ...raw };
+      const out = { _v: 4 };
+      for (const [k, v] of Object.entries(raw)) {
+        if (k.startsWith("_")) continue;
+        const n = Number(v);
+        if (n >= 2) out[k] = 3;
+        else if (n === 1) out[k] = 2;
+      }
+      return out;
+    } catch (e) { return { _v: 4 }; }
+  }
   function updateSkillTree(code, stateVal) {
     try {
       const stem = codeToTreeStem(code);
       if (!stem) return 0;
-      let st = {};
-      try { const raw = JSON.parse(localStorage.getItem(TREE_KEY) || "null"); if (raw && typeof raw === "object") st = raw; } catch (e) {}
+      const st = loadTreeObj();
       const multi = MULTI_STEMS[stem];
       const ids = multi ? Array.from({ length: multi }, (_, i) => stem + (i + 1)) : [stem];
-      for (const id of ids) {
-        st[id] = Math.max(st[id] || 0, stateVal);
+      if (stateVal > 0) {
+        for (const id of ids) {
+          st[id] = Math.max(Number(st[id]) || 0, stateVal);
+        }
+        st._v = 4;
+        localStorage.setItem(TREE_KEY, JSON.stringify(st));
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "va-tree-updated", code, treeState: st[ids[0]] }, "*");
+          }
+        } catch (e2) {}
       }
-      localStorage.setItem(TREE_KEY, JSON.stringify(st));
-      return st[ids[0]];
+      return Number(st[ids[0]]) || 0;
     } catch (e) { return stateVal; }
   }
   function loadProfile() {
@@ -741,9 +763,9 @@
     if (!session) return;
     const bridge = window.__VA_GAME_BRIDGE;
     const pct = session.attempted ? Math.round((session.correct / session.attempted) * 100) : 0;
-    const treeState = pct >= 80 && session.correct >= 3 ? 2 : (session.attempted > 0 ? 1 : 0);
+    const treeState = pct >= 80 && session.correct >= 3 ? Math.min(3, Math.max(1, session.level)) : 0;
     const wonBoss = session.mode === "boss" && session.bossHp <= 0;
-    const xpGain = Math.max(20, Math.round(session.score / 5) + (wonBoss ? 120 : 0) + (treeState === 2 ? 60 : 20));
+    const xpGain = Math.max(20, Math.round(session.score / 5) + (wonBoss ? 120 : 0) + (treeState >= 3 ? 60 : (treeState > 0 ? 35 : 15)));
     const finalLeafState = updateSkillTree(session.code, treeState);
     const prof = recordGameProfile({
       code: session.code,
@@ -754,12 +776,13 @@
       sprintScore: session.score
     });
 
-    if (pct >= 75 || wonBoss) {
+    if (pct >= 80 || wonBoss) {
       playWin();
       launchConfetti();
     }
 
-    const leafWords = ["Bud (Not started)", "Growing 🌱", "Full Leaf (Mastered) 🌿"];
+    const leafWords = ["Pale red bud (Score 80%+ on Step 1)", "Green bud (Step 1 · 80%+)", "Growing 💛 (Step 2 · 80%+)", "Full leaf 🌿 (Step 3 · 80%+)"];
+    const leafEmoji = ["🔴", "🟢", "💛", "🌿"][finalLeafState] || "🔴";
     const softCoded = bridge.isTeacherSoftCoded();
     const hasAuto = !!bridge.getSubmitUrl();
     const savedStudent = bridge.getStudentName();
@@ -778,8 +801,8 @@
             `<div class="vag-sum-tile"><small>XP Earned</small><strong>+${xpGain}</strong></div>` +
           `</div>` +
           `<div class="vag-leaf-note">` +
-            `<span style="font-size:24px">${finalLeafState === 2 ? "🌿" : "🌱"}</span>` +
-            `<div><b>Skill Tree Updated!</b> Your <code>${escHtml(session.code)}</code> leaf is now <b>${leafWords[finalLeafState]}</b>. (Total Forest XP: ${prof.xp})</div>` +
+            `<span style="font-size:24px">${leafEmoji}</span>` +
+            `<div><b>Skill Tree:</b> Your <code>${escHtml(session.code)}</code> status is <b>${leafWords[finalLeafState]}</b>. (Total Forest XP: ${prof.xp})</div>` +
           `</div>` +
           `<div class="vag-email-box">` +
             `<div style="font-size:13px;font-weight:700;color:#14261a">✉ Send Game Result to Teacher (AI Skill Tree Report)</div>` +
@@ -925,7 +948,7 @@
     window.VAGameMode = { open: openLauncher, close: closeGame };
     try {
       const playParam = (new URLSearchParams(location.search).get("play") || "").toLowerCase();
-      if (playParam && ["1", "true", "open", "quest", "sprint", "boss"].includes(playParam)) {
+      if (!document.body.classList.contains("classic-view") && playParam && ["1", "true", "open", "quest", "sprint", "boss"].includes(playParam)) {
         setTimeout(() => openLauncher(["quest", "sprint", "boss"].includes(playParam) ? playParam : null), 120);
       }
     } catch (e) {}
