@@ -79,7 +79,7 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
       <button type="button" class="act" id="classic-toggle" aria-pressed="false" title="Switch to the original worksheet generator view (before games)">📄 Classic View</button>
       <a class="act primary" id="dl-grade" href="Grade_6_Worksheet_Generator.html" download>⬇ Download Level 6 HTML</a>
       <a class="act" id="open-full" href="Grade_6_Worksheet_Generator.html" target="_blank" rel="noopener">↗ Open Full Tab</a>
-      <a class="act" id="teacher-invite-btn" href="invite.html" title="Generate a student invite link pre-coded with your teacher email">🔗 Invite Link</a>
+      <a class="act" id="teacher-invite-btn" href="invite.html" title="Open the Email Link Generator to create student links pre-coded with your teacher email">🔗 Email Link Generator</a>
       <a class="act" href="teacher_email_script.gs" download>✉ Apps Script (.gs)</a>
     </div>
   </header>
@@ -139,6 +139,7 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
 
   function buildQuery(extra) {
     const sp = new URLSearchParams(qs);
+    sp.delete("sol");
     if (classicView) sp.set("classic", "1");
     else sp.delete("classic");
     if (extra) {
@@ -193,9 +194,10 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     classicBtn.addEventListener("click", () => applyClassicView(!classicView, true));
   }
 
-  // Hide Teacher Invite button when opened by a student from a teacher's invite link
+  // Hide Email Link Generator when opened by a student from a teacher's invite link (unless teacher mode was enabled in invite.html)
   try {
-    if (inviteBtn && (openedFromInvite || localStorage.getItem("va_math_teacher_locked") === "1")) {
+    const isTeacherBrowser = localStorage.getItem("va_math_teacher_mode") === "1";
+    if (inviteBtn && (openedFromInvite || (!isTeacherBrowser && localStorage.getItem("va_math_teacher_locked") === "1"))) {
       inviteBtn.style.display = "none";
     }
   } catch (e) {}
@@ -265,6 +267,12 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
 
   function syncFromLocation(updateHash) {
     const h = location.hash || "";
+    const sp = new URLSearchParams(qs);
+    const solParam = (sp.get("sol") || "").trim();
+    if (solParam && /^[1-6]\.[A-Z]+\.\d+(?:\.[a-z])?$/i.test(solParam)) {
+      selectGrade(solParam.charAt(0), updateHash, solParam);
+      return;
+    }
     if (h === "#games" && !classicView) {
       selectView("games", "games.html", "⬇ Download Math Games HTML", "#games", updateHash);
       return;
@@ -276,7 +284,6 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
       return;
     }
     if (h === "#tree" || h === "#skill-trees" || /[?&](data|json|student|skill)=/.test(qs)) {
-      const sp = new URLSearchParams(qs);
       const sk = sp.get("skill") || "";
       const lvl = sk && /^[1-6]\./.test(sk) ? sk.charAt(0) : currentLevel;
       openTree(lvl, updateHash, sk);

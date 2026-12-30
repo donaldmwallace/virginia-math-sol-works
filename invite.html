@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Create Student Invite Link — Virginia 2023 Math SOL</title>
-<meta name="description" content="Generate a private student invite link that automatically fills in your teacher email across all 6 levels, Math Forest Games, and Skill Trees.">
+<title>Email Link Generator — Virginia 2023 Math SOL</title>
+<meta name="description" content="Generate a private student email link that automatically fills in your teacher email across all 6 levels, Classic View, Skill Trees, and Math Forest Games.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Figtree:wght@400;600;700&display=swap">
 <style>
 :root {
@@ -62,6 +62,7 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
 .btn.pri:hover:not(:disabled) { background: var(--deep2); }
 .btn.send { background: var(--green); border-color: var(--green); color: #fff; }
 .btn:disabled { opacity: 0.5; cursor: default; }
+.btn.dis { pointer-events: none; opacity: 0.5; }
 .status { font-size: 13.5px; font-weight: 700; min-height: 1.3em; color: var(--soft); }
 .status.ok { color: var(--green); }
 .status.err { color: #b91c1c; }
@@ -77,26 +78,27 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
 <header>
   <div class="w">
     <a class="back-link" href="index.html">← Back to Math SOL Hub</a>
-    <h1>Create a Student Invite Link</h1>
-    <p>Generate one private link that automatically codes your teacher email into every student's browser across Levels 1–6, Math Forest Games, and Skill Trees — without showing your email on screen or in GitHub.</p>
+    <h1>Email Link Generator</h1>
+    <p>Generate a private class link that automatically codes your teacher email (and optional 1-click PDF emailer) into every student's browser across Levels 1–6, Classic View, Skill Trees, and Math Forest Games — without showing your email on screen or in GitHub.</p>
   </div>
 </header>
 
 <main class="w">
-  <section class="card" aria-label="Invite Link Builder">
+  <section class="card" aria-label="Email Link Generator">
     <div class="field">
       <label for="inv-email">Your Teacher Email Address</label>
       <input type="email" id="inv-email" placeholder="teacher@school.edu" autocomplete="email" required>
-      <div class="hint">Stored only in your browser and encoded inside the invite link — never uploaded to any server.</div>
+      <div class="hint">Stored only in your browser and encoded inside the link — never uploaded to any server or displayed in plain text to students.</div>
     </div>
 
     <div class="row2">
       <div class="field">
         <label for="inv-dest">Where Students Land</label>
         <select id="inv-dest">
-          <option value="hub">Full Hub (Games + Skill Trees + Levels 1–6)</option>
-          <option value="games">🎮 Math Forest Games (All 456 SOLs)</option>
+          <option value="hub">Full Hub (Skill Trees + Games + Levels 1–6)</option>
+          <option value="classic-hub">📄 Classic View Hub (Worksheets + Skill Trees, No Games)</option>
           <option value="trees">🌳 Interactive Skill Trees (Levels 1–6)</option>
+          <option value="games">🎮 Math Forest Games (All 456 SOLs)</option>
           <option value="level-6">Level 6 Worksheets (Hub View)</option>
           <option value="level-5">Level 5 Worksheets (Hub View)</option>
           <option value="level-4">Level 4 Worksheets (Hub View)</option>
@@ -112,9 +114,9 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
         </select>
       </div>
       <div class="field">
-        <label for="inv-sol">Optional Specific SOL Code (Direct Level Only)</label>
+        <label for="inv-sol">Optional Specific SOL Code</label>
         <input type="text" id="inv-sol" placeholder="e.g., 5.NS.1.a or 6.PFA.3.b" autocomplete="off">
-        <div class="hint">Leave blank to let students pick any standard.</div>
+        <div class="hint">Optional — opens directly to that skill in either Hub View, Skill Tree, or Standalone page.</div>
       </div>
     </div>
 
@@ -130,24 +132,30 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
     </label>
 
     <div class="out-box">
-      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)">Your Generated Student Invite Link</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)">Your Generated Teacher-Coded Link</div>
       <div class="out-url" id="out-url">Enter your teacher email address above to generate your link…</div>
       <div class="btns">
-        <button type="button" class="btn send" id="btn-copy-link" disabled>📋 Copy Student Invite Link</button>
+        <button type="button" class="btn send" id="btn-copy-link" disabled>📋 Copy Link</button>
         <button type="button" class="btn pri" id="btn-copy-msg" disabled>📨 Copy Classroom Post</button>
-        <a class="btn" id="btn-test" href="#" target="_blank" rel="noopener" style="pointer-events:none;opacity:.5">🧪 Test Link ↗</a>
+        <a class="btn dis" id="btn-test" href="#" target="_blank" rel="noopener">🧪 Test Link ↗</a>
+      </div>
+      <div class="btns" style="padding-top:4px;border-top:1px dashed #c2d7c7">
+        <span style="font-size:12.5px;font-weight:700;color:var(--soft)">Send link by email:</span>
+        <a class="btn dis" id="btn-email-gmail" href="#" target="_blank" rel="noopener">✉ Open in Gmail</a>
+        <a class="btn dis" id="btn-email-outlook" href="#" target="_blank" rel="noopener">✉ Outlook Web</a>
+        <a class="btn dis" id="btn-email-mailto" href="#">✉ Default Mail App</a>
       </div>
       <div class="status" id="inv-status" role="status"></div>
     </div>
   </section>
 
   <section class="privacy-box">
-    <b>How your student invite link works:</b>
+    <b>How the Email Link Generator works:</b>
     <ul>
-      <li>Your email address is encoded into the <code>?t=…</code> parameter so it is not displayed in plain text to students.</li>
-      <li>The first time a student clicks your invite link, their browser <b>automatically saves and locks in</b> your teacher email across all 6 levels, Math Forest Games, and Skill Trees — even on future visits.</li>
-      <li>Students never see your email address or the Create Invite Link button when using your invite link.</li>
-      <li>Every completed worksheet or game report arrives with subject <code>[VA Math SOL] [&lt;Student Name&gt;] …</code> and a machine-readable <code>SOL_RESULT_JSON</code> block ready for student mailbox sorting and AI Skill Tree updates.</li>
+      <li>Your email address is encoded into the <code>?t=…</code> parameter so it is never displayed in plain text to students.</li>
+      <li>The first time a student clicks your link, their browser <b>automatically saves and locks in</b> your teacher email across all 6 levels, Skill Trees, and Math Forest Games — even on future visits.</li>
+      <li>Students never see your email address or the Email Link Generator button when using your link. Opening this page restores the <b>🔗 Email Link Generator</b> button in your own browser's top bar.</li>
+      <li>Every completed worksheet or game report arrives with subject <code>[VA Math SOL] [&lt;Student Name&gt;] …</code> and a machine-readable <code>SOL_RESULT_JSON</code> block ready for student mailbox sorting and Skill Tree tracking.</li>
     </ul>
   </section>
 </main>
@@ -159,6 +167,12 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
   const SUBMIT_KEY = "va_math_teacher_submit_url_override";
   const FALLBACK_BASE = "https://donaldmwallace.github.io/virginia-math-sol-works/";
 
+  // Opening the Email Link Generator marks this browser as a teacher browser so the hub button stays visible even after testing student links
+  try {
+    localStorage.setItem("va_math_teacher_mode", "1");
+    localStorage.removeItem("va_math_teacher_locked");
+  } catch (e) {}
+
   const emailIn = document.getElementById("inv-email");
   const urlIn = document.getElementById("inv-url");
   const destSel = document.getElementById("inv-dest");
@@ -168,6 +182,9 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
   const copyLinkBtn = document.getElementById("btn-copy-link");
   const copyMsgBtn = document.getElementById("btn-copy-msg");
   const testLink = document.getElementById("btn-test");
+  const gmailBtn = document.getElementById("btn-email-gmail");
+  const outlookBtn = document.getElementById("btn-email-outlook");
+  const mailtoBtn = document.getElementById("btn-email-mailto");
   const statEl = document.getElementById("inv-status");
 
   function b64uEncode(str) {
@@ -193,35 +210,56 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
 
   let currentLink = "";
 
+  function buildShareMessage(link, isClassic) {
+    return [
+      "Hi class!",
+      "",
+      isClassic
+        ? "Use our Virginia Math SOL link below to complete interactive worksheets and grow your Skill Tree:"
+        : "Use our Virginia Math SOL link below to complete interactive worksheets, grow your Skill Tree, and play math games:",
+      link,
+      "",
+      isClassic
+        ? "When you finish a worksheet, enter your name and click Check & Email to Teacher to submit your work and check your answers!"
+        : "When you finish a worksheet or game, enter your name and click Check & Email to Teacher to submit your work and check your answers!"
+    ].join("\n");
+  }
+
+  function setActionEnabled(enabled) {
+    copyLinkBtn.disabled = !enabled;
+    copyMsgBtn.disabled = !enabled;
+    [testLink, gmailBtn, outlookBtn, mailtoBtn].forEach(a => {
+      if (!a) return;
+      a.classList.toggle("dis", !enabled);
+      if (!enabled) a.href = "#";
+    });
+  }
+
   function updateLink() {
     const em = emailIn.value.trim();
     const su = urlIn.value.trim();
+    if (destSel.value === "classic-hub" && classicChk && !classicChk.checked) {
+      classicChk.checked = true;
+    }
     if (classicChk && classicChk.checked && destSel.value === "games") {
       destSel.value = "hub";
     }
     const dest = destSel.value;
     const sol = solIn.value.trim();
-    const classic = !!(classicChk && classicChk.checked);
+    const classic = !!(classicChk && classicChk.checked) || dest === "classic-hub";
     statEl.className = "status";
     statEl.textContent = "";
 
     if (!isValidEmail(em)) {
       currentLink = "";
       outEl.textContent = em ? "Please enter a valid email address (e.g., teacher@school.edu)." : "Enter your teacher email address above to generate your link…";
-      copyLinkBtn.disabled = true;
-      copyMsgBtn.disabled = true;
-      testLink.style.pointerEvents = "none";
-      testLink.style.opacity = "0.5";
-      testLink.href = "#";
+      setActionEnabled(false);
       return;
     }
     if (su && !/^https?:\/\//i.test(su)) {
       currentLink = "";
       outEl.textContent = "Optional Apps Script URL must start with https://";
-      copyLinkBtn.disabled = true;
-      copyMsgBtn.disabled = true;
-      testLink.style.pointerEvents = "none";
-      testLink.style.opacity = "0.5";
+      setActionEnabled(false);
       return;
     }
 
@@ -239,27 +277,36 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
 
     let pathPart = "";
     let hashPart = "";
-    if (dest === "hub") {
+    const validSol = /^[1-6]\.[A-Z]+\.\d+(?:\.[a-z])?$/i.test(sol) ? sol : "";
+    if (dest === "hub" || dest === "classic-hub") {
       pathPart = "";
+      if (validSol) { params.set("sol", validSol); hashPart = "#level-" + validSol.charAt(0); }
     } else if (dest === "games") {
       pathPart = ""; hashPart = "#games";
     } else if (dest === "trees") {
-      pathPart = ""; hashPart = "#skill-trees";
+      pathPart = "";
+      if (validSol) { params.set("skill", validSol); hashPart = "#tree-" + validSol; }
+      else hashPart = "#tree";
     } else if (dest.startsWith("level-") || dest.startsWith("grade-")) {
-      pathPart = ""; hashPart = "#" + dest;
+      pathPart = "";
+      if (validSol) { params.set("sol", validSol); hashPart = "#level-" + validSol.charAt(0); }
+      else hashPart = "#" + dest;
     } else if (dest.startsWith("direct-")) {
-      const g = dest.split("-")[1];
+      const g = validSol ? validSol.charAt(0) : dest.split("-")[1];
       pathPart = `Grade_${g}_Worksheet_Generator.html`;
-      if (sol) hashPart = "#" + sol;
+      if (validSol) hashPart = "#" + validSol;
     }
 
     currentLink = `${base}${pathPart}?${params.toString()}${hashPart}`;
     outEl.textContent = currentLink;
-    copyLinkBtn.disabled = false;
-    copyMsgBtn.disabled = false;
+    setActionEnabled(true);
     testLink.href = currentLink;
-    testLink.style.pointerEvents = "";
-    testLink.style.opacity = "1";
+
+    const sub = "Virginia Math SOL Practice Link";
+    const body = buildShareMessage(currentLink, classic);
+    gmailBtn.href = `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+    outlookBtn.href = `https://outlook.office.com/mail/deeplink/compose?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+    mailtoBtn.href = `mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
   }
 
   async function copyText(txt, okMsg) {
@@ -279,30 +326,25 @@ main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
 
   copyLinkBtn.addEventListener("click", () => {
     if (!currentLink) return;
-    copyText(currentLink, "✓ Copied student invite link! Paste it anywhere for your students.");
+    copyText(currentLink, "✓ Copied teacher-coded link! Paste it anywhere for your students.");
   });
 
   copyMsgBtn.addEventListener("click", () => {
     if (!currentLink) return;
-    const isClassic = !!(classicChk && classicChk.checked);
-    const msg = [
-      "Hi class!",
-      "",
-      isClassic
-        ? "Use our Virginia Math SOL link below to complete interactive worksheets and grow your Skill Tree:"
-        : "Use our Virginia Math SOL link below to play math games, grow your Skill Tree, and complete interactive worksheets:",
-      currentLink,
-      "",
-      isClassic
-        ? "When you finish a worksheet, enter your name and click Check & Email to Teacher to submit your work and check your answers!"
-        : "When you finish a worksheet or game, enter your name and click Check & Email to Teacher to submit your work and check your answers!"
-    ].join("\n");
-    copyText(msg, "✓ Copied ready-to-post Classroom message with your invite link!");
+    const isClassic = !!(classicChk && classicChk.checked) || destSel.value === "classic-hub";
+    copyText(buildShareMessage(currentLink, isClassic), "✓ Copied ready-to-post Classroom message with your link!");
   });
 
   [emailIn, urlIn, destSel, solIn].forEach(el => el.addEventListener("input", updateLink));
-  destSel.addEventListener("change", updateLink);
-  if (classicChk) classicChk.addEventListener("change", updateLink);
+  destSel.addEventListener("change", () => {
+    if (destSel.value === "classic-hub" && classicChk) classicChk.checked = true;
+    else if (destSel.value === "hub" && classicChk) classicChk.checked = false;
+    updateLink();
+  });
+  if (classicChk) classicChk.addEventListener("change", () => {
+    if (!classicChk.checked && destSel.value === "classic-hub") destSel.value = "hub";
+    updateLink();
+  });
   updateLink();
 })();
 </script>
