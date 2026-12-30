@@ -77,10 +77,10 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     </nav>
     <div class="actions">
       <button type="button" class="act" id="classic-toggle" aria-pressed="false" title="Switch to the original worksheet generator view (before games)">📄 Classic View</button>
-      <a class="act primary" id="dl-grade" href="Grade_6_Worksheet_Generator.html" download>⬇ Download Level 6 HTML</a>
+      <a class="act primary" id="dl-grade" href="Grade_6_Worksheet_Generator.html" download="Grade_6_Worksheet_Generator.html">⬇ Download Level 6 HTML</a>
       <a class="act" id="open-full" href="Grade_6_Worksheet_Generator.html" target="_blank" rel="noopener">↗ Open Full Tab</a>
       <a class="act" id="teacher-invite-btn" href="invite.html" title="Open the Email Link Generator to create student links pre-coded with your teacher email">🔗 Email Link Generator</a>
-      <a class="act" href="teacher_email_script.gs" download>✉ Apps Script (.gs)</a>
+      <a class="act" href="teacher_email_script.gs" download="teacher_email_script.gs">✉ Apps Script (.gs)</a>
     </div>
   </header>
   <div class="frame-wrap">
@@ -214,6 +214,7 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === viewName)));
     if (viewer.getAttribute("src") !== target) viewer.src = target;
     dlGrade.href = file;
+    dlGrade.setAttribute("download", file);
     dlGrade.textContent = dlLabel;
     openFull.href = target;
     if (updateHash) {
@@ -228,6 +229,7 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === "trees")));
     if (viewer.getAttribute("src") !== target) viewer.src = target;
     dlGrade.href = "skill-trees.html";
+    dlGrade.setAttribute("download", "skill-trees.html");
     dlGrade.textContent = "⬇ Download Skill Tree HTML";
     openFull.href = target;
     if (updateHash) {
@@ -243,6 +245,7 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.grade === String(g))));
     if (viewer.getAttribute("src") !== target) viewer.src = target;
     dlGrade.href = file;
+    dlGrade.setAttribute("download", file);
     dlGrade.textContent = `⬇ Download Level ${g} HTML`;
     openFull.href = target;
     if (updateHash) {

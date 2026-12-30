@@ -6,6 +6,7 @@ Thumbs.db
 
 # Dependencies, logs, backups, and temp files
 node_modules/
+dist/
 *.log
 *.bak
 *.tmp

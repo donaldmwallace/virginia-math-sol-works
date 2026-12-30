@@ -14,6 +14,7 @@
     "build:g4": "node va_grade4_src/build.js",
     "build:g5": "node va_grade5_src/build.js",
     "build:g6": "node va_grade6_src/build.js",
-    "build:games": "node build_games.js"
+    "build:games": "node build_games.js",
+    "build:cf": "node package_cloudflare.js"
   }
 }
