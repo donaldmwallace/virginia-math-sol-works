@@ -147,15 +147,28 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     }
   }
 
-  function openTree(lvl, updateHash) {
+  function openTree(lvl, updateHash, skillCode) {
     const g = /^[1-6]$/.test(String(lvl || "")) ? String(lvl) : currentLevel;
-    selectView("trees", "skill-trees.html", "⬇ Download Skill Tree HTML", "#tree", updateHash, `#level-${g}`);
+    const sp = new URLSearchParams(qs);
+    if (skillCode) sp.set("skill", skillCode);
+    else sp.delete("skill");
+    const qStr = sp.toString() ? ("?" + sp.toString()) : "";
+    const target = `skill-trees.html${qStr}#level-${g}`;
+    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === "trees")));
+    if (viewer.getAttribute("src") !== target) viewer.src = target;
+    dlGrade.href = "skill-trees.html";
+    dlGrade.textContent = "⬇ Download Skill Tree HTML";
+    openFull.href = target;
+    if (updateHash) {
+      const hTag = skillCode ? `#tree-${skillCode}` : "#tree";
+      try { history.replaceState(null, "", `${qs}${hTag}`); } catch (e) {}
+    }
   }
 
-  function selectGrade(g, updateHash) {
+  function selectGrade(g, updateHash, solCode) {
     currentLevel = String(g);
     const file = `Grade_${g}_Worksheet_Generator.html`;
-    const target = file + qs;
+    const target = file + qs + (solCode ? `#${solCode}` : "");
     tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.grade === String(g))));
     if (viewer.getAttribute("src") !== target) viewer.src = target;
     dlGrade.href = file;
@@ -174,7 +187,10 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
 
   window.addEventListener("message", e => {
     if (e.data && e.data.type === "va-open-tree") {
-      openTree(e.data.level, true);
+      openTree(e.data.level, true, e.data.skill || "");
+    } else if (e.data && e.data.type === "va-select-sol" && e.data.code) {
+      const m = String(e.data.code).match(/^([1-6])\./);
+      selectGrade(m ? m[1] : currentLevel, true, e.data.code);
     }
   });
 
@@ -184,8 +200,17 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
       selectView("games", "games.html", "⬇ Download Math Games HTML", "#games", updateHash);
       return;
     }
-    if (h === "#tree" || h === "#skill-trees" || /[?&](data|json|student)=/.test(qs)) {
-      openTree(currentLevel, updateHash);
+    const tm = h.match(/^#tree-([1-6]\.[A-Z]+\.\d+(?:\.[a-z])?)$/i);
+    if (tm) {
+      const code = tm[1];
+      openTree(code.charAt(0), updateHash, code);
+      return;
+    }
+    if (h === "#tree" || h === "#skill-trees" || /[?&](data|json|student|skill)=/.test(qs)) {
+      const sp = new URLSearchParams(qs);
+      const sk = sp.get("skill") || "";
+      const lvl = sk && /^[1-6]\./.test(sk) ? sk.charAt(0) : currentLevel;
+      openTree(lvl, updateHash, sk);
       return;
     }
     const m = h.match(/(?:level|grade)-([1-6])/);

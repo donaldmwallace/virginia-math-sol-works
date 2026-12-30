@@ -639,8 +639,9 @@ ${safeKeypadJs}
     const ts = getTreeState(obj.c);
     document.getElementById("sol-leaf-status").textContent = ts === 2 ? "🌿 Full Leaf (Mastered)" : (ts === 1 ? "🌱 Growing" : "🔴 Bud");
     const tq = teacherQueryStr();
+    const treeQ = tq ? \`\${tq}&skill=\${encodeURIComponent(obj.c)}\` : \`?skill=\${encodeURIComponent(obj.c)}\`;
     document.getElementById("open-sheet-link").href = \`Grade_\${grade}_Worksheet_Generator.html\${tq}#\${obj.c}\`;
-    document.getElementById("open-tree-link").href = \`skill-trees.html\${tq}#level-\${grade}\`;
+    document.getElementById("open-tree-link").href = \`skill-trees.html\${treeQ}#level-\${grade}\`;
     document.getElementById("strand-grade-lbl").textContent = String(grade);
   }
 

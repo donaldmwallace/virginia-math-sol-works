@@ -35,6 +35,11 @@ header p{margin:8px 0 0;max-width:62ch;color:#d5e8d9}
 #big .branch{cursor:pointer;transition:opacity .2s}
 #big .branch:hover .limb{stroke:#f6d38b}
 #big .branch.sel .limb{stroke:#ffe08a;filter:drop-shadow(0 0 4px rgba(255,224,138,.65))}
+#big .leaf{cursor:pointer;transition:filter .15s}
+#big .leaf:hover{stroke:#fff;stroke-width:1.6}
+#big .leaf.leaf-sel{stroke:#fff;stroke-width:2.2;filter:drop-shadow(0 0 5px rgba(255,255,255,.95))}
+#big .leaf-halo{fill:none;stroke:#ffe08a;stroke-width:2.4;pointer-events:none;animation:haloPulse 1.5s ease-in-out infinite}
+@keyframes haloPulse{0%,100%{stroke-opacity:1;r:13}50%{stroke-opacity:.35;r:18}}
 #big .bough-lbl{fill:#fff;font:700 14px Figtree,sans-serif}
 #big .bough-lbl:hover{fill:#e3ec86}
 #big .bough.sel .bough-lbl{fill:#e3ec86}
@@ -46,12 +51,31 @@ h2{font-size:28px}
 #sample{margin-top:12px;font-size:14px}
 .btn{border:1px solid currentColor;border-radius:8px;padding:6px 14px;margin:8px 8px 0 0}
 .btn:hover{background:rgba(255,255,255,.1)}
+/* Live 3-Level Inspector Card inside header */
+#inspector{margin-top:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;color:#fff}
+.ins-tier{display:flex;flex-direction:column;gap:2px;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.14)}
+.ins-tier:last-child{padding-bottom:0;border-bottom:0}
+.ins-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.ins-tag{font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.16);color:#e3ec86}
+.ins-tag.br{background:rgba(199,154,107,.32);color:#ffe4b5}
+.ins-tag.sk{background:rgba(111,208,74,.28);color:#d8ffbe}
+.ins-name{font-weight:700;font-size:15px;color:#fff;text-align:left;padding:0;min-height:0}
+button.ins-name:hover{text-decoration:underline;color:#e3ec86}
+.ins-desc{font-size:13.5px;line-height:1.4;color:#d5e8d9;margin:2px 0 0}
+.ins-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ins-btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:5px 11px;min-height:34px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.ins-btn:hover{background:rgba(255,255,255,.22)}
+.ins-btn.pri{background:#6fd04a;border-color:#6fd04a;color:#0f3d2a;font-weight:700}
+.ins-btn.pri:hover{background:#8ae068}
+.ins-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.ins-chip{border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#e9f5ec;border-radius:7px;padding:3px 9px;min-height:30px;font-size:12.5px;font-weight:600}
+.ins-chip:hover{background:rgba(255,255,255,.2);border-color:#e3ec86}
 [hidden]{display:none!important}
-@media(min-width:800px){#top{grid-template-columns:3fr 2fr;align-items:center;gap:32px}}
+@media(min-width:800px){#top{grid-template-columns:1.15fr 1fr;align-items:start;gap:28px}}
 </style>
 <header><div class="w">
 <h1>Math skill trees, levels 1 to 6</h1>
-<p>Each trunk is a level. Tap the trunk for the whole level, a bough for a strand, or any individual branch for a specific standard.</p>
+<p>Each trunk is a level. Tap the trunk for the whole level, a bough for a strand, a branch for a standard, or any leaf for its live worksheet generator.</p>
 <div id="forest" role="group" aria-label="Pick a level"></div>
 <div id="top">
 <svg id="big" viewBox="-12 0 404 345" role="img"></svg>
@@ -59,12 +83,25 @@ h2{font-size:28px}
 <div id="student-banner" hidden></div>
 <h2 id="gt"></h2><p id="count" aria-live="polite" aria-atomic="true"></p>
 <div class="key"><span><svg width="18" height="10" viewBox="-9 -5 18 10"><ellipse class="s0" rx="3.5" ry="3"/></svg>Bud: not started</span><span><svg width="18" height="10" viewBox="-9 -5 18 10"><ellipse class="s1" rx="6" ry="3.4"/></svg>Growing</span><span><svg width="18" height="10" viewBox="-9 -5 18 10"><ellipse class="s2" rx="9" ry="4.6"/></svg>Full leaf: mastered</span></div>
+<div id="inspector" aria-live="polite"></div>
 <div id="sample"><div>This progress is made up. Taps are not kept until you start your own trees.</div><button class="btn" id="start">Start my own trees</button><button class="btn" id="open-io-sample">Import / Export AI JSON</button></div>
 <div id="tools" hidden><button class="btn" id="bare">Set this level to buds</button><button class="btn" id="undo" hidden>Undo</button><button class="btn" id="open-io">Import / Export AI JSON</button></div>
 </div></div></div></header>
 <style>
-.filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:16px}
+#ws-panel{margin-top:18px;border:2px solid var(--deep);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:0 8px 26px rgba(15,61,42,.12)}
+.ws-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 14px;background:var(--deep);color:#fff}
+.ws-hd-title{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ws-hd-title b{font-size:15.5px;line-height:1.25}
+.ws-hd-title span{font-size:12.5px;color:#cce4d2}
+.ws-hd-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ws-hd-btn{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:5px 11px;min-height:34px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.ws-hd-btn:hover{background:rgba(255,255,255,.22)}
+.ws-hd-btn.pri{background:#6fd04a;border-color:#6fd04a;color:#0f3d2a;font-weight:700}
+#ws-frame{width:100%;height:min(82vh,880px);min-height:560px;border:0;display:block;background:#eef0ee}
+.filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:14px}
 .filter-lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-right:4px}
+.jump-input{flex:1 1 240px;max-width:420px;padding:7px 11px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.jump-input:focus{outline:2px solid var(--deep);border-color:var(--deep)}
 #boughs,#branches{display:flex;flex-wrap:wrap;gap:6px}
 #boughs button,#branches button{border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:38px;font-size:14px;transition:background .12s,border-color .12s}
 #boughs button:hover,#branches button:hover{border-color:var(--deep)}
@@ -76,18 +113,24 @@ h2{font-size:28px}
 #sel-bar .sel-acts{display:flex;flex-wrap:wrap;gap:6px}
 #sel-bar .sel-btn{border:1px solid var(--line);border-radius:7px;padding:4px 10px;min-height:32px;font-size:13px;font-weight:600;background:var(--bg)}
 #sel-bar .sel-btn:hover{border-color:var(--deep);background:var(--deep);color:#fff}
-.strand-hdr{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin:20px 0 0;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.strand-hdr{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin:20px 0 0;padding-bottom:6px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+.strand-hdr small{font-weight:400;text-transform:none;letter-spacing:0;font-size:13px}
 .strand-grid{columns:2 340px;column-gap:40px;padding-bottom:8px}
 #list{padding-bottom:28px}
 #list section{break-inside:avoid;padding-top:16px}
-h3{font-size:19px;margin-bottom:6px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h3{font-size:19px;margin-bottom:4px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.br-desc{font-size:13px;color:var(--soft);margin:0 0 8px;line-height:1.38}
 h3 .br-focus{font-size:12px;font-weight:600;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px;min-height:26px;white-space:nowrap}
 h3 .br-focus:hover{background:var(--deep);color:#fff;border-color:var(--deep)}
-.row-wrap{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
-.row{display:flex;align-items:center;gap:12px;flex:1;text-align:left;padding:6px 0}
-.row i{flex:none;width:36px;height:28px;border-radius:8px;background:var(--deep);display:grid;place-items:center}
-.row b{font-weight:400;flex:1}.row em{font-style:normal;font-size:14px;color:var(--soft)}
-.prac{flex:none;font-size:12.5px;font-weight:600;color:var(--deep);border:1px solid var(--line);border-radius:7px;padding:4px 9px;text-decoration:none;white-space:nowrap}
+.row-wrap{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:2px 0;border-radius:6px}
+.row-wrap.active{background:light-dark(#e7f4ea,#1b3324);padding-inline:6px;margin-inline:-6px}
+.leaf-tog{flex:none;width:36px;height:28px;min-height:32px;border-radius:8px;background:var(--deep);display:grid;place-items:center;padding:0}
+.leaf-tog:hover{filter:brightness(1.18)}
+.row{display:flex;align-items:center;gap:8px;flex:1;text-align:left;padding:5px 0;min-height:40px}
+.row .sol-code{font-size:12px;font-weight:700;color:var(--deep);background:light-dark(#e9f2ea,#1c3323);padding:2px 6px;border-radius:5px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.row .sol-code{color:#a9e696}}
+.row b{font-weight:500;flex:1;font-size:14.5px}.row em{font-style:normal;font-size:12.5px;color:var(--soft);white-space:nowrap}
+.prac{flex:none;font-size:12px;font-weight:600;color:var(--deep);border:1px solid var(--line);border-radius:7px;padding:4px 8px;text-decoration:none;white-space:nowrap}
 .prac:hover{background:var(--deep);color:#fff;border-color:var(--deep)}
 @media (prefers-color-scheme:dark){.prac{color:#a9e696;border-color:#2c3d30}.prac:hover{background:#6fd04a;color:#0f3d2a;border-color:#6fd04a}}
 dialog#io-modal{width:min(560px,calc(100vw - 24px));border:1px solid var(--line);border-radius:14px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 18px 48px rgba(0,0,0,.3)}
@@ -106,6 +149,25 @@ footer{border-top:1px solid var(--line);padding:16px 0 32px;font-size:14px;color
 footer p{max-width:70ch;margin:0 0 8px}footer a{color:inherit}
 </style>
 <main class="w">
+  <section id="ws-panel" hidden aria-label="Skill Worksheet Generator">
+    <div class="ws-hd">
+      <div class="ws-hd-title">
+        <b id="ws-title">Worksheet Generator</b>
+        <span id="ws-sub"></span>
+      </div>
+      <div class="ws-hd-acts">
+        <button type="button" class="ws-hd-btn" id="ws-scroll-tree" title="Scroll up to see this skill on the tree">🌳 See on Tree</button>
+        <a class="ws-hd-btn pri" id="ws-play-link" href="#" target="_blank" rel="noopener">🎮 Play Quest</a>
+        <a class="ws-hd-btn" id="ws-full-link" href="#" target="_blank" rel="noopener">↗ Full Tab</a>
+        <button type="button" class="ws-hd-btn" id="ws-close">× Hide</button>
+      </div>
+    </div>
+    <iframe id="ws-frame" src="about:blank" title="Interactive Math Worksheet Generator"></iframe>
+  </section>
+  <div class="filter-row">
+    <span class="filter-lbl">Find Skill</span>
+    <input type="search" id="sol-jump" class="jump-input" placeholder="Search numbered standard or skill (e.g., 6.NS.1.a, circles, fractions)…" aria-label="Search numbered standards or skills">
+  </div>
   <div class="filter-row"><span class="filter-lbl">Boughs</span><div id="boughs" role="group" aria-label="Pick a bough"></div></div>
   <div class="filter-row"><span class="filter-lbl">Branches</span><div id="branches" role="group" aria-label="Pick a branch"></div></div>
   <div id="sel-bar" aria-live="polite"></div>
@@ -209,19 +271,31 @@ const RAW=`
 6.PFA.2|Proportions and unit rates|Identify unit rate;Find missing values;Proportional or not;Build a table or graph;Connect words, tables, graphs
 6.PFA.3|One-step equations|Name the parts;Solve with models;Solve with properties;Confirm solutions;Write equations;Write a matching situation
 6.PFA.4|Inequalities|Two forms from a graph;Write inequalities;Create context or graph;Justify a solution;Identify solution values`;
-const STR={NS:'Number sense',CE:'Computation',MG:'Measurement and geometry',PS:'Probability and statistics',PFA:'Patterns and algebra'};
-const WORDS=['Bud','Growing','Full leaf'],G={},all=[],leafById={},stemLeaves={};
+window.__VA_TREE_HOST=true;
+const STR={NS:'Number and Number Sense',CE:'Computation and Estimation',MG:'Measurement and Geometry',PS:'Probability and Statistics',PFA:'Patterns, Functions, and Algebra'};
+const STR_DESC={
+ NS:'Count, read, write, represent, compare, and order whole numbers, fractions, decimals, percents, integers, and exponents.',
+ CE:'Estimate and compute fluently using models, strategies, and standard algorithms to solve single-step and multistep problems.',
+ MG:'Measure length, weight/mass, volume, time, perimeter, area, and volume, and reason about polygons, angles, circles, symmetry, congruence, and coordinates.',
+ PS:'Ask data questions, collect and graph data, analyze distributions and measures of center, and model probability.',
+ PFA:'Identify, extend, and create patterns, reason with ratios and proportions, and write and solve equations and inequalities.'
+};
+const SOL_META=/*__SOL_META__*/{"1.NS.1":["Flexible counting up to 120, tens/ones, and like coins","Count forward to 120, backward from 30, skip-count by 2s/5s/10s, group tens/ones, and count pennies/nickels/dimes."],"1.NS.1.a":["Count forward by 1s from 0 to 120 starting at any number","Continue counting forward by ones up to 120."],"1.NS.1.b":["Count backward by 1s from any number 1 to 30","Count backward by ones within 30."],"1.NS.1.c":["Skip-count forward by 5s and 10s up to 120","Complete counting patterns by 5s and 10s up to 120."],"1.NS.1.d":["Skip-count forward by 2s up to 30","Count forward by twos up to 30."],"1.NS.1.e":["Group objects up to 120 into tens and ones and count total","Count groups of tens and extra ones up to 120."],"1.NS.1.f":["Identify penny, nickel, and dime and their penny values","Match pennies (1¢), nickels (5¢), and dimes (10¢) to names and values."],"1.NS.1.g":["Count collections of like coins (pennies, nickels, or dimes ≤ 100¢)","Skip-count by 1s, 5s, or 10s to value like coins up to $1.00."],"1.NS.2":["Represent, compare, and order quantities up to 120","Read/write numerals 0–120, estimate, tens & ones models, compare, and order 3 sets."],"1.NS.2.a":["Read and write numerals 0–120 in and out of sequence","Count models, number charts, and read/write numerals to 120."],"1.NS.2.b":["Estimate the number of objects (up to 120) in a collection","Choose a reasonable estimate for a group of objects."],"1.NS.2.c":["Represent numbers up to 120 with tens and ones models","Match and write numbers shown with base-10 rods and ones."],"1.NS.2.d":["Describe the tens and ones in a two-digit number","Break 2-digit numbers into groups of tens and ones."],"1.NS.2.e":["Compare two numbers (0–120) using greater than, less than, equal to","Compare quantities up to 120 using models and words/symbols."],"1.NS.2.f":["Order three sets/numbers (up to 120) least to greatest or greatest to least","Arrange three numbers up to 120 in order."],"1.NS.3":["Partition models into halves and fourths (2 or 4 equal shares)","Fair sharing for 2 or 4 sharers, naming halves and fourths, and equal parts."],"1.NS.3.a":["Represent equal shares with 2 or 4 sharers in context","Share wholes fairly between 2 or 4 people."],"1.NS.3.b":["Represent and name halves and fourths using area models","Identify and shade halves and fourths of shapes."],"1.NS.3.c":["Identify and justify equal parts vs. unequal parts (halves & fourths)","Tell whether a shape is split into equal shares."],"1.CE.1":["Addition and subtraction facts within 10 and problems within 20","Part-part-whole, fluency to 10, strategies to 20, story problems, unknowns, +, −, and =."],"1.CE.1.a":["Part-part-whole relationships for numbers up to 10","Break apart and build numbers up to 10 with ten-frames and number bonds."],"1.CE.1.b":["Fluency strategies for addition and subtraction within 10","Use counting on, counting back, doubles, and make-ten within 10."],"1.CE.1.c":["Recall addition and subtraction facts within 10 with automaticity","Practice addition and subtraction facts up to 10."],"1.CE.1.d":["Part-part-whole relationships for numbers up to 20","Compose and decompose teen numbers and sums to 20."],"1.CE.1.e":["Solve addition and subtraction problems within 20","Use ten-frames, doubles, and number lines to add and subtract within 20."],"1.CE.1.f":["Single-step join, separate, and part-part-whole stories within 20","Solve real-world addition and subtraction word problems within 20."],"1.CE.1.g":["Find the unknown whole number for a sum or difference of 10 or 20","Solve missing-number equations making 10 or 20."],"1.CE.1.h":["Identify and use + for addition and − for subtraction","Choose + or − to make number sentences true."],"1.CE.1.i":["Understand = as a balance between equivalent expressions","Check whether both sides of an equation balance."],"1.CE.1.j":["Identify when two expressions are equal vs. not equal","Use models to tell if two expressions are equal or not equal."],"1.CE.1.k":["Complete balanced equations with equal expressions on both sides","Find the missing number that balances two expressions."],"1.CE.1.l":["Write an equation to match a picture or story problem","Connect pictures and stories to addition or subtraction equations."],"1.MG.1":["Nonstandard measurement of length, weight, and volume","Measure and compare objects with nonstandard units (cubes, paperclips, cups)."],"1.MG.1.a":["Measure and compare length, weight, and volume with nonstandard units","Compare longer/shorter, heavier/lighter, and holds more/less."],"1.MG.1.b":["Measure the same object with two different units and compare","Understand why smaller units take more units to measure the same length."],"1.MG.2":["Describe, sort, name, and compose plane figures","Circles, triangles, squares, rectangles, right angles, and composing shapes."],"1.MG.2.a":["Describe triangles, squares, rectangles (sides, vertices) and circles (round)","Count sides and vertices of 2D shapes."],"1.MG.2.b":["Sort plane figures by sides, vertices, and curved/straight edges","Classify shapes by their attributes."],"1.MG.2.c":["Name a shape given its number of sides, vertices, and angles","Solve shape riddles from side and vertex clues."],"1.MG.2.d":["Identify circles, triangles, squares, and rectangles in any orientation","Spot shapes even when rotated or in everyday objects."],"1.MG.2.e":["Recognize right angles (square corners) in rectangles and squares","Identify shapes and corners that have square right angles."],"1.MG.2.f":["Compose larger plane figures from 2 or 3 simple shapes","Combine triangles, squares, and rectangles into new shapes."],"1.MG.3":["Time to the hour and half-hour and calendar skills","Clocks, hour/minute hands, analog/digital matching, days, dates, and ordinals 1st–10th."],"1.MG.3.a":["Identify tools that measure time (analog clock, digital clock, calendar)","Match time questions to clocks or calendars."],"1.MG.3.b":["Describe units of time on a clock (minutes and hours)","Understand minutes and hours on a clock face."],"1.MG.3.c":["Tell and write time to the hour and half-hour","Read analog and digital clocks to :00 and :30."],"1.MG.3.d":["Describe the hour hand position at the hour and half-hour","Identify where the short hour hand points at :00 vs. :30."],"1.MG.3.e":["Describe the minute hand position at the hour (12) and half-hour (6)","Identify where the long minute hand points at o'clock and half-past."],"1.MG.3.f":["Match digital times to analog clocks (hour and half-hour)","Connect analog and digital clocks showing the same time."],"1.MG.3.g":["Identify specific days and dates on a calendar","Read days of the week and dates from a monthly calendar."],"1.MG.3.h":["Use ordinal numbers 1st through 10th with calendar dates and lists","Identify first through tenth positions."],"1.MG.3.i":["Find the day/date before, after, or days/weeks in the past or future","Use a calendar to count days or weeks forward and backward."],"1.PS.1":["Data cycle: sorting, object/picture graphs, and tables (≤ 25 points)","Sort objects, pose questions, organize tallies/tables, build picture graphs, and analyze data."],"1.PS.1.a":["Sort and classify objects by 1 or 2 attributes (shape, size, color)","Group objects into matching categories."],"1.PS.1.b":["Describe and label the sorting rule of a sorted set","Tell how a group of objects was sorted."],"1.PS.1.c":["Pose questions requiring data collection (≤ 4 categories)","Pick good survey questions for class graphs."],"1.PS.1.d":["Collect and count data using objects, pictures, or tallies","Count survey responses and tallies."],"1.PS.1.e":["Organize data into tally charts and T-charts","Turn raw survey items into organized tally tables."],"1.PS.1.f":["Represent data in picture graphs and tables","Build and match picture graphs and tables."],"1.PS.1.g":["Ask and answer questions and draw conclusions from graphs","Find most, fewest, how many more, and totals from picture graphs."],"1.PFA.1":["Repeating and increasing patterns using shapes, colors, and numbers","Identify, extend, create, and transfer repeating and growing patterns."],"1.PFA.1.a":["Identify and describe repeating and increasing patterns","Spot the repeating core or growing step in a pattern."],"1.PFA.1.b":["Extend repeating and increasing patterns","Choose or write what comes next in shape and number patterns."],"1.PFA.1.c":["Create a repeating or increasing pattern from a rule","Complete patterns following AB, AAB, ABC, or +1/+2 rules."],"1.PFA.1.d":["Transfer a repeating or increasing pattern to a new representation","Translate a shape pattern into matching letters or colors."],"2.NS.1":["Flexible counting patterns up to 200, estimating, and even/odd","Skip-count by 2s, 5s, 10s, 25s, and 100s; count back by 10s; estimate; and identify even/odd numbers."],"2.NS.1.a":["Forward skip-counting by 2s up to 50","Count forward by 2s starting from any multiple of 2."],"2.NS.1.b":["Forward skip-counting by 5s, 10s, and 25s up to 200","Complete skip-counting sequences by 5s, 10s, and 25s."],"2.NS.1.c":["Use skip-counting patterns (2s, 5s, 10s, 25s) to justify next numbers","Identify the pattern rule and predict the next number in skip-counting."],"2.NS.1.d":["Count forward by 100s up to 1,000","Skip-count forward by hundreds from 0 to 1,000."],"2.NS.1.e":["Count backward by 10s from 200 or less","Complete backward counting sequences by tens."],"2.NS.1.f":["Use backward counting by 10s patterns to find missing numbers","Justify and complete backward skip-counting by 10s."],"2.NS.1.g":["Choose a reasonable estimate up to 1,000 in context","Pick the most reasonable estimate for a quantity up to 1,000."],"2.NS.1.h":["Represent even numbers (up to 50) as two equal groups/addends","Show even numbers as doubles (a + a)."],"2.NS.1.i":["Represent odd numbers (up to 50) as two equal groups plus 1","Show odd numbers as doubles plus one (a + a + 1)."],"2.NS.1.j":["Determine whether a number up to 50 is even or odd","Classify numbers up to 50 as even or odd using models and patterns."],"2.NS.2":["Place value, comparing, and ordering whole numbers up to 999","Base-10 models, standard/expanded/word form, number lines, comparing, and ordering."],"2.NS.2.a":["Write the 3-digit whole number shown by a base-10 model","Count hundreds flats, tens rods, and ones cubes."],"2.NS.2.b":["Read and write 3-digit numbers in standard, expanded, and word form","Convert 3-digit numbers between digits, expanded form, and words."],"2.NS.2.c":["Identify place (ones, tens, hundreds) and value of each digit","Name the place and value of underlined digits in 3-digit numbers."],"2.NS.2.d":["Explain ten-to-one relationships among ones, tens, and hundreds","Trade 10 ones for 1 ten and 10 tens for 1 hundred."],"2.NS.2.e":["Compose and decompose whole numbers up to 200 in multiple ways","Regroup tens and ones to build numbers up to 200."],"2.NS.2.f":["Plot numbers up to 100 on a number line with benchmarks","Locate and plot whole numbers on interactive number lines."],"2.NS.2.g":["Compare two whole numbers (≤ 999) using words and >, <, =","Compare 2- and 3-digit numbers using place value."],"2.NS.2.h":["Order up to three whole numbers (≤ 999)","Order sets of three numbers from least to greatest or greatest to least."],"2.NS.3":["Partition models into equal parts (halves, fourths, eighths, thirds, sixths)","Equal parts, unit fractions, composing wholes, counting unit fractions, and comparing unit fractions."],"2.NS.3.a":["Model and describe fractions as equal-size parts of a whole","Identify equal vs. unequal parts and shade halves, thirds, fourths, sixths, eighths."],"2.NS.3.b":["Relate number of equal parts to the size of each part","Understand that more equal parts means each piece is smaller."],"2.NS.3.c":["Compose the whole from a given fractional part","Determine how many unit parts make 1 whole."],"2.NS.3.d":["Count by unit fractions up to two wholes using models","Count fraction pieces past 1 whole up to 2 wholes."],"2.NS.3.e":["Name and write fractions using area, length, and set models","Write fraction names for shaded bars, circles, and sets."],"2.NS.3.f":["Compare unit fractions (1/2, 1/3, 1/4, 1/6, 1/8) with models","Compare unit fractions using <, >, =."],"2.NS.4":["Count and represent money amounts up to $2.00","Quarters, mixed coins and $1 bills, constructing amounts, and ¢ / $ notation."],"2.NS.4.a":["Identify a quarter (25¢) and make 25¢ using pennies, nickels, dimes","Find equivalent ways to make a quarter."],"2.NS.4.b":["Count mixed coins and $1 bills up to $2.00","Skip-count by 25s, 10s, 5s, and 1s to find total money value."],"2.NS.4.c":["Construct a set of coins/bills for a money amount up to $2.00","Select or match coin collections for a target price."],"2.NS.4.d":["Write money values up to $2.00 with ¢, $, and decimal point","Write amounts using both cents and dollar-and-cents notation."],"2.CE.1":["Addition and subtraction facts to 20 and problems within 100","Estimation, 2-digit addition/subtraction, word problems, fact fluency, missing numbers, = and ≠."],"2.CE.1.a":["Estimate sums and differences within 100","Round to the nearest ten to estimate addition and subtraction."],"2.CE.1.b":["Add and subtract two whole numbers within 100","Compute 2-digit sums and differences with and without regrouping."],"2.CE.1.c":["Single-step and multistep + / − word problems within 100","Solve real-world addition and subtraction story problems."],"2.CE.1.d":["Fluency strategies for addition and subtraction within 20","Use doubles, near-doubles, and make-ten strategies."],"2.CE.1.e":["Recall addition and subtraction facts within 20 with automaticity","Practice mixed addition and subtraction facts to 20."],"2.CE.1.f":["Use properties of addition and subtraction for fluency","Apply zero property and commutative property (add in any order)."],"2.CE.1.g":["Find the missing number in an equation within 20","Determine unknown addends, minuends, or subtrahends."],"2.CE.1.h":["Write related addition and subtraction fact families within 20","Use inverse relationships to write all four facts in a family."],"2.CE.1.i":["Understand and use the not-equal symbol (≠)","Decide whether two expressions have different values."],"2.CE.1.j":["Compare expressions using = and ≠","Balance equations and choose = or ≠ between expressions."],"2.MG.1":["Measure length (in), weight (lb), and liquid volume (cup)","Identify measurement tools and measure to the nearest whole U.S. Customary unit."],"2.MG.1.a":["Identify measurement tools: ruler, scale, and measuring cup","Match length, weight, and liquid volume tasks to the right tool."],"2.MG.1.b":["Estimate and measure to the nearest inch, pound, and cup","Read inch rulers, pound scales, and measuring cups."],"2.MG.2":["Tell time to the nearest 5 minutes and units of time","60 minutes in an hour, 24 hours in a day, appropriate time units, and clocks to 5 minutes."],"2.MG.2.a":["Minutes in an hour (60) and hours in a day (24)","Apply time relationships between minutes, hours, and days."],"2.MG.2.b":["Choose appropriate units of time (minutes, hours, days, weeks)","Select the best unit of time for everyday activities."],"2.MG.2.c":["Show, tell, and write time to the nearest 5 minutes","Read and set interactive analog clocks to the nearest 5 minutes."],"2.MG.2.d":["Match written times to analog and digital clocks (nearest 5 min)","Connect analog clocks, digital displays, and written times."],"2.MG.3":["Lines of symmetry and congruent halves in plane figures","Identify, draw, and explain lines of symmetry in circles, triangles, squares, and rectangles."],"2.MG.3.a":["Identify and draw lines of symmetry in plane figures","Click to draw lines of symmetry on shapes."],"2.MG.3.b":["Identify and create figures with at least one line of symmetry","Choose symmetric shapes and complete symmetric designs."],"2.MG.3.c":["Describe symmetric halves as congruent (same shape and size)","Verify whether a fold line creates two congruent halves."],"2.MG.4":["Compare and contrast plane and solid figures","Circles/spheres, squares/cubes, and rectangles/rectangular prisms."],"2.MG.4.a":["Relate traced faces of cubes and rectangular prisms to 2D shapes","Identify the 2D shape formed by tracing a solid's face."],"2.MG.4.b":["Compare models and nets of cubes and rectangular prisms","Count faces, edges, and vertices and match nets to solids."],"2.MG.4.c":["Name and describe spheres, cubes, and rectangular prisms","Identify 3D solids by faces, edges, vertices, and curved surfaces."],"2.MG.4.d":["Compare plane (2D) and solid (3D) figures","Contrast circles vs. spheres, squares vs. cubes, rectangles vs. prisms."],"2.PS.1":["Data cycle with pictographs and bar graphs (≤ 25 points, ≤ 6 categories)","Pose questions, collect data, build pictographs and bar graphs, and interpret results."],"2.PS.1.a":["Pose questions requiring data collection (≤ 6 categories)","Choose good survey questions for class data."],"2.PS.1.b":["Collect and record data in tally charts and tables","Count tallies and organize data into tables."],"2.PS.1.c":["Represent data in pictographs (each symbol = 1 or 2)","Read and build pictographs using a key."],"2.PS.1.d":["Represent data in bar graphs (scale of 1 or 2)","Build interactive bar graphs from tables."],"2.PS.1.e":["Analyze pictographs and bar graphs and draw conclusions","Answer questions and make predictions from graphs."],"2.PFA.1":["Repeating and increasing patterns (+ of whole numbers)","Identify, extend, create, and transfer repeating and growing patterns."],"2.PFA.1.a":["Identify and describe repeating and increasing patterns","Distinguish repeating cores from growing addition patterns."],"2.PFA.1.b":["Extend repeating and increasing patterns (shapes & numbers)","Find the next items in shape and number patterns."],"2.PFA.1.c":["Create repeating or increasing patterns from a rule","Build a pattern following a core or addition rule."],"2.PFA.1.d":["Transfer a pattern from one representation to another","Translate a shape/letter pattern into another matching form."],"3.NS.1":["Place value of whole numbers up to six digits","Read, write, identify digit values, and compose/decompose whole numbers up to 999,999."],"3.NS.1.a":["Read and write six-digit whole numbers in standard, expanded, and word form","Convert 4- to 6-digit numbers between standard, expanded, and word form."],"3.NS.1.b":["Identify place and value of each digit in a six-digit whole number","Determine place name and value up to hundred thousands."],"3.NS.1.c":["Compose and decompose numbers up to 9,999 in multiple ways","Regroup thousands, hundreds, tens, and ones in equivalent ways."],"3.NS.2":["Compare and order whole numbers up to 9,999","Compare two numbers with >, <, =, ≠ and order up to three whole numbers."],"3.NS.2.a":["Compare two whole numbers (≤ 9,999) using words and symbols","Use >, <, =, ≠ to compare whole numbers up to 9,999."],"3.NS.2.b":["Order up to three whole numbers (≤ 9,999)","Order sets of three numbers from least to greatest or greatest to least."],"3.NS.3":["Represent, decompose, compare, and find equivalent fractions","Fractions and mixed numbers with denominators 2, 3, 4, 5, 6, 8, and 10."],"3.NS.3.a":["Represent and name fractions and mixed numbers with area, length, set models","Identify and model proper, improper, and mixed fractions."],"3.NS.3.b":["Identify a fraction as a sum of unit fractions","Write fractions from models as sums of unit fractions."],"3.NS.3.c":["Name fractions greater than 1 as improper fractions and mixed numbers","Count fractional parts greater than one whole."],"3.NS.3.d":["Compose and decompose fractions in multiple ways with models","Break apart and build fractions using visual models."],"3.NS.3.e":["Compare fractions to benchmarks 0, 1/2, and 1","Use benchmarks 0, 1/2, and 1 to reason about fraction size."],"3.NS.3.f":["Compare fractions and mixed numbers with like numerators","Compare fractions with the same numerator using piece sizes."],"3.NS.3.g":["Compare fractions and mixed numbers with like denominators","Compare fractions sharing the same denominator."],"3.NS.3.h":["Represent equivalent fractions (denominators 2,3,4,5,6,8,10)","Identify equivalent fractions with bars, circles, and number lines."],"3.NS.4":["Count, compare, represent, and make change up to $5.00","Solve money problems with bills and coins up to $5.00."],"3.NS.4.a":["Determine the value of bills and coins totaling $5.00 or less","Count mixed collections of bills and coins up to $5.00."],"3.NS.4.b":["Construct a set of bills and coins for an amount up to $5.00","Choose or build coin/bill combinations for a target money amount."],"3.NS.4.c":["Compare two sets of money up to $5.00 using >, <, =","Count and compare two collections of bills and coins."],"3.NS.4.d":["Make change from $5.00 or less in contextual problems","Count on or count back to find change from $5.00 or less."],"3.CE.1":["Estimate, add, and subtract whole numbers up to 1,000","Estimation, standard algorithms, equality/inequality, and word problems within 1,000."],"3.CE.1.a":["Determine whether an estimate or exact answer is appropriate","Decide when estimation vs. exact computation fits a story problem."],"3.CE.1.b":["Estimate sums and differences within 1,000","Round to nearest ten or hundred and use compatible numbers to estimate."],"3.CE.1.c":["Add and subtract whole numbers up to 1,000","Solve 3-digit addition and subtraction with and without regrouping."],"3.CE.1.d":["Use = and ≠ to compare addition and subtraction expressions","Identify equal and not-equal expressions."],"3.CE.1.e":["Single-step and multistep + / − word problems within 1,000","Solve real-world 1-step and 2-step addition/subtraction stories."],"3.CE.2":["Multiplication and division facts through 10 × 10 and word problems","Arrays, equal groups, fact families, strategies, automaticity, and word problems."],"3.CE.2.a":["Represent multiplication and division through 10 × 10 with models","Connect equal groups, arrays, and number lines to × and ÷."],"3.CE.2.b":["Write related multiplication and division fact families","Use inverse relationships to write all four related facts."],"3.CE.2.c":["Apply properties and strategies for multiplication and division","Use commutative, associative, distributive, zero, and identity properties."],"3.CE.2.d":["Demonstrate fluency with multiplication and missing-factor facts to 10×10","Find missing factors and apply reasoning strategies."],"3.CE.2.e":["Single-step contextual word problems using × and ÷ through 10 × 10","Solve real-world equal-group and sharing problems."],"3.CE.2.f":["Recall multiplication and division facts through 10 × 10 with automaticity","Practice mixed multiplication and division facts through 10 × 10."],"3.CE.2.g":["Create equations representing equivalent × / ÷ expressions","Balance equations using multiplication and division facts."],"3.MG.1":["Estimate and measure length, weight/mass, and liquid volume","U.S. Customary and metric measurement to nearest half or whole unit."],"3.MG.1.a":["Choose appropriate units and decide estimate vs. exact measurement","Pick inches/feet/yards, cm/m, pounds/kg, cups/pints/quarts/gallons/liters."],"3.MG.1.b":["Measure length (nearest 1/2 in, cm), weight (lb, kg), liquid volume","Read rulers to nearest half-inch and centimeter, scales, and beakers."],"3.MG.1.c":["Compare measurement estimates with actual measurements","Check how close an estimate is to an actual length, weight, or volume."],"3.MG.2":["Estimate and solve problems involving area and perimeter","Count square units for area and measure/add sides for perimeter."],"3.MG.2.a":["Describe and find area by counting square units","Determine area of gridded figures and contextual surfaces."],"3.MG.2.b":["Describe and find perimeter of polygons (up to 6 sides)","Add side lengths to find the distance around polygons."],"3.MG.3":["Tell time to the nearest minute and elapsed time in 1-hour increments","Analog and digital clocks to the minute, plus 1-hour elapsed time problems."],"3.MG.3.a":["Tell and write time to the nearest minute (analog & digital)","Read analog clocks and write exact times to the minute."],"3.MG.3.b":["Match written times to analog and digital clocks","Connect written times, digital displays, and clock faces."],"3.MG.3.c":["Single-step elapsed time word problems in 1-hour increments","Find elapsed hours, ending time, or starting time within a.m. or p.m."],"3.MG.4":["Identify, classify, compare, combine, and subdivide polygons","Triangles, quadrilaterals, pentagons, hexagons, and octagons."],"3.MG.4.a":["Describe a polygon (closed plane figure with ≥ 3 straight sides)","Identify the defining features of polygons."],"3.MG.4.b":["Classify figures as polygons or not polygons","Distinguish polygons from open shapes, curved shapes, and crossing lines."],"3.MG.4.c":["Identify triangles, quadrilaterals, pentagons, hexagons, octagons","Name polygons by counting sides and vertices in any orientation."],"3.MG.4.d":["Identify real-world examples of polygons","Match everyday objects (stop signs, tiles, pennants) to polygon names."],"3.MG.4.e":["Classify and compare polygons by sides and vertices","Compare and sort polygons by attributes."],"3.MG.4.f":["Combine up to three 3- or 4-sided polygons and name the new polygon","Compose triangles and quadrilaterals into larger polygons."],"3.MG.4.g":["Subdivide a 3- or 4-sided polygon into up to 3 parts and name them","Split triangles and quadrilaterals into smaller polygons."],"3.PS.1":["Data cycle with pictographs and bar graphs (scales 1, 2, 5, 10)","Formulate questions, organize data, build scaled graphs, and solve 1- and 2-step problems."],"3.PS.1.a":["Formulate questions that require collecting data","Choose good survey questions for categorical data."],"3.PS.1.b":["Collect and organize data (≤ 30 points, ≤ 8 categories)","Read tally charts and frequency tables."],"3.PS.1.c":["Organize and represent data in scaled pictographs (key 1, 2, 5, 10)","Build and decode pictographs with scaled symbol keys."],"3.PS.1.d":["Organize and represent data in scaled bar graphs (scale 1, 2, 5, 10)","Build interactive scaled bar graphs from tables."],"3.PS.1.e":["Analyze pictographs and bar graphs; solve 1- and 2-step problems","Find greatest/least, make predictions, and solve +/− problems from graphs."],"3.PFA.1":["Increasing and decreasing patterns (+ and − of whole numbers)","Identify, extend, create, connect, and apply addition/subtraction patterns."],"3.PFA.1.a":["Identify and describe increasing and decreasing patterns","Describe whether a pattern grows or shrinks and by how much."],"3.PFA.1.b":["Analyze patterns to extend or find missing terms","Generalize rules to fill in missing terms in sequences."],"3.PFA.1.c":["Solve contextual problems using patterns","Apply growing/shrinking patterns in real-world stories."],"3.PFA.1.d":["Create increasing and decreasing patterns from a rule","Build sequences on number lines and lists from a starting number and rule."],"3.PFA.1.e":["Connect two different representations of the same pattern","Match visual/table/number-line patterns that share the same rule."],"4.NS.1":["Read, write, and identify place and value in 9-digit whole numbers","Place value, word form, standard form, and digit values up to hundred millions."],"4.NS.1.a":["Read 9-digit whole numbers in standard form and write in word form","Convert whole numbers up to 999,999,999 from digits to written words."],"4.NS.1.b":["Write 9-digit whole numbers in standard form from words","Convert written word names up to hundred millions into standard numerals."],"4.NS.1.c":["Identify the place and value of each digit in 9-digit numbers","Use base-10 place value patterns to state place names, digit values, and expanded form."],"4.NS.2":["Compare and order whole numbers up to seven digits","Compare two 7-digit numbers with >, <, =, ≠ and order up to four whole numbers."],"4.NS.2.a":["Compare two whole numbers up to 7 digits using words and symbols","Use >, <, =, and ≠ to compare numbers up to 9,999,999."],"4.NS.2.b":["Order up to four whole numbers (up to 7 digits)","Order sets of 3 or 4 multi-digit whole numbers from least to greatest or greatest to least."],"4.NS.3":["Represent, compare, order, and compose/decompose fractions (den. ≤ 12)","Fractions and mixed numbers with denominators 2–12: comparing, ordering, equivalence, decomposition, and division."],"4.NS.3.a":["Compare and order fractions/mixed numbers with like denominators","Compare up to four fractions with matching denominators by comparing numerators."],"4.NS.3.b":["Compare and order fractions with like numerators and unlike denominators","Reason about piece sizes to compare fractions sharing the same numerator."],"4.NS.3.c":["Use benchmarks (0, 1/2, 1) to compare and order fractions","Compare and order fractions with unlike denominators using benchmark reasoning."],"4.NS.3.d":["Compare two fractions or mixed numbers using >, <, =","Compare proper, improper, and mixed numbers with denominators 12 or less."],"4.NS.3.e":["Represent equivalent fractions (denominators ≤ 12) with and without models","Identify and generate equivalent fractions using area models, bars, and multiplication/division."],"4.NS.3.f":["Compose and decompose fractions and mixed numbers in multiple ways","Break fractions into sums of unit fractions and other fraction combinations."],"4.NS.3.g":["Represent division of two whole numbers as a fraction in context","Model fair-sharing division situations as fractions and mixed numbers."],"4.NS.4":["Represent, compare, and order decimals through thousandths","Decimal place value, models, reading/writing, comparing, and ordering through thousandths."],"4.NS.4.a":["Ten-to-one place value relationships for decimals through thousandths","Relate ones, tenths, hundredths, and thousandths by factors of 10."],"4.NS.4.b":["Represent and identify decimals through thousandths using models","Identify decimals from hundredths grids, number lines, and place-value models."],"4.NS.4.c":["Read and write decimals through thousandths in standard, word, expanded form","Translate decimals through thousandths between words, numerals, and expanded form."],"4.NS.4.d":["Identify place and value of each digit in decimals through thousandths","State the place name and value of digits in decimal numbers."],"4.NS.4.e":["Compare and order up to four decimals through thousandths","Compare decimals with <, >, = and order up to four decimals."],"4.NS.5":["Equivalent fractions and decimals (halves, fourths, fifths, tenths, hundredths)","Connect benchmark fractions, mixed numbers, and decimals through hundredths."],"4.NS.5.a":["Represent fractions and mixed numbers as decimals through hundredths","Convert halves, fourths, fifths, tenths, and hundredths to decimals."],"4.NS.5.b":["Identify and model equivalent fractions and decimals","Match and model equivalent fractions and decimals on bars, grids, and number lines."],"4.NS.5.c":["Write the decimal and fraction equivalent for a given model","Write both a fraction and a decimal for shaded models."],"4.CE.1":["Estimate, solve, and justify whole-number addition and subtraction problems","Single- and multistep whole-number addition and subtraction with estimation and standard algorithms."],"4.CE.1.a":["Determine whether an estimate or exact answer is appropriate (+ / −)","Decide when to estimate vs. compute exact answers and refine estimates."],"4.CE.1.b":["Estimate sums and differences of whole numbers up to 10,000","Round and use compatible numbers to estimate addition and subtraction."],"4.CE.1.c":["Add and subtract whole numbers up to 10,000","Compute exact sums and differences with and without regrouping."],"4.CE.1.d":["Single- and multistep word problems (+ / −) up to 1,000,000","Solve real-world addition and subtraction problems up to one million."],"4.CE.2":["Whole-number multiplication, division, facts to 12×12, and factors","Multiplication/division fluency, factor pairs, GCF, multi-digit products, and 1-digit quotients."],"4.CE.2.a":["Decide whether an estimate or exact answer fits (× / ÷)","Choose estimate vs. exact and judge reasonableness in multiplication/division stories."],"4.CE.2.b":["Recall multiplication and division facts through 12 × 12","Build automaticity with multiplication and corresponding division facts through 12 × 12."],"4.CE.2.c":["Create equations representing equivalent mathematical expressions","Balance equations across +, −, ×, and ÷."],"4.CE.2.d":["Use = and ≠ to compare mathematical expressions","Distinguish equal and not-equal expressions using all four operations."],"4.CE.2.e":["Determine all factor pairs for whole numbers 1 to 100","Find factor pairs using arrays, models, and systematic lists."],"4.CE.2.f":["Find common factors and GCF of up to three numbers","Identify common factors and the greatest common factor (GCF)."],"4.CE.2.g":["Estimate and multiply 2-digit×1-digit, 3-digit×1-digit, and 2-digit×2-digit","Use area models, partial products, and the standard algorithm to multiply."],"4.CE.2.h":["Single- and multistep multiplication word problems","Solve contextual problems involving multi-digit multiplication."],"4.CE.2.i":["Estimate and divide 2- or 3-digit dividends by 1-digit divisors","Find quotients with and without remainders using partial quotients and standard division."],"4.CE.2.j":["Single-step division word problems","Estimate and solve real-world division problems with 1-digit divisors."],"4.CE.2.k":["Interpret the quotient and remainder in contextual problems","Decide whether to drop the remainder, round up, or use the remainder itself."],"4.CE.3":["Add and subtract like fractions; multiply whole numbers by unit fractions","Fraction operations with like denominators (2,3,4,5,6,8,10,12) and unit-fraction multiplication."],"4.CE.3.a":["Add and subtract fractions and mixed numbers with like denominators","Add, subtract, regroup, and simplify fractions with like denominators."],"4.CE.3.b":["Word problems adding and subtracting like fractions and mixed numbers","Solve single-step contextual fraction addition and subtraction problems."],"4.CE.3.c":["Word problems multiplying a whole number (≤ 12) by a unit fraction","Model and solve contextual problems multiplying whole numbers by unit fractions."],"4.CE.3.d":["Apply the inverse property of multiplication in fraction models","Connect n × (1/n) = 1 and multiples of unit fractions using visual models."],"4.CE.4":["Add and subtract decimals through thousandths","Estimate, compute, and solve contextual problems with decimal addition and subtraction."],"4.CE.4.a":["Estimate and add/subtract decimals through thousandths (up to 4 digits)","Align place values to estimate and compute decimal sums and differences."],"4.CE.4.b":["Single- and multistep decimal addition and subtraction word problems","Solve money, measurement, and real-world decimal word problems."],"4.MG.1":["Length, weight/mass, and liquid volume (U.S. Customary & metric)","Choose units, estimate, measure, and convert U.S. Customary measurements."],"4.MG.1.a":["Choose appropriate U.S. Customary and metric measurement units","Select inches/feet/yards/miles, mm/cm/m, oz/lb, g/kg, cups/pints/quarts/gallons, mL/L."],"4.MG.1.b":["Estimate and measure length (nearest 1/8 in, mm, cm), weight, volume","Read rulers to 1/8 inch and cm/mm, scales, and liquid measuring cups."],"4.MG.1.c":["Compare estimates of length, weight/mass, or volume with actual measures","Evaluate how close an estimate is to an actual measurement."],"4.MG.1.d":["Convert equivalent U.S. Customary length, weight, and volume units","Convert inches/feet/yards, ounces/pounds, and cups/pints/quarts/gallons."],"4.MG.2":["Elapsed time in hours and minutes within a 12-hour period","Find elapsed time, ending time, and starting time in single- and multistep problems."],"4.MG.2.a":["Solve single- and multistep elapsed-time problems (hours & minutes)","Determine elapsed time, end time, or start time across a.m. and p.m."],"4.MG.3":["Area and perimeter formulas for rectangles and squares","Develop and apply area and perimeter formulas and explore same-area/same-perimeter rectangles."],"4.MG.3.a":["Develop area and perimeter formulas using models","Connect gridded rectangles to A = l × w and P = 2l + 2w."],"4.MG.3.b":["Find area and perimeter of a rectangle given two adjacent sides","Compute area and perimeter of rectangles with and without models."],"4.MG.3.c":["Find area and perimeter of a square given one side length","Use A = s × s and P = 4 × s for squares."],"4.MG.3.d":["Explore the relationship between area and perimeter of rectangles","Given area or perimeter and one side, find the missing side and the other measure."],"4.MG.3.e":["Rectangles with same perimeter/different areas or same area/different perimeters","Identify and compare rectangles sharing perimeter or area."],"4.MG.3.f":["Contextual word problems involving area and perimeter","Solve real-world fencing, tiling, and garden problems."],"4.MG.4":["Points, lines, line segments, rays, angles, parallel & perpendicular lines","Identify, draw, and write symbolic notation for geometric figures and line relationships."],"4.MG.4.a":["Identify and describe points, lines, segments, rays, and angles","Distinguish basic geometric building blocks by endpoints and arrows."],"4.MG.4.b":["Describe endpoints and vertices in lines, segments, rays, and angles","Count and identify endpoints and vertices accurately."],"4.MG.4.c":["Represent and match points, segments, rays, angles, and lines","Connect descriptions to geometric diagrams."],"4.MG.4.d":["Identify parallel, perpendicular, and intersecting lines and segments","Spot parallel, perpendicular, and intersecting segments in shapes and real life."],"4.MG.4.e":["Use symbolic notation for points, lines, rays, segments, ∥, and ⊥","Read and write geometric symbols accurately."],"4.MG.5":["Classify and describe quadrilaterals by properties and markings","Parallelograms, rectangles, squares, rhombi, and trapezoids: attributes, hierarchy, markings, notation."],"4.MG.5.a":["Develop definitions for parallelograms, rectangles, squares, rhombi, trapezoids","Match each quadrilateral type to its defining properties."],"4.MG.5.b":["Identify points, line segments, angles, and vertices in quadrilaterals","Name sides, angles, and vertices of labeled quadrilaterals."],"4.MG.5.c":["Identify parallel, intersecting, perpendicular, and congruent sides","Describe side relationships inside quadrilaterals."],"4.MG.5.d":["Compare, contrast, and classify quadrilaterals by all valid names","Identify every category a quadrilateral belongs to."],"4.MG.5.e":["Use geometric markings for parallel, congruent sides, and right angles","Read and apply tick marks, parallel arrows, and right-angle squares."],"4.MG.5.f":["Use symbolic notation to name segments and angles in quadrilaterals","Write segment and angle notation for quadrilateral diagrams."],"4.MG.6":["Identify, describe, compare, and contrast plane and solid figures","3D solid figures (cube, rectangular prism, square pyramid, sphere, cone, cylinder) vs 2D plane shapes."],"4.MG.6.a":["Identify solid figures (cube, prism, pyramid, sphere, cone, cylinder)","Name 3D solid figures from diagrams and real-world objects."],"4.MG.6.b":["Describe solids by faces, edges, vertices, and angles","Count faces, edges, and vertices of cubes, prisms, square pyramids, and spheres."],"4.MG.6.c":["Compare and contrast plane (2D) and solid (3D) figures","Relate 2D faces to 3D solids and compare attributes."],"4.PS.1":["Data cycle with a focus on line graphs","Formulate questions, organize data, build line graphs, and interpret trends."],"4.PS.1.a":["Formulate questions that require collecting data over time","Identify good statistical questions suited to line graphs."],"4.PS.1.b":["Determine and organize data (≤ 10 points) for a line graph","Match tables of collected measurements to questions."],"4.PS.1.c":["Organize and represent data in line graphs with title & axes","Read and complete line graph points, titles, and axis scales."],"4.PS.1.d":["Analyze line graphs: trends, greatest/least, predictions, word problems","Interpret line graphs and solve addition/subtraction questions from the data."],"4.PS.2":["Model and determine probability of simple events (≤ 24 outcomes)","Likelihood words, sample spaces, fractional probabilities, and probability models."],"4.PS.2.a":["Describe likelihood: impossible, unlikely, equally likely, likely, certain","Classify simple events using the five probability likelihood terms."],"4.PS.2.b":["Model and list all possible outcomes (up to 24 outcomes)","Count and list outcomes for spinners, number cubes, cards, and bags."],"4.PS.2.c":["Write probability of a simple event as a fraction between 0 and 1","Compute favorable outcomes over total outcomes."],"4.PS.2.d":["Relate fractional probability (0 to 1) to likelihood terms","Connect 0, 1/2, 1 and fractions to impossible/unlikely/equally likely/likely/certain."],"4.PS.2.e":["Create or match a model/story to a given probability","Design or choose spinners/bags matching a target probability."],"4.PFA.1":["Increasing and decreasing patterns (+, −, ×) and input/output tables","Identify rules, extend lists and tables, create patterns from rules, and solve word problems."],"4.PFA.1.a":["Identify, describe, and extend increasing and decreasing patterns","Extend numerical and visual growing/shrinking patterns."],"4.PFA.1.b":["Find the rule and missing terms in lists and input/output tables","Analyze function machines and input/output tables (+, −, ×)."],"4.PFA.1.c":["Create patterns and input/output tables from a given rule","Apply a single-operation rule to generate terms and table outputs."],"4.PFA.1.d":["Solve contextual word problems using input/output pattern rules","Use single-operation pattern rules in real-world scenarios."],"5.NS.1":["Equivalent fractions and decimals; compare and order fractions and decimals","Students will understand that fractions and decimals are two ways to write the same amount. They will convert between them and put mixed sets of fractions and decimals in order."],"5.NS.1.a":["Model fractions (thirds, eighths, factors of 100) as decimals","Students will use models such as base-ten blocks, grids, and number lines to show a fraction like 3/8 or 1/4 as a decimal."],"5.NS.1.b":["Model decimals as equivalent fractions","Students will work the other way, using models to show a decimal like 0.75 as the fraction 3/4."],"5.NS.1.c":["Identify equivalent fractions and decimals, with and without models","Students will recognize common pairs, such as 1/2 = 0.5, 1/3 ≈ 0.333, and 1/8 = 0.125, first with models and then from memory and reasoning."],"5.NS.1.d":["Compare and order up to four fractions, mixed numbers, and decimals","Students will compare and order up to four numbers that mix fractions, mixed numbers, and decimals, using <, >, and =, and explain how they decided."],"5.NS.2":["Prime and composite numbers; prime factorization up to 100","Students will understand that a prime number has exactly two factors, 1 and itself, and a composite number has more. They will break any number up to 100 into its prime factors."],"5.NS.2.a":["Model whether a number up to 100 is prime or composite","Students will build arrays or draw pictures to show whether a number can be arranged more than one way, which shows whether it is prime or composite."],"5.NS.2.b":["Classify and compare numbers up to 100 as prime or composite","Students will sort numbers up to 100 as prime or composite and explain what the groups have in common and how they differ."],"5.NS.2.c":["Prime factorization of a whole number up to 100","Students will write a number as a product of primes, for example 60 = 2 × 2 × 3 × 5, often using a factor tree."],"5.CE.1":["Whole-number word problems with all four operations","Students will solve one-step and multistep word problems with all four whole-number operations and explain why their answers make sense."],"5.CE.1.a":["Estimate sums, differences, products, quotients in context","Students will estimate before solving, using rounding or compatible numbers, so they can tell whether an exact answer is reasonable."],"5.CE.1.b":["Solve single- and multistep problems with strategies and algorithms","Students will solve word problems with strategies and the standard algorithms. Limits: up to five-digit sums, differences, and products, 3-digit by 2-digit factors, 2-digit divisors, and 4-digit dividends."],"5.CE.1.c":["Interpret the quotient and remainder in context","Students will decide what a remainder means in the story, for example whether to round up, drop it, or report it as the answer."],"5.CE.2":["Add and subtract fractions; multiply a whole number by a fraction","Students will add and subtract fractions with like and unlike denominators and multiply a whole number by a fraction, in and out of word problems."],"5.CE.2.a":["Least common multiple to find a least common denominator","Students will find the least common multiple of two numbers and use it as the common denominator for adding or subtracting fractions."],"5.CE.2.b":["Add and subtract fractions and mixed numbers (denominators 2–12); simplify","Students will estimate, then add or subtract fractions and mixed numbers with denominators of 2, 3, 4, 5, 6, 8, 10, or 12, and write the answer in simplest form."],"5.CE.2.c":["Word problems adding and subtracting fractions and mixed numbers","Students will solve one-step and multistep word problems that involve adding and subtracting fractions and mixed numbers."],"5.CE.2.d":["Multiply a whole number (12 or less) by a proper fraction, with models","Students will use models to solve one-step problems like 6 × 2/3, with the whole number limited to 12 or less."],"5.CE.3":["Add, subtract, multiply, and divide decimals","Students will add, subtract, multiply, and divide decimals in word problems and check that their answers are reasonable."],"5.CE.3.a":["Estimate to check decimal answers for reasonableness","Students will estimate decimal answers, for example by rounding to whole numbers, to check whether an exact answer makes sense."],"5.CE.3.b":["Multiply decimals, including the standard algorithm","Students will multiply decimals using models, strategies, and the standard algorithm, with factors up to 2-digit by 2-digit or 3-digit by 1-digit."],"5.CE.3.c":["Divide decimals (single-digit or tenths divisor), including the standard algorithm","Students will divide decimals with a one-digit whole-number divisor or a divisor in tenths. Quotients have up to four digits and may need one added zero."],"5.CE.3.d":["Word problems adding, subtracting, multiplying decimals","Students will solve one-step and multistep word problems that add, subtract, and multiply decimals, such as money and measurement problems."],"5.CE.3.e":["Single-step word problems dividing decimals","Students will solve one-step word problems that divide with decimals, such as splitting a cost evenly."],"5.CE.4":["Simplify whole-number expressions with the order of operations","Students will understand that operations follow an agreed order, and will use it to simplify whole-number expressions correctly."],"5.CE.4.a":["Simplify with up to one set of parentheses and five numbers of two digits or less","Students will simplify expressions with up to five numbers of two digits or less, four operations, and at most one set of parentheses. No brackets, braces, or exponents."],"5.CE.4.b":["Describe which operation comes first, second, and third","Students will look at an expression and explain which operation is done first, second, and third, and why."],"5.MG.1":["Length, mass, and liquid volume in metric units","Students will measure and solve problems with length, mass, and liquid volume using metric units."],"5.MG.1.a":["Choose the right metric unit for length, mass, liquid volume","Students will choose the sensible unit for a situation: mm, cm, m, or km for length; g or kg for mass; mL or L for liquid volume."],"5.MG.1.b":["Estimate and measure in metric units","Students will estimate and then measure real objects in metric units, using tools like rulers, scales, and graduated cylinders."],"5.MG.1.c":["Convert within the metric system","Students will convert within the metric system when given the relationship, for example 1 m = 100 cm or 1 L = 1,000 mL."],"5.MG.2":["Perimeter, area, and volume problems","Students will understand the difference between perimeter, area, and volume and solve problems with each."],"5.MG.2.a":["Develop a formula for the area of a right triangle","Students will discover that a right triangle is half of a rectangle, which leads to the formula A = ½ × b × h."],"5.MG.2.b":["Find the area of a right triangle from base and height","Students will estimate and find the area of a right triangle from a diagram when the base and height are given."],"5.MG.2.c":["Describe volume as a measure of capacity","Students will describe volume as how much a container holds and give everyday examples, like filling a box or a tank."],"5.MG.2.d":["Develop the volume formula for rectangular prisms with objects","Students will fill rectangular prisms with cubes and use that to build the formula V = l × w × h."],"5.MG.2.e":["Find volume of rectangular prisms with objects, diagrams, formulas","Students will find the volume of rectangular prisms using cubes, drawings, and the formula."],"5.MG.2.f":["Decide whether perimeter, area, or volume applies","Students will decide which measure a situation calls for: perimeter for a fence, area for carpet, volume for filling a box."],"5.MG.2.g":["Word problems with perimeter, area, and volume","Students will solve word problems that involve perimeter, area, and volume in standard units."],"5.MG.3":["Classify and measure angles and triangles","Students will classify and measure angles and triangles and use what they know to solve problems."],"5.MG.3.a":["Classify angles as right, acute, obtuse, straight","Students will classify angles as right (90°), acute (less than 90°), obtuse (between 90° and 180°), or straight (180°) and explain how they know."],"5.MG.3.b":["Classify triangles by angles and by sides","Students will classify triangles by their angles (right, acute, obtuse) and by their sides (equilateral, isosceles, scalene) and explain how they know."],"5.MG.3.c":["Geometric markings for congruent sides and right angles","Students will read and use tick marks for equal sides and the small square for right angles on triangle diagrams."],"5.MG.3.d":["Compare and contrast properties of triangles","Students will compare triangles and describe what properties they share and how they differ."],"5.MG.3.e":["Identify tools to measure and draw angles","Students will know that a protractor measures angles and a straightedge helps draw them."],"5.MG.3.f":["Measure angles in degrees","Students will use a protractor to measure angles in degrees."],"5.MG.3.g":["Triangle angles sum to 180°; find unknown angles","Students will show with models, such as tearing off a triangle's corners, that its angles add to 180°, and use that to find a missing angle."],"5.MG.3.h":["Word problems finding unknown angle measures","Students will add and subtract to find unknown angle measures in diagrams, such as angles that together make a straight line."],"5.PS.1":["Data cycle with line plots and stem-and-leaf plots","Students will work through the full data cycle: ask a question, collect data, show it in a line plot or stem-and-leaf plot, and draw conclusions."],"5.PS.1.a":["Formulate questions that need data","Students will write questions that can only be answered by collecting data, such as how far classmates can jump."],"5.PS.1.b":["Decide what data to collect, and collect it","Students will decide what data they need to answer the question, then collect it or find existing data."],"5.PS.1.c":["Make a line plot (dot plot) with title, labeled axes, key","Students will make a line plot (dot plot) with a title, labeled axes, and a key."],"5.PS.1.d":["Make a stem-and-leaf plot with title and key","Students will make a stem-and-leaf plot with a title and key, where the stem is the tens digit and the leaf is the ones digit."],"5.PS.1.e":["Analyze line plots and stem-and-leaf plots; solve problems with the data","Students will describe what a plot shows as a whole, point out clusters, gaps, and outliers, make predictions, and solve addition and subtraction problems using the data."],"5.PS.2":["Mean, median, mode, and range in context","Students will find the mean, median, mode, and range of a data set and use them to describe the data in context."],"5.PS.2.a":["Mean as fair share","Students will understand the mean as a fair share: what each person would get if the total were split evenly."],"5.PS.2.b":["Find the mean","Students will find the mean by adding the values and dividing by how many there are, and explain it as a measure of center."],"5.PS.2.c":["Find the median","Students will find the median by ordering the values and finding the middle, including averaging the two middle values."],"5.PS.2.d":["Find the mode","Students will find the mode as the value that appears most often. A set can have one mode, more than one, or none."],"5.PS.2.e":["Find the range as a measure of spread","Students will find the range by subtracting the least value from the greatest, and describe it as how spread out the data is."],"5.PS.3":["Probability from sample spaces; Fundamental Counting Principle","Students will list all possible outcomes of an event and use that list to find probability."],"5.PS.3.a":["Sample space with a tree diagram, list, or chart","Students will use a tree diagram, organized list, or chart to show every outcome, then find a probability such as 2 out of 6."],"5.PS.3.b":["Count outcomes with the Fundamental Counting Principle","Students will multiply the choices at each step to count outcomes, for example 3 shirts × 4 pants = 12 outfits."],"5.PFA.1":["Increasing and decreasing patterns with whole numbers, fractions, decimals","Students will find, describe, extend, and create patterns that increase or decrease, using whole numbers, fractions, and decimals."],"5.PFA.1.a":["Identify, describe, extend, and create patterns","Students will work with patterns shown as numbers, tables, pictures, and objects, and extend them or make their own."],"5.PFA.1.b":["Find the rule of a single-operation pattern","Students will find the single rule behind a pattern, such as add 0.25 or multiply by 3, and state it."],"5.PFA.1.c":["Word problems with increasing and decreasing patterns","Students will solve word problems that involve finding and extending a pattern, such as savings growing each week."],"5.PFA.2":["Variables, expressions, and equations in context","Students will understand that a letter or symbol can stand for an unknown number, and will write simple expressions and equations from words and stories."],"5.PFA.2.a":["A variable stands for an unknown quantity","Students will explain that a box, letter, or symbol in a number sentence stands for an unknown amount."],"5.PFA.2.b":["Write a one-operation equation from a situation","Students will write a one-operation equation from a story, for example n + 12 = 30."],"5.PFA.2.c":["Write an expression with a variable for a verbal phrase","Students will turn a phrase like \"5 more than a number\" into an expression like y + 5."],"5.PFA.2.d":["Write a word problem to match a given equation","Students will write their own word problem that matches a given equation, such as 4 × n = 28."],"6.NS.1":["Fractions, mixed numbers, decimals, and percents","Students express equivalency, compare, and order positive rational numbers written as fractions, mixed numbers, decimals, and percents."],"6.NS.1.a":["Estimate and determine percents from models (>100% and <1%)","Students read percents from hundred grids, bars, number lines, and verbal descriptions, including percents greater than 100% and less than 1%."],"6.NS.1.b":["Equivalencies between decimals (thousandths) and percents","Students convert between decimals through the thousandths place and percents using models, number lines, and place value."],"6.NS.1.c":["Equivalencies between fractions/mixed numbers and percents","Students convert between fractions or mixed numbers (denominators 12 or less, or factors of 100) and percents."],"6.NS.1.d":["Equivalencies among fractions, decimals, and percents","Students move fluently among equivalent fractions, mixed numbers, decimals, and percents using models and reasoning."],"6.NS.1.e":["Compare and order up to four positive rational numbers","Students compare and order up to four fractions, mixed numbers, decimals, and percents in ascending or descending order and justify their work."],"6.NS.2":["Represent, compare, and order integers; absolute value","Students represent integers in real-world contexts and on number lines, compare and order them, and find absolute value."],"6.NS.2.a":["Represent integers in context and on number lines","Students write positive and negative integers for real-life situations, read points on horizontal and vertical number lines, and identify opposites."],"6.NS.2.b":["Compare and order integers using a number line","Students plot integers on a number line and order them from least to greatest or greatest to least."],"6.NS.2.c":["Compare integers using <, >, and =","Students compare pairs of positive and negative integers using mathematical inequality symbols."],"6.NS.2.d":["Absolute value of an integer as distance from zero","Students understand |n| as the distance from 0 on a number line and interpret absolute value as magnitude in context."],"6.NS.3":["Whole-number exponents, perfect squares, and powers of 10","Students recognize and represent patterns with whole-number exponents, perfect squares up to 20², and powers of 10."],"6.NS.3.a":["Patterns with whole-number bases and exponents","Students convert between repeated multiplication, exponential form, and standard values, including exponents of 0 and 1."],"6.NS.3.b":["Perfect squares up to 20² with models","Students model and evaluate perfect squares from 0² through 20² (400) using square grids and patterns."],"6.NS.3.c":["Justify whether a number (0–400) is a perfect square","Students test and explain whether whole numbers between 0 and 400 are perfect squares using models and nearby squares."],"6.NS.3.d":["Powers of 10 with whole-number exponents","Students connect whole-number powers of 10 (10⁰ through 10⁶) to place-value patterns and standard form."],"6.CE.1":["Operations with fractions and mixed numbers","Students model, estimate, compute, and solve real-world problems involving operations with fractions and mixed numbers."],"6.CE.1.a":["Model multiplication and division of fractions & mixed numbers","Students use area models, bar models, and number lines to demonstrate multiplying and dividing fractions."],"6.CE.1.b":["Multiply and divide fractions and mixed numbers (den ≤ 12)","Students compute products and quotients of proper fractions, improper fractions, and mixed numbers in simplest form."],"6.CE.1.c":["Effect of × or ÷ by a number between 0 and 1","Students investigate and explain why multiplying a positive number by a fraction < 1 makes it smaller, while dividing by a fraction < 1 makes it larger."],"6.CE.1.d":["Word problems: add & subtract fractions and mixed numbers","Students solve single-step and multistep word problems adding and subtracting fractions and mixed numbers (denominators 12 or less)."],"6.CE.1.e":["Word problems: multiply & divide fractions and mixed numbers","Students solve single-step and multistep word problems multiplying and dividing fractions and mixed numbers in simplest form."],"6.CE.2":["Operations with integers and absolute value expressions","Students model, compute, simplify with absolute value, and solve word problems using all four integer operations."],"6.CE.2.a":["Model integer +, −, ×, and ÷ with counters & number lines","Students use two-color counters (zero pairs) and number-line jumps to represent integer operations."],"6.CE.2.b":["Add, subtract, multiply, and divide two integers","Students compute sums, differences, products, and quotients of positive and negative integers fluently."],"6.CE.2.c":["Simplify expressions with | | and one integer operation","Students evaluate integer expressions containing absolute value bars and plot the results on a number line."],"6.CE.2.d":["One- and two-step contextual integer word problems","Students solve real-world problems involving temperature, elevation, money, and scores using integer operations."],"6.MG.1":["Circles: parts, pi, circumference, and area","Students identify circle parts, approximate pi, and solve problems involving circumference and area of circles."],"6.MG.1.a":["Identify chord, diameter, radius, circumference, and area","Students name and describe the chord, diameter, radius, circumference, and area of a circle in diagrams and real life."],"6.MG.1.b":["Relationships among radius, diameter, and circumference","Students use d = 2r, r = d/2, and C ≈ 3d ≈ 6r to relate circle measurements."],"6.MG.1.c":["Develop pi (≈ 3.14) from circumference ÷ diameter","Students divide circumference by diameter across circles of different sizes to see that C ÷ d is always π ≈ 3.14."],"6.MG.1.d":["Develop circumference formulas (C = πd and C = 2πr)","Students derive and apply C = πd and C = 2πr using π ≈ 3.14."],"6.MG.1.e":["Solve circumference and area problems for circles","Students compute circumference and area (A = πr²) given radius or diameter, including contextual word problems."],"6.MG.2":["Area and perimeter of triangles and parallelograms","Students develop and apply area and perimeter formulas for triangles and parallelograms."],"6.MG.2.a":["Develop area formulas for parallelograms and triangles","Students connect parallelograms to rectangles (A = bh) and triangles to half a rectangle/parallelogram (A = ½bh)."],"6.MG.2.b":["Solve perimeter and area problems (triangles & parallelograms)","Students calculate perimeter and area of triangles and parallelograms from diagrams and word problems."],"6.MG.3":["Coordinate plane, ordered pairs, distances, and polygons","Students describe the four-quadrant coordinate plane, plot and read integer ordered pairs, find distances, and graph polygons."],"6.MG.3.a":["Identify axes, origin, and Quadrants I–IV","Students label the x-axis, y-axis, origin (0, 0), and all four quadrants and understand their sign patterns."],"6.MG.3.b":["Identify quadrant or axis of an integer ordered pair","Students determine which quadrant or axis an integer ordered pair lies on without graphing."],"6.MG.3.c":["Graph integer ordered pairs in all four quadrants & axes","Students plot integer ordered pairs in Quadrants I–IV and on the x- and y-axes."],"6.MG.3.d":["Read integer ordered pairs from the coordinate plane","Students write the ordered pair (x, y) for points shown on a four-quadrant grid or map."],"6.MG.3.e":["Distance from axes & between points on horizontal/vertical lines","Students use coordinates and absolute value to find distances from axes and between points sharing an x- or y-coordinate."],"6.MG.3.f":["Graph polygons and find side lengths, perimeter, and area","Students draw rectangles and triangles from integer vertices and find side lengths, perimeter, and area."],"6.MG.4":["Regular polygons, lines of symmetry, and congruence","Students identify regular polygons, draw lines of symmetry, and determine congruence of segments, angles, and polygons."],"6.MG.4.a":["Identify regular polygons (3–10 sides)","Students distinguish regular polygons (all sides and all angles congruent) from non-regular polygons."],"6.MG.4.b":["Lines of symmetry dividing regular polygons into congruent parts","Students draw lines of symmetry on regular polygons and recognize that a regular n-gon has n lines of symmetry."],"6.MG.4.c":["Congruence of segments, angles, and polygons from properties","Students determine congruence (≅) from lengths, degree measures, tick/arc markings, and corresponding parts."],"6.MG.4.d":["Congruent vs. noncongruent polygons from side & angle measures","Students compare side lengths and angle measures to determine whether two polygons are congruent."],"6.PS.1":["Data cycle with a focus on circle graphs","Students formulate questions, evaluate samples, build and analyze circle graphs, and compare them with other graphs."],"6.PS.1.a":["Formulate questions suited for circle graphs","Students recognize and write statistical questions about categorical parts of a whole that fit circle graphs."],"6.PS.1.b":["Determine data needed and collect/organize it","Students choose collection methods and convert survey counts into fractions and percents totaling 100%."],"6.PS.1.c":["Representative samples vs. biased samples","Students judge whether a sample fairly represents a larger population based on randomness and sample size."],"6.PS.1.d":["Organize and represent data in circle graphs","Students compute percents and central angles (denominators ≤ 12 or factors of 100) to construct circle graphs."],"6.PS.1.e":["Analyze circle graphs and draw conclusions","Students read percents, compute counts from totals, compare sections, and draw conclusions from circle graphs."],"6.PS.1.f":["Compare circle graphs with bar graphs, pictographs & line plots","Students compare the same data across graph types and justify which graph best displays the data."],"6.PS.2":["Mean as balance point; changing values and outliers","Students represent the mean as a balance point and analyze how adding, removing, or changing values—and outliers—affect statistical measures."],"6.PS.2.a":["Represent the mean as a balance point on a line plot","Students locate and verify the balance point on a dot plot where total distances left and right are equal."],"6.PS.2.b":["Effect of adding, removing, or changing one data value","Students predict and compute how mean, median, and mode change when a single value is added, removed, or altered."],"6.PS.2.c":["Identify outliers and their effect on center and spread","Students spot outliers, compare measures with and without them, and choose the best measure of center."],"6.PFA.1":["Ratios and tables of equivalent ratios","Students represent relationships with ratios in multiple notations, compare part-to-part and part-to-whole, and build ratio tables."],"6.PFA.1.a":["Represent relationships between quantities with ratios","Students write and simplify ratios from visual models and sets of objects."],"6.PFA.1.b":["Write ratios using a/b, a:b, and a to b","Students express contextual comparisons accurately in all three standard ratio notations."],"6.PFA.1.c":["Part-to-part, part-to-whole, and whole-to-part comparisons","Students write and switch between part-to-part and part-to-whole ratios for a single situation."],"6.PFA.1.d":["Describe a symbolic ratio in words","Students translate symbolic ratios like 3:5 into clear verbal statements using 'for every' or 'out of every.'"],"6.PFA.1.e":["Tables of equivalent ratios from a given ratio","Students multiply and divide both parts of a ratio to generate and verify equivalent ratio tables."],"6.PFA.1.f":["Tables of equivalent ratios from contextual situations","Students build ratio tables from recipes, mixtures, and real-world rates to solve and compare problems."],"6.PFA.2":["Proportional relationships and unit rates","Students identify unit rates, find missing values in ratio tables, test for proportionality, and connect words, tables, and graphs."],"6.PFA.2.a":["Identify unit rates from tables, contexts, and graphs","Students compute positive unit rates (such as miles per hour or cost per item) from words, tables, and graphs."],"6.PFA.2.b":["Find missing values in ratio tables using unit rates","Students determine the unit rate and use it to complete missing values in proportional tables and word problems."],"6.PFA.2.c":["Determine whether a relationship is proportional","Students check for constant y ÷ x ratios and a straight line through (0, 0) across tables, graphs, and contexts."],"6.PFA.2.d":["Find unit rate from context and create table or graph","Students turn a proportional story into a unit rate, a ratio table, and a Quadrant I graph."],"6.PFA.2.e":["Connect verbal descriptions, ratio tables, and graphs","Students match and compare proportional relationships shown in words, tables, and graphs."],"6.PFA.3":["One-step linear equations in one variable","Students master algebraic vocabulary, model and solve one-step equations (integer & unit-fraction coefficients), confirm solutions, and write contextual equations."],"6.PFA.3.a":["Algebraic vocabulary (equation, variable, expression, term, coefficient)","Students identify and create examples of equations, expressions, variables, terms, and coefficients."],"6.PFA.3.b":["Model and solve one-step equations with tiles & mats","Students use algebra tiles and balance models to represent and solve one-step linear equations."],"6.PFA.3.c":["Solve one-step equations (integers & unit-fraction coefficients)","Students apply properties of equality to solve one-step equations with integer terms and integer or unit-fraction coefficients."],"6.PFA.3.d":["Confirm solutions to one-step equations by substitution","Students substitute values back into equations to verify whether they make the equation true."],"6.PFA.3.e":["Write and solve one-step equations from verbal situations","Students translate verbal descriptions and word problems into one-step equations and solve them."],"6.PFA.3.f":["Create a contextual word problem for a one-step equation","Students match or write real-world stories that correspond to a given one-step linear equation."],"6.PFA.4":["Linear inequalities in one variable","Students write inequalities in two equivalent forms, graph them on number lines, model contextual constraints, and test solution sets."],"6.PFA.4.a":["Write graphed inequalities in two equivalent forms","Students read number-line graphs and write each inequality two ways (e.g., x > 3 and 3 < x)."],"6.PFA.4.b":["Write linear inequalities from contextual constraints","Students translate real-world phrases ('at least,' 'at most,' 'fewer than,' 'more than') into inequalities."],"6.PFA.4.c":["Graph linear inequalities and create matching situations","Students draw open/closed dots and shaded rays on number lines and write matching real-world constraints."],"6.PFA.4.d":["Justify whether a value is a solution by substitution or graph","Students test given numbers by substitution or by checking a number-line graph to justify whether they satisfy an inequality."],"6.PFA.4.e":["Identify numerical values in the solution set","Students select or name integers and decimals that belong to the infinite solution set of an inequality."]}/*__SOL_META_END__*/;
+const WORDS=['Bud','Growing','Full leaf'],G={},all=[],leafById={},stemLeaves={},branchByCode={};
 for(const line of RAW.trim().split('\n')){
- const [code,topic,sk]=line.split('|'),[g,s]=code.split('.');
+ const [code,topic,sk]=line.split('|'),[gr,s]=code.split('.');
  const stems=sk.split(';').map((t,i)=>{const [n,sub]=t.split('>'),ch=String.fromCharCode(97+i),sol=code+'.'+ch;
-  const items=(sub?sub.split('/').map((x,j)=>({n:n+': '+x,id:code+ch+(j+1),sol})):[{n,id:code+ch,sol}]).map(l=>({...l,ch}));
+  const items=(sub?sub.split('/').map((x,j)=>({n:n+': '+x,id:code+ch+(j+1),sol})):[{n,id:code+ch,sol}]).map(l=>({...l,ch,g:gr,s,br:code}));
   stemLeaves[code+ch]=items.map(l=>l.id);
   items.forEach(l=>{leafById[l.id]=l});
   return items});
- G[g]??={};(G[g][s]??=[]).push({code,topic,stems});all.push(...stems.flat());
+ const brObj={code,topic,stems,g:gr,s};
+ branchByCode[code]=brObj;
+ G[gr]??={};(G[gr][s]??=[]).push(brObj);all.push(...stems.flat());
 }
 const KEY='skill-trees-v1',$=i=>document.getElementById(i);
-let own=null,st={},old=null,g='5',b='ALL',br=null,studentName='',fromExternal=false;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let own=null,st={},old=null,g='5',b='ALL',br=null,sk=null,wsOpen=false,searchQ='',studentName='',fromExternal=false,inModal=false,pendingSkill=null;
 try{own=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(own&&typeof own==='object')st=own;else{own=null;sampleFill()}
 function sampleFill(){st={};for(const k in G)leavesOf(k).forEach((l,i)=>st[l.id]=[2,2,1,2,0,1,2,0,2][(i*5+ +k)%9])}
@@ -246,7 +320,7 @@ function applyProgressPayload(obj, opts={}){
  if(!obj||typeof obj!=='object')return 0;
  const map=(obj.skills&&typeof obj.skills==='object')?obj.skills:obj;
  if(typeof obj.student==='string'&&obj.student.trim())studentName=obj.student.trim();
- if((obj.level||obj.grade)&&G[String(obj.level||obj.grade)]){g=String(obj.level||obj.grade);b='ALL';br=null;}
+ if((obj.level||obj.grade)&&G[String(obj.level||obj.grade)]){g=String(obj.level||obj.grade);b='ALL';br=null;sk=null;wsOpen=false;}
  const next={};
  let matched=0;
  for(const [k,v] of Object.entries(map)){
@@ -281,9 +355,17 @@ function forwardTeacherQuery(){
   return s?('?'+s):'';
  }catch(e){return ''}
 }
+function buildWsUrl(levelNum, solCode, extraParams){
+ const tq=forwardTeacherQuery();
+ const sp=new URLSearchParams(tq?tq.slice(1):'');
+ if(extraParams){for(const [k,v] of Object.entries(extraParams))sp.set(k,v);}
+ const q=sp.toString()?('?'+sp.toString()):'';
+ return `Grade_${levelNum}_Worksheet_Generator.html${q}#${solCode}`;
+}
 function loadFromUrl(){
  try{
   const sp=new URLSearchParams(location.search);
+  inModal=sp.get('inmodal')==='1';
   const rawT=(sp.get('t')||'').trim(), rawU=(sp.get('u')||'').trim();
   const em=rawT?(rawT.includes('@')?rawT:b64uDecode(rawT).trim()):'';
   const su=rawU?(/^https?:\/\//i.test(rawU)?rawU:b64uDecode(rawU).trim()):'';
@@ -300,6 +382,8 @@ function loadFromUrl(){
   if(sName)studentName=sName.trim();
   const qg=sp.get('level')||sp.get('grade');
   if(qg&&G[qg])g=qg;
+  const qSkill=(sp.get('skill')||'').trim();
+  if(qSkill)pendingSkill=qSkill;
   const dataTok=sp.get('data');
   const jsonRaw=sp.get('json');
   if(dataTok){
@@ -319,6 +403,7 @@ function shape(v,step){const ry=Math.max(2.6,Math.min(4.2,step*2.2));return [[2.
 function tree(k,labels){
  const ss=Object.entries(G[k]),n=leavesOf(k).length,gap=5,step=(212-gap*(ss.length-1))/n;
  let a=-196,o=`<path class="trunk" data-trunk="1" d="M172 338Q184 270 182 188L198 188Q196 270 208 338Z">${labels?`<title>Level ${k} trunk — click to show all standards</title>`:''}</path>`;
+ let haloSvg='';
  for(const [s,stds] of ss){
   let c=0;
   const B=stds.map(d=>{
@@ -327,7 +412,10 @@ function tree(k,labels){
     const as=t.map(l=>{
      const x=a+step/2;a+=step;
      const r=c++%2?144:128,[rx,ry]=shape(val(l),step),p=pt(r+rx,x);
-     brLeaf+=`<ellipse data-id="${l.id}" class="s${val(l)}" cx="${p[0]}" cy="${p[1]}" rx="${rx}" ry="${ry.toFixed(1)}" transform="rotate(${x.toFixed(1)} ${p})"/>`;
+     const isSel=labels&&!!sk&&(l.id===sk||(leafById[sk]&&l.sol===leafById[sk].sol&&l.id===sk));
+     if(isSel)haloSvg+=`<circle class="leaf-halo" cx="${p[0]}" cy="${p[1]}" r="14"/>`;
+     const leafTitle=labels?`<title>${esc(l.sol)} (${WORDS[val(l)]}): ${esc(l.n)} — click for description &amp; worksheet</title>`:'';
+     brLeaf+=`<ellipse data-id="${l.id}" data-sol="${l.sol}" data-s="${s}" data-br="${d.code}" class="leaf s${val(l)}${isSel?' leaf-sel':''}" cx="${p[0]}" cy="${p[1]}" rx="${rx}" ry="${ry.toFixed(1)}" transform="rotate(${x.toFixed(1)} ${p})">${leafTitle}</ellipse>`;
      return [x,r];
     });
     return {a:mid(as.map(z=>z[0])),as};
@@ -345,24 +433,43 @@ function tree(k,labels){
     if(t.as.length>1){bl+=limb(95,z.a,114,t.a,1.6);for(const [x,r] of t.as)bl+=limb(113,t.a,r,x,1)}
     else bl+=limb(95,z.a,t.as[0][1],t.as[0][0],1.6);
    }
-   branchesSvg+=`<g class="branch" data-s="${s}" data-br="${z.code}">${labels?`<title>${z.code} — ${z.topic} (click to select branch)</title>`:''}${brHit}${bl}${z.brLeaf}</g>`;
+   const bm=SOL_META[z.code];
+   const brTip=bm?`${z.code} — ${bm[0]}`:`${z.code} — ${z.topic}`;
+   branchesSvg+=`<g class="branch" data-s="${s}" data-br="${z.code}">${labels?`<title>${esc(brTip)} (click to select branch)</title>`:''}${brHit}${bl}${z.brLeaf}</g>`;
   }
   const p=pt(183,ba);
-  o+=`<g class="bough" data-s="${s}">${labels?`<g class="bough-stem" data-s="${s}"><title>${STR[s]} (${s}) — click to select bough</title>${boughHit}${boughBase}</g>`:boughBase}${branchesSvg}${labels?`<text class="bough-lbl" data-s="${s}" x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central"><title>${STR[s]} — click to select bough</title>${s}</text>`:''}</g>`;
+  o+=`<g class="bough" data-s="${s}">${labels?`<g class="bough-stem" data-s="${s}"><title>${esc(STR[s])} (${s}) — click to select bough</title>${boughHit}${boughBase}</g>`:boughBase}${branchesSvg}${labels?`<text class="bough-lbl" data-s="${s}" x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central"><title>${esc(STR[s])} — click to select bough</title>${s}</text>`:''}</g>`;
   a+=gap;
  }
- return o;
+ return o+haloSvg;
 }
 function activeStds(){
+ let listArr;
  if(b==='ALL'){
-  return Object.entries(G[g]).flatMap(([s,stds])=>stds.map(d=>({...d,strand:s})));
+  listArr=Object.entries(G[g]).flatMap(([s,stds])=>stds.map(d=>({...d,strand:s})));
+ }else{
+  const stds=(G[g][b]||[]).map(d=>({...d,strand:b}));
+  listArr=br?stds.filter(d=>d.code===br):stds;
  }
- const stds=(G[g][b]||[]).map(d=>({...d,strand:b}));
- return br?stds.filter(d=>d.code===br):stds;
+ if(!searchQ)return listArr;
+ const q=searchQ.toLowerCase();
+ return listArr.map(d=>{
+  const bm=SOL_META[d.code]||['',''];
+  const brHit=d.code.toLowerCase().includes(q)||d.topic.toLowerCase().includes(q)||bm[0].toLowerCase().includes(q)||bm[1].toLowerCase().includes(q);
+  if(brHit)return d;
+  const matchedStems=d.stems.map(t=>t.filter(l=>{
+   const lm=SOL_META[l.sol]||['',''];
+   return l.sol.toLowerCase().includes(q)||l.n.toLowerCase().includes(q)||lm[0].toLowerCase().includes(q)||lm[1].toLowerCase().includes(q);
+  })).filter(t=>t.length);
+  return matchedStems.length?{...d,stems:matchedStems}:null;
+ }).filter(Boolean);
 }
 function counts(){
  const L=leavesOf(g), allFull=L.filter(l=>val(l)===2).length;
- if(b==='ALL'&&!br){
+ if(sk&&leafById[sk]){
+  const lf=leafById[sk];
+  $('count').textContent=`${lf.sol} (${WORDS[val(lf)]}) · Level ${g} total: ${allFull} of ${L.length} leaves full`;
+ }else if(b==='ALL'&&!br){
   $('count').textContent=`${allFull} of ${L.length} leaves full`;
  }else{
   const selLeaves=activeStds().flatMap(d=>d.stems.flat());
@@ -371,24 +478,91 @@ function counts(){
   $('count').textContent=`${lbl}: ${selFull} of ${selLeaves.length} full · Level ${g} total: ${allFull}/${L.length}`;
  }
 }
+function renderInspector(){
+ const ins=$('inspector');
+ if(!ins)return;
+ if(b==='ALL'&&!br&&!sk){
+  const stdCount=Object.values(G[g]).reduce((n,arr)=>n+arr.length,0);
+  const skCount=leavesOf(g).length;
+  ins.innerHTML=`<div class="ins-tier"><div class="ins-row"><span class="ins-tag">Level ${g}</span><span class="ins-name">All 5 Boughs · ${stdCount} Branches · ${skCount} Skills</span></div><p class="ins-desc">Tap any bough (strand), branch (standard), or individual leaf on the tree — or pick any numbered standard below to highlight its exact spot on the tree and open its worksheet generator.</p></div>`;
+  return;
+ }
+ let html='';
+ // Tier 1: Bough
+ const boughStds=G[g][b]||[];
+ const boughSkills=boughStds.reduce((n,d)=>n+d.stems.flat().length,0);
+ html+=`<div class="ins-tier"><div class="ins-row"><span class="ins-tag">Bough · ${b}</span><button type="button" class="ins-name" data-ins-act="bough">${esc(STR[b])}</button></div><p class="ins-desc">${esc(STR_DESC[b]||'')}${!br?` (${boughStds.length} branches · ${boughSkills} skills)`:''}</p></div>`;
+
+ // Tier 2: Branch
+ if(br&&branchByCode[br]){
+  const brObj=branchByCode[br];
+  const bm=SOL_META[br]||[brObj.topic,''];
+  html+=`<div class="ins-tier"><div class="ins-row"><span class="ins-tag br">Branch · ${esc(br)}</span><button type="button" class="ins-name" data-ins-act="branch">${esc(bm[0])}</button></div>${bm[1]?`<p class="ins-desc">${esc(bm[1])}</p>`:''}`;
+  if(!sk){
+   const flat=brObj.stems.flat();
+   html+=`<div class="ins-chips">${flat.map(l=>`<button type="button" class="ins-chip" data-ins-leaf="${l.id}">${esc(l.sol)} · ${esc(l.n)}</button>`).join('')}</div>`;
+  }
+  html+=`</div>`;
+ }
+
+ // Tier 3: Individual Skill (Leaf)
+ if(sk&&leafById[sk]){
+  const lf=leafById[sk];
+  const lm=SOL_META[lf.sol]||[lf.n,''];
+  const stVal=val(lf);
+  const stEmoji=stVal===2?'🌿':(stVal===1?'🌱':'🔴');
+  const fullUrl=buildWsUrl(g,lf.sol);
+  const questUrl=buildWsUrl(g,lf.sol,{play:'quest'});
+  const showDetail=lf.n.includes(':')?` (${lf.n})`:'';
+  html+=`<div class="ins-tier"><div class="ins-row"><span class="ins-tag sk">Skill · ${esc(lf.sol)}</span><span class="ins-name">${esc(lm[0])}${esc(showDetail)}</span></div>`+
+   (lm[1]?`<p class="ins-desc">${esc(lm[1])}</p>`:'')+
+   `<div class="ins-acts">`+
+    `<button type="button" class="ins-btn" data-ins-act="toggle-leaf" title="Cycle progress: Bud → Growing → Full leaf">${stEmoji} ${WORDS[stVal]} (Tap to grow)</button>`+
+    (inModal
+      ? `<button type="button" class="ins-btn pri" data-ins-act="open-parent-ws">📄 Open in Worksheet</button>`
+      : `<button type="button" class="ins-btn pri" data-ins-act="open-ws">${wsOpen?'📄 Scroll to Worksheet ↓':'📄 Open Worksheet Generator'}</button>`)+
+    `<a class="ins-btn" href="${questUrl}" target="_blank" rel="noopener">🎮 Play Quest</a>`+
+    `<a class="ins-btn" href="${fullUrl}" target="_blank" rel="noopener">↗ Full Tab</a>`+
+   `</div></div>`;
+ }
+ ins.innerHTML=html;
+}
+function syncWorksheetPanel(){
+ const panel=$('ws-panel'), frame=$('ws-frame');
+ if(!panel||!frame)return;
+ if(!sk||!leafById[sk]||!wsOpen||inModal){
+  panel.hidden=true;
+  return;
+ }
+ const lf=leafById[sk];
+ const lm=SOL_META[lf.sol]||[lf.n,''];
+ $('ws-title').textContent=`📄 ${lf.sol} — ${lm[0]}`;
+ $('ws-sub').textContent=`Level ${g} › ${STR[b]} › ${br} (${WORDS[val(lf)]})`;
+ $('ws-play-link').href=buildWsUrl(g,lf.sol,{play:'quest'});
+ $('ws-full-link').href=buildWsUrl(g,lf.sol);
+ const target=buildWsUrl(g,lf.sol,{embed:'tree'});
+ panel.hidden=false;
+ if(frame.getAttribute('src')!==target)frame.src=target;
+}
 function trees(){
- $('big').innerHTML=tree(g,true);$('big').setAttribute('aria-label',`Level ${g} skill tree. Click the trunk, any bough, or any branch to filter standards below.`);
+ $('big').innerHTML=tree(g,true);$('big').setAttribute('aria-label',`Level ${g} skill tree. Click the trunk, any bough, any branch, or any leaf to inspect and open its worksheet generator.`);
  for(const e of $('big').querySelectorAll('.bough')){
   const isB=(b==='ALL')||(e.dataset.s===b);
   e.classList.toggle('sel',b!=='ALL'&&e.dataset.s===b);
-  e.style.opacity=isB?1:(br?.25:.38);
+  e.style.opacity=isB?1:(br?.22:.35);
   for(const brEl of e.querySelectorAll('.branch')){
    const isSel=!!br&&brEl.dataset.br===br;
    brEl.classList.toggle('sel',isSel);
-   brEl.style.opacity=(!br||isSel)?1:(e.dataset.s===b?.35:1);
+   brEl.style.opacity=(!br||isSel)?1:(e.dataset.s===b?.32:1);
   }
  }
- $('forest').querySelector(`[data-g="${g}"] svg`).innerHTML=tree(g,false);counts();
+ $('forest').querySelector(`[data-g="${g}"] svg`).innerHTML=tree(g,false);
+ counts();
+ renderInspector();
+ syncWorksheetPanel();
 }
 const icon=v=>{const [x,y]=[[3.5,3],[6.5,3.8],[10,5]][v];return `<svg width="24" height="14" viewBox="-12 -7 24 14" aria-hidden="true"><ellipse class="s${v}" rx="${x}" ry="${y}"/></svg>`};
 function list(){
- const tq=forwardTeacherQuery();
- const questQ=tq?(tq+'&play=quest'):'?play=quest';
  const strandEntries=Object.entries(G[g]);
  const allStdCount=strandEntries.reduce((sum,[,arr])=>sum+arr.length,0);
  $('boughs').innerHTML=
@@ -404,72 +578,172 @@ function list(){
 
  const shown=activeStds();
  const shownSkillCount=shown.reduce((n,d)=>n+d.stems.flat().length,0);
- const crumb=br
-  ? `Level ${g} › ${STR[b]} › ${shown[0]?shown[0].code+' '+shown[0].topic:br} (${shownSkillCount} skills)`
-  : (b==='ALL'
-    ? `Level ${g} · All boughs — showing all ${shown.length} standards (${shownSkillCount} skills)`
-    : `Level ${g} › ${STR[b]} — showing ${shown.length} standards (${shownSkillCount} skills)`);
+ const crumb=sk&&leafById[sk]
+  ? `Level ${g} › ${STR[b]} › ${br} › ${leafById[sk].sol} (${leafById[sk].n})`
+  : (br
+    ? `Level ${g} › ${STR[b]} › ${shown[0]?shown[0].code+' '+shown[0].topic:br} (${shownSkillCount} skills)`
+    : (b==='ALL'
+      ? `Level ${g} · All boughs — showing ${shown.length} standards (${shownSkillCount} skills)`
+      : `Level ${g} › ${STR[b]} — showing ${shown.length} standards (${shownSkillCount} skills)`));
  let acts='';
- if(br)acts+=`<button type="button" class="sel-btn" data-act="bough">All in ${STR[b]}</button>`;
- if(b!=='ALL'||br)acts+=`<button type="button" class="sel-btn" data-act="all">All Level ${g} standards</button>`;
- $('sel-bar').innerHTML=`<span class="sel-crumb">${crumb}</span><span class="sel-acts">${acts}</span>`;
+ if(sk)acts+=`<button type="button" class="sel-btn" data-act="branch">All in ${esc(br)}</button>`;
+ if(br)acts+=`<button type="button" class="sel-btn" data-act="bough">All in ${esc(STR[b])}</button>`;
+ if(b!=='ALL'||br||sk||searchQ)acts+=`<button type="button" class="sel-btn" data-act="all">All Level ${g} standards</button>`;
+ $('sel-bar').innerHTML=`<span class="sel-crumb">${esc(crumb)}</span><span class="sel-acts">${acts}</span>`;
 
- const renderSection=d=>`<section><h3><span>${d.code} ${d.topic}</span>${!br?`<button type="button" class="br-focus" data-s="${d.strand}" data-br="${d.code}" title="Focus this branch on the tree">Focus branch</button>`:''}</h3>${d.stems.flat().map(l=>`<div class="row-wrap"><button class="row" data-id="${l.id}"><i>${icon(val(l))}</i><b>${l.ch}. ${l.n}</b><em>${WORDS[val(l)]}</em></button><a class="prac" href="Grade_${g}_Worksheet_Generator.html${questQ}#${l.sol}" target="_blank" rel="noopener" title="Play ${l.sol} Grow-Your-Tree Quest">🎮 Play</a><a class="prac" href="Grade_${g}_Worksheet_Generator.html${tq}#${l.sol}" target="_blank" rel="noopener" title="Open ${l.sol} interactive worksheet">Sheet ↗</a></div>`).join('')}</section>`;
+ const renderSection=d=>{
+  const bm=SOL_META[d.code];
+  const brName=bm?bm[0]:d.topic;
+  const brPlain=bm?bm[1]:'';
+  return `<section><h3><span>${esc(d.code)} ${esc(brName)}</span>${!br?`<button type="button" class="br-focus" data-s="${d.strand}" data-br="${d.code}" title="Focus this branch on the tree">Focus branch</button>`:''}</h3>`+
+   (brPlain?`<p class="br-desc">${esc(brPlain)}</p>`:'')+
+   d.stems.flat().map(l=>{
+    const isAct=sk===l.id;
+    const lm=SOL_META[l.sol];
+    const tip=lm?`${l.sol}: ${lm[0]} — click to locate on tree & open worksheet`:`${l.sol}: ${l.n}`;
+    return `<div class="row-wrap${isAct?' active':''}">`+
+     `<button type="button" class="leaf-tog" data-tog="${l.id}" title="Tap to change mastery (${WORDS[val(l)]})">${icon(val(l))}</button>`+
+     `<button type="button" class="row" data-id="${l.id}" title="${esc(tip)}"><span class="sol-code">${esc(l.sol)}</span><b>${esc(l.n)}</b><em>${WORDS[val(l)]}</em></button>`+
+     `<a class="prac" href="${buildWsUrl(g,l.sol,{play:'quest'})}" target="_blank" rel="noopener" title="Play ${l.sol} Grow-Your-Tree Quest">🎮 Play</a>`+
+     `<a class="prac" href="${buildWsUrl(g,l.sol)}" target="_blank" rel="noopener" title="Open ${l.sol} in new tab">↗</a>`+
+    `</div>`;
+   }).join('')+`</section>`;
+ };
 
- if(b==='ALL'&&!br){
+ if(!shown.length){
+  $('list').innerHTML=`<p style="padding:18px 0;color:var(--soft)">No standards matched "<b>${esc(searchQ)}</b>" in Level ${g}. Try another code or keyword.</p>`;
+  return;
+ }
+ if(b==='ALL'&&!br&&!searchQ){
   $('list').innerHTML=strandEntries.map(([s,stds])=>
-   `<div class="strand-hdr">${s} — ${STR[s]} (${stds.length} standards)</div><div class="strand-grid">${stds.map(d=>renderSection({...d,strand:s})).join('')}</div>`
+   `<div class="strand-hdr"><span>${s} — ${esc(STR[s])} (${stds.length} standards)</span><small>${esc(STR_DESC[s]||'')}</small></div><div class="strand-grid">${stds.map(d=>renderSection({...d,strand:s})).join('')}</div>`
   ).join('');
  }else{
   $('list').innerHTML=`<div class="strand-grid">${shown.map(renderSection).join('')}</div>`;
  }
 }
+function selectLeaf(leafId, opts={}){
+ const lf=leafById[leafId];
+ if(!lf)return false;
+ const levelChanged=g!==lf.g;
+ g=lf.g; b=lf.s; br=lf.br; sk=lf.id;
+ if(opts.openWs!==undefined)wsOpen=!!opts.openWs;
+ if(levelChanged)forest();
+ show();
+ if(opts.scrollTree)$('big').scrollIntoView({behavior:'smooth',block:'nearest'});
+ else if(opts.scrollWs&&wsOpen&&!inModal)$('ws-panel').scrollIntoView({behavior:'smooth',block:'start'});
+ return true;
+}
+function locateSkill(rawCode, opts={}){
+ const clean=String(rawCode||'').trim();
+ if(!clean)return false;
+ // 1. Exact leaf ID or normalized leaf ID (e.g., 6.NS.1a or 6.NS.1.a or 6.MG.1.b.2)
+ const nk=normalizeSkillKey(clean);
+ if(leafById[nk])return selectLeaf(nk, opts);
+ // 2. Stem with multiple leaves (e.g., 6.MG.1.b -> 6.MG.1b1)
+ if(stemLeaves[nk]&&stemLeaves[nk].length)return selectLeaf(stemLeaves[nk][0], opts);
+ // 3. Branch code (e.g., 6.NS.1)
+ const up=clean.replace(/^([1-6])\.([a-z]+)\.(\d+)$/i,(_,gr,st2,num)=>`${gr}.${st2.toUpperCase()}.${num}`);
+ if(branchByCode[up]){
+  const brObj=branchByCode[up];
+  const levelChanged=g!==brObj.g;
+  g=brObj.g; b=brObj.s; br=brObj.code; sk=null; wsOpen=false;
+  if(levelChanged)forest();
+  show();
+  if(opts.scrollTree)$('big').scrollIntoView({behavior:'smooth',block:'nearest'});
+  return true;
+ }
+ return false;
+}
 addEventListener('storage',e=>{if(e.key===KEY&&!fromExternal){try{const next=JSON.parse(e.newValue||'null');if(next&&typeof next==='object'){st=next;own=st;forest();show()}}catch(_){}}});
+addEventListener('message',e=>{
+ if(!e.data||typeof e.data!=='object')return;
+ if(e.data.type==='va-locate-skill'&&e.data.code){
+  locateSkill(e.data.code,{openWs:wsOpen,scrollTree:true});
+ }else if(e.data.type==='va-sync-skill'&&e.data.code){
+  locateSkill(e.data.code,{openWs:true,scrollTree:false});
+ }
+});
 function show(){
  if(b!=='ALL'&&!G[g][b])b='ALL';
  if(br&&!(G[g][b]||[]).some(d=>d.code===br))br=null;
+ if(sk&&(!leafById[sk]||leafById[sk].g!==g)){sk=null;wsOpen=false;}
  $('gt').textContent='Level '+g;
  const sb=$('student-banner');
  if(studentName){sb.textContent='Student: '+studentName;sb.hidden=false}else{sb.hidden=true}
  for(const e of $('forest').children)e.setAttribute('aria-pressed',e.dataset.g===g);
  $('sample').hidden=!!own;$('tools').hidden=!own;$('undo').hidden=!old;trees();list()}
 function forest(){$('forest').innerHTML=Object.keys(G).map(k=>`<button data-g="${k}" aria-label="Level ${k}" style="flex:${5+ +k} 1 0"><svg viewBox="16 18 348 322" aria-hidden="true">${tree(k,false)}</svg>${k}</button>`).join('')}
-$('forest').onclick=e=>{const x=e.target.closest('button');if(!x)return;g=x.dataset.g;b='ALL';br=null;old=null;try{history.replaceState(null,'',location.search+'#level-'+g)}catch(_){}show()};
+$('forest').onclick=e=>{const x=e.target.closest('button');if(!x)return;g=x.dataset.g;b='ALL';br=null;sk=null;wsOpen=false;old=null;try{history.replaceState(null,'',location.search+'#level-'+g)}catch(_){}show()};
 $('big').onclick=e=>{
- if(e.target.closest('[data-trunk]')){b='ALL';br=null;trees();list();return}
+ if(e.target.closest('[data-trunk]')){b='ALL';br=null;sk=null;wsOpen=false;trees();list();return}
+ const leafEl=e.target.closest('.leaf');
+ if(leafEl&&leafEl.dataset.id){
+  selectLeaf(leafEl.dataset.id,{openWs:!inModal});
+  return;
+ }
  const brEl=e.target.closest('.branch');
  if(brEl){
   const ns=brEl.dataset.s, nb=brEl.dataset.br;
-  if(b===ns&&br===nb){br=null}else{b=ns;br=nb}
+  if(b===ns&&br===nb&&!sk){br=null}else{b=ns;br=nb;sk=null;wsOpen=false}
   trees();list();return;
  }
  const boughEl=e.target.closest('.bough-stem,.bough-lbl,.bough');
  if(boughEl){
   const ns=boughEl.dataset.s;
-  if(b===ns&&!br){b='ALL';br=null}else{b=ns;br=null}
+  if(b===ns&&!br&&!sk){b='ALL';br=null}else{b=ns;br=null;sk=null;wsOpen=false}
   trees();list();
  }
 };
-$('boughs').onclick=e=>{const x=e.target.closest('button');if(!x)return;b=x.dataset.s;br=null;trees();list();const btn=$('boughs').querySelector(`[data-s="${b}"]`);if(btn)btn.focus({preventScroll:true})};
+$('inspector').onclick=e=>{
+ const chip=e.target.closest('[data-ins-leaf]');
+ if(chip){selectLeaf(chip.dataset.insLeaf,{openWs:!inModal});return}
+ const actEl=e.target.closest('[data-ins-act]');
+ if(!actEl)return;
+ const act=actEl.dataset.insAct;
+ if(act==='bough'){br=null;sk=null;wsOpen=false;trees();list();}
+ else if(act==='branch'){sk=null;wsOpen=false;trees();list();}
+ else if(act==='toggle-leaf'&&sk){
+  st[sk]=((st[sk]||0)+1)%3;old=null;$('undo').hidden=true;save();trees();list();
+ }else if(act==='open-ws'&&sk){
+  wsOpen=true;syncWorksheetPanel();renderInspector();
+  $('ws-panel').scrollIntoView({behavior:'smooth',block:'start'});
+ }else if(act==='open-parent-ws'&&sk&&leafById[sk]){
+  try{window.parent.postMessage({type:'va-select-sol',code:leafById[sk].sol},'*');}catch(_){}
+ }
+};
+$('ws-close').onclick=()=>{wsOpen=false;syncWorksheetPanel();renderInspector();};
+$('ws-scroll-tree').onclick=()=>{$('big').scrollIntoView({behavior:'smooth',block:'center'});};
+$('sol-jump').addEventListener('input',e=>{searchQ=e.target.value.trim();list();});
+$('boughs').onclick=e=>{const x=e.target.closest('button');if(!x)return;b=x.dataset.s;br=null;sk=null;wsOpen=false;trees();list();const btn=$('boughs').querySelector(`[data-s="${b}"]`);if(btn)btn.focus({preventScroll:true})};
 $('branches').onclick=e=>{
  const x=e.target.closest('button');if(!x)return;
  const nb=x.dataset.br;
- if(!nb){br=null}else{b=x.dataset.s||b;br=nb}
+ if(!nb){br=null;sk=null;wsOpen=false}else{b=x.dataset.s||b;br=nb;sk=null;wsOpen=false}
  trees();list();
  const btn=$('branches').querySelector(br?`[data-br="${br}"]`:'[data-br=""]');
  if(btn)btn.focus({preventScroll:true});
 };
 $('sel-bar').onclick=e=>{
  const x=e.target.closest('[data-act]');if(!x)return;
- if(x.dataset.act==='bough'){br=null}
- else if(x.dataset.act==='all'){b='ALL';br=null}
+ if(x.dataset.act==='branch'){sk=null;wsOpen=false}
+ else if(x.dataset.act==='bough'){br=null;sk=null;wsOpen=false}
+ else if(x.dataset.act==='all'){b='ALL';br=null;sk=null;wsOpen=false;searchQ='';$('sol-jump').value='';}
  trees();list();
 };
 $('list').onclick=e=>{
  const fb=e.target.closest('.br-focus');
- if(fb){b=fb.dataset.s;br=fb.dataset.br;trees();list();$('big').scrollIntoView({behavior:'smooth',block:'nearest'});return}
- const r=e.target.closest('.row');if(!r)return;const v=((st[r.dataset.id]||0)+1)%3;st[r.dataset.id]=v;
- r.querySelector('i').innerHTML=icon(v);r.querySelector('em').textContent=WORDS[v];old=null;$('undo').hidden=true;save();trees()};
+ if(fb){b=fb.dataset.s;br=fb.dataset.br;sk=null;wsOpen=false;trees();list();$('big').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ const tog=e.target.closest('.leaf-tog');
+ if(tog){
+  const id=tog.dataset.tog, v=((st[id]||0)+1)%3;
+  st[id]=v;old=null;$('undo').hidden=true;save();trees();list();return;
+ }
+ const r=e.target.closest('.row');
+ if(r&&r.dataset.id){
+  selectLeaf(r.dataset.id,{openWs:!inModal,scrollTree:true});
+ }
+};
 $('start').onclick=()=>{st={};own=st;fromExternal=false;save();forest();show()};
 $('bare').onclick=()=>{old={...st};for(const l of leavesOf(g))delete st[l.id];save();show()};
 $('undo').onclick=()=>{st=old;old=null;save();show()};
@@ -519,8 +793,19 @@ $('io-copy-link').onclick=async()=>{
  catch(e){ioMsg.textContent=url}
 };
 
-function hash(){const m=/^#(?:level|grade)-([1-6])$/.exec(location.hash);if(m&&m[1]!==g){g=m[1];b='ALL';br=null}}
-addEventListener('hashchange',()=>{hash();show()});
-loadFromUrl();hash();forest();show();
+function hash(){
+ const sm=/^#skill-([1-6]\.[A-Z]+\.\d+(?:\.[a-z])?)$/i.exec(location.hash);
+ if(sm){pendingSkill=sm[1];return}
+ const m=/^#(?:level|grade)-([1-6])$/.exec(location.hash);
+ if(m&&m[1]!==g){g=m[1];b='ALL';br=null;sk=null;wsOpen=false}
+}
+addEventListener('hashchange',()=>{
+ hash();
+ if(pendingSkill){const c=pendingSkill;pendingSkill=null;locateSkill(c,{openWs:!inModal,scrollTree:true});}
+ else show();
+});
+loadFromUrl();hash();forest();
+if(pendingSkill){const c=pendingSkill;pendingSkill=null;if(!locateSkill(c,{openWs:!inModal,scrollTree:false}))show();}
+else show();
 }
 </script></body></html>

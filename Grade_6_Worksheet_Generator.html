@@ -163,7 +163,7 @@ details.plain th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: up
   </nav>
   <main class="main">
     <div class="mobile-pick"><label for="code-select" class="strand" style="margin:0">Switch Virginia 2023 SOL Standard</label><select id="code-select"></select></div>
-    <div class="head"><span class="code" id="h-code"></span><h1 id="h-title"></h1><p id="h-plain"></p></div>
+    <div class="head"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px"><span class="code" id="h-code" style="margin:0"></span><button type="button" class="btn tree-btn" id="locate-tree-btn" style="padding:3px 10px;font-size:12.5px" title="Jump straight to this skill inside its branch and bough on the Skills Tree">🌳 Show on Tree</button></div><h1 id="h-title"></h1><p id="h-plain"></p></div>
     <div class="controls">
       <div class="group"><span class="lab">Step</span><div class="seg" id="levels" role="group" aria-label="Step"></div></div>
       <div class="group"><span class="lab">Version</span>
@@ -13458,6 +13458,7 @@ body.va-kp-open { padding-bottom: 260px; }
     layout();
   });
 
+  let initializedCode = false;
   function choose(code) {
     state.code = code; state.level = 1; state.v = 0;
     document.querySelectorAll(".codes button").forEach(b => b.setAttribute("aria-current", String(b.dataset.code === code)));
@@ -13465,6 +13466,14 @@ body.va-kp-open { padding-bottom: 260px; }
     const info = codes.find(c => c.code === code);
     $("h-code").textContent = code; $("h-title").textContent = G6.CODES[code].title; $("h-plain").textContent = info ? info.plain : "";
     try { if (location.hash.slice(1) !== code) history.replaceState(null, "", "#" + code); } catch (e) {}
+    if (initializedCode) {
+      try {
+        if (window.parent && window.parent !== window && window.parent.__VA_TREE_HOST) {
+          window.parent.postMessage({ type: "va-sync-skill", code }, "*");
+        }
+      } catch (e) {}
+    }
+    initializedCode = true;
     renderLevels(); update();
   }
   let current = null;
@@ -14107,37 +14116,65 @@ body.va-kp-open { padding-bottom: 260px; }
   choose(ready.has(start) ? start : [...ready].find(c => c.startsWith("6.NS")) || [...ready][0]);
 
   const treeBtn = $("open-tree-btn");
+  const locateTreeBtn = $("locate-tree-btn");
   const treeModal = $("tree-modal");
   const treeFrame = $("tree-frame");
   const treeOpenTab = $("tree-open-tab");
-  function buildTreeUrl() {
-    const qs = location.search || "";
+  function buildTreeUrl(forModal) {
+    const sp = new URLSearchParams(location.search || "");
+    if (state.code) sp.set("skill", state.code);
+    if (forModal) sp.set("inmodal", "1");
+    else sp.delete("inmodal");
+    const q = sp.toString() ? ("?" + sp.toString()) : "";
     const base = /^https?:$/i.test(location.protocol)
       ? "skill-trees.html"
       : "https://donaldmwallace.github.io/virginia-math-sol-works/skill-trees.html";
-    return `${base}${qs}#level-6`;
+    return `${base}${q}#level-6`;
   }
-  if (treeBtn) {
-    treeBtn.addEventListener("click", () => {
-      try {
-        if (window.parent && window.parent !== window && window.parent.__VA_HUB) {
-          window.parent.postMessage({ type: "va-open-tree", level: 6 }, "*");
-          return;
-        }
-      } catch (e) {}
-      const url = buildTreeUrl();
-      if (treeOpenTab) treeOpenTab.href = url;
-      if (treeFrame && treeFrame.getAttribute("src") !== url) treeFrame.src = url;
-      if (treeModal) {
-        if (typeof treeModal.showModal === "function") treeModal.showModal();
-        else treeModal.setAttribute("open", "");
+  function openCurrentSkillOnTree() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.__VA_TREE_HOST) {
+        window.parent.postMessage({ type: "va-locate-skill", code: state.code }, "*");
+        return;
       }
-    });
+      if (window.parent && window.parent !== window && window.parent.__VA_HUB) {
+        window.parent.postMessage({ type: "va-open-tree", level: 6, skill: state.code }, "*");
+        return;
+      }
+    } catch (e) {}
+    const tabUrl = buildTreeUrl(false);
+    const modalUrl = buildTreeUrl(true);
+    if (treeOpenTab) treeOpenTab.href = tabUrl;
+    if (treeFrame) treeFrame.src = modalUrl;
+    if (treeModal) {
+      if (typeof treeModal.showModal === "function") treeModal.showModal();
+      else treeModal.setAttribute("open", "");
+    }
   }
+  if (treeBtn) treeBtn.addEventListener("click", openCurrentSkillOnTree);
+  if (locateTreeBtn) locateTreeBtn.addEventListener("click", openCurrentSkillOnTree);
   if ($("tree-close") && treeModal) {
     $("tree-close").addEventListener("click", () => { if (treeModal.close) treeModal.close(); else treeModal.removeAttribute("open"); });
     treeModal.addEventListener("click", e => { if (e.target === treeModal) { if (treeModal.close) treeModal.close(); else treeModal.removeAttribute("open"); } });
   }
+  window.addEventListener("message", e => {
+    if (e.data && e.data.type === "va-select-sol" && e.data.code) {
+      const c = String(e.data.code);
+      if (ready.has(c)) {
+        choose(c);
+        if (treeModal) { if (treeModal.close) treeModal.close(); else treeModal.removeAttribute("open"); }
+      } else if (/^[1-6]\./.test(c)) {
+        location.href = `Grade_${c.charAt(0)}_Worksheet_Generator.html${location.search || ""}#${c}`;
+      }
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    const h = (location.hash || "").slice(1);
+    if (ready.has(h) && h !== state.code) {
+      initializedCode = false;
+      choose(h);
+    }
+  });
 
   window.__VA_GAME_BRIDGE = {
     grade: 6,

@@ -41,6 +41,8 @@ for (const g of grades) {
 if (grades.length === ALL_GRADES.length) {
   console.log("\n=== Building Math Forest Games Hub (All 456 SOLs) ===");
   execFileSync(process.execPath, [path.join(repoRoot, "build_games.js")], { stdio: "inherit" });
+  console.log("\n=== Syncing 456 SOL Descriptions into Skill Trees ===");
+  execFileSync(process.execPath, [path.join(repoRoot, "sync_tree_meta.js")], { stdio: "inherit" });
 }
 
 const totalSec = ((Date.now() - startedAll) / 1000).toFixed(2);
