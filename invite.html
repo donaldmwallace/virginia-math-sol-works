@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create Student Invite Link — Virginia 2023 Math SOL</title>
+<meta name="description" content="Generate a private student invite link that automatically fills in your teacher email across all 6 grades, Math Forest Games, and Skill Trees.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root {
+  --bg: #faf8f2; --panel: #ffffff; --ink: #14261a; --soft: #4b5f51; --line: #d5dfd3;
+  --deep: #0f3d2a; --deep2: #19563c; --bud: #ff7a4d; --grow: #e3ec86; --green: #15803d;
+  --shadow: 0 2px 6px rgba(15,61,42,.06), 0 12px 30px rgba(15,61,42,.08);
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Figtree, system-ui, -apple-system, sans-serif; }
+h1, h2, h3 { font-family: Gabarito, Figtree, system-ui, sans-serif; line-height: 1.15; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--bud); outline-offset: 2px; }
+.w { max-width: 760px; margin: auto; padding-inline: 18px; }
+header { background: linear-gradient(180deg, #0b2e20 0%, #0f3d2a 100%); color: #fff; padding: 24px 0 22px; }
+header h1 { font-size: clamp(26px, 4.5vw, 36px); }
+header p { margin: 6px 0 0; color: #cce4d2; font-size: 15px; max-width: 60ch; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px; color: var(--grow);
+  text-decoration: none; font-size: 13.5px; font-weight: 700; margin-bottom: 8px;
+}
+.back-link:hover { text-decoration: underline; }
+main { padding: 22px 0 46px; display: flex; flex-direction: column; gap: 18px; }
+.card {
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px;
+  padding: 20px 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px;
+}
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 10px 12px; border: 1.5px solid #b9c8b8; border-radius: 10px;
+  background: #faf8f2; color: var(--ink); font-size: 15px;
+}
+.field input:focus, .field select:focus { border-color: var(--deep); background: #fff; }
+.hint { font-size: 12.5px; color: var(--soft); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } }
+.out-box {
+  background: #f2f7f2; border: 1.5px solid #b9d3bf; border-radius: 12px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.out-url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+  background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
+  word-break: break-all; color: var(--deep); min-height: 44px;
+}
+.btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+  border-radius: 10px; padding: 9px 15px; font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+}
+.btn:hover:not(:disabled) { border-color: var(--deep); }
+.btn.pri { background: var(--deep); border-color: var(--deep); color: #fff; }
+.btn.pri:hover:not(:disabled) { background: var(--deep2); }
+.btn.send { background: var(--green); border-color: var(--green); color: #fff; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.status { font-size: 13.5px; font-weight: 700; min-height: 1.3em; color: var(--soft); }
+.status.ok { color: var(--green); }
+.status.err { color: #b91c1c; }
+.privacy-box {
+  background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 15px 18px;
+  display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--soft);
+}
+.privacy-box b { color: var(--ink); }
+.privacy-box ul { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="w">
+    <a class="back-link" href="index.html">← Back to Math SOL Hub</a>
+    <h1>Create a Student Invite Link</h1>
+    <p>Generate one private link that automatically codes your teacher email into every student's browser across Grades 1–6, Math Forest Games, and Skill Trees — without showing your email on screen or in GitHub.</p>
+  </div>
+</header>
+
+<main class="w">
+  <section class="card" aria-label="Invite Link Builder">
+    <div class="field">
+      <label for="inv-email">Your Teacher Email Address</label>
+      <input type="email" id="inv-email" placeholder="teacher@school.edu" autocomplete="email" required>
+      <div class="hint">Stored only in your browser and encoded inside the invite link — never uploaded to any server.</div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="inv-dest">Where Students Land</label>
+        <select id="inv-dest">
+          <option value="hub">Full Hub (Games + Skill Trees + Grades 1–6)</option>
+          <option value="games">🎮 Math Forest Games (All 456 SOLs)</option>
+          <option value="trees">🌳 Interactive Skill Trees (Grades 1–6)</option>
+          <option value="grade-6">Grade 6 Worksheets (Hub View)</option>
+          <option value="grade-5">Grade 5 Worksheets (Hub View)</option>
+          <option value="grade-4">Grade 4 Worksheets (Hub View)</option>
+          <option value="grade-3">Grade 3 Worksheets (Hub View)</option>
+          <option value="grade-2">Grade 2 Worksheets (Hub View)</option>
+          <option value="grade-1">Grade 1 Worksheets (Hub View)</option>
+          <option value="direct-6">Grade 6 Only (Standalone Page)</option>
+          <option value="direct-5">Grade 5 Only (Standalone Page)</option>
+          <option value="direct-4">Grade 4 Only (Standalone Page)</option>
+          <option value="direct-3">Grade 3 Only (Standalone Page)</option>
+          <option value="direct-2">Grade 2 Only (Standalone Page)</option>
+          <option value="direct-1">Grade 1 Only (Standalone Page)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="inv-sol">Optional Specific SOL Code (Direct Grade Only)</label>
+        <input type="text" id="inv-sol" placeholder="e.g., 5.NS.1.a or 6.PFA.3.b" autocomplete="off">
+        <div class="hint">Leave blank to let students pick any standard.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="inv-url">Optional: 1-Click Automatic PDF Emailer URL (Google Apps Script)</label>
+      <input type="url" id="inv-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      <div class="hint">Optional — if you deployed <a href="teacher_email_script.gs" download style="color:var(--deep);font-weight:700">teacher_email_script.gs</a>, paste its Web App URL here so students can submit graded PDFs in 1 click.</div>
+    </div>
+
+    <div class="out-box">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)">Your Generated Student Invite Link</div>
+      <div class="out-url" id="out-url">Enter your teacher email address above to generate your link…</div>
+      <div class="btns">
+        <button type="button" class="btn send" id="btn-copy-link" disabled>📋 Copy Student Invite Link</button>
+        <button type="button" class="btn pri" id="btn-copy-msg" disabled>📨 Copy Classroom Post</button>
+        <a class="btn" id="btn-test" href="#" target="_blank" rel="noopener" style="pointer-events:none;opacity:.5">🧪 Test Link ↗</a>
+      </div>
+      <div class="status" id="inv-status" role="status"></div>
+    </div>
+  </section>
+
+  <section class="privacy-box">
+    <b>How your student invite link works:</b>
+    <ul>
+      <li>Your email address is encoded into the <code>?t=…</code> parameter so it is not displayed in plain text to students.</li>
+      <li>The first time a student clicks your invite link, their browser <b>automatically saves and locks in</b> your teacher email across all 6 grades, Math Forest Games, and Skill Trees — even on future visits.</li>
+      <li>Students never see your email address or the Create Invite Link button when using your invite link.</li>
+      <li>Every completed worksheet or game report arrives with subject <code>[VA Math SOL] [&lt;Student Name&gt;] …</code> and a machine-readable <code>SOL_RESULT_JSON</code> block ready for student mailbox sorting and AI Skill Tree updates.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const TEACHER_KEY = "va_math_teacher_email_override";
+  const SUBMIT_KEY = "va_math_teacher_submit_url_override";
+  const FALLBACK_BASE = "https://donaldmwallace.github.io/virginia-math-sol-works/";
+
+  const emailIn = document.getElementById("inv-email");
+  const urlIn = document.getElementById("inv-url");
+  const destSel = document.getElementById("inv-dest");
+  const solIn = document.getElementById("inv-sol");
+  const outEl = document.getElementById("out-url");
+  const copyLinkBtn = document.getElementById("btn-copy-link");
+  const copyMsgBtn = document.getElementById("btn-copy-msg");
+  const testLink = document.getElementById("btn-test");
+  const statEl = document.getElementById("inv-status");
+
+  function b64uEncode(str) {
+    return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function isValidEmail(s) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || "").trim());
+  }
+  function siteBase() {
+    if (/^https?:$/i.test(location.protocol)) {
+      return location.origin + location.pathname.replace(/[^/]*$/, "");
+    }
+    return FALLBACK_BASE;
+  }
+
+  // Pre-fill from this browser's saved teacher email/URL if present
+  try {
+    const savedEm = (localStorage.getItem(TEACHER_KEY) || "").trim();
+    const savedUrl = (localStorage.getItem(SUBMIT_KEY) || "").trim();
+    if (savedEm) emailIn.value = savedEm;
+    if (savedUrl) urlIn.value = savedUrl;
+  } catch (e) {}
+
+  let currentLink = "";
+
+  function updateLink() {
+    const em = emailIn.value.trim();
+    const su = urlIn.value.trim();
+    const dest = destSel.value;
+    const sol = solIn.value.trim();
+    statEl.className = "status";
+    statEl.textContent = "";
+
+    if (!isValidEmail(em)) {
+      currentLink = "";
+      outEl.textContent = em ? "Please enter a valid email address (e.g., teacher@school.edu)." : "Enter your teacher email address above to generate your link…";
+      copyLinkBtn.disabled = true;
+      copyMsgBtn.disabled = true;
+      testLink.style.pointerEvents = "none";
+      testLink.style.opacity = "0.5";
+      testLink.href = "#";
+      return;
+    }
+    if (su && !/^https?:\/\//i.test(su)) {
+      currentLink = "";
+      outEl.textContent = "Optional Apps Script URL must start with https://";
+      copyLinkBtn.disabled = true;
+      copyMsgBtn.disabled = true;
+      testLink.style.pointerEvents = "none";
+      testLink.style.opacity = "0.5";
+      return;
+    }
+
+    // Remember teacher's own email locally for convenience next time they open invite.html
+    try {
+      localStorage.setItem(TEACHER_KEY, em);
+      if (su) localStorage.setItem(SUBMIT_KEY, su);
+    } catch (e) {}
+
+    const base = siteBase();
+    const params = new URLSearchParams();
+    params.set("t", b64uEncode(em));
+    if (su) params.set("u", b64uEncode(su));
+
+    let pathPart = "";
+    let hashPart = "";
+    if (dest === "hub") {
+      pathPart = "";
+    } else if (dest === "games") {
+      pathPart = ""; hashPart = "#games";
+    } else if (dest === "trees") {
+      pathPart = ""; hashPart = "#skill-trees";
+    } else if (dest.startsWith("grade-")) {
+      pathPart = ""; hashPart = "#" + dest;
+    } else if (dest.startsWith("direct-")) {
+      const g = dest.split("-")[1];
+      pathPart = `Grade_${g}_Worksheet_Generator.html`;
+      if (sol) hashPart = "#" + sol;
+    }
+
+    currentLink = `${base}${pathPart}?${params.toString()}${hashPart}`;
+    outEl.textContent = currentLink;
+    copyLinkBtn.disabled = false;
+    copyMsgBtn.disabled = false;
+    testLink.href = currentLink;
+    testLink.style.pointerEvents = "";
+    testLink.style.opacity = "1";
+  }
+
+  async function copyText(txt, okMsg) {
+    try {
+      await navigator.clipboard.writeText(txt);
+      statEl.className = "status ok";
+      statEl.textContent = okMsg;
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = txt; ta.style.cssText = "position:fixed;left:-9999px";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); statEl.className = "status ok"; statEl.textContent = okMsg; }
+      catch (e2) { statEl.className = "status err"; statEl.textContent = "Could not copy automatically — select and copy the link above."; }
+      ta.remove();
+    }
+  }
+
+  copyLinkBtn.addEventListener("click", () => {
+    if (!currentLink) return;
+    copyText(currentLink, "✓ Copied student invite link! Paste it anywhere for your students.");
+  });
+
+  copyMsgBtn.addEventListener("click", () => {
+    if (!currentLink) return;
+    const msg = [
+      "Hi class!",
+      "",
+      "Use our Virginia Math SOL link below to play math games, grow your Skill Tree, and complete interactive worksheets:",
+      currentLink,
+      "",
+      "When you finish a worksheet or game, enter your name and click Check & Email to Teacher to submit your work and check your answers!"
+    ].join("\n");
+    copyText(msg, "✓ Copied ready-to-post Classroom message with your invite link!");
+  });
+
+  [emailIn, urlIn, destSel, solIn].forEach(el => el.addEventListener("input", updateLink));
+  destSel.addEventListener("change", updateLink);
+  updateLink();
+})();
+</script>
+</body>
+</html>

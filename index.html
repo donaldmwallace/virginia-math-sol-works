@@ -73,6 +73,7 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
     <div class="actions">
       <a class="act primary" id="dl-grade" href="Grade_6_Worksheet_Generator.html" download>⬇ Download Grade 6 HTML</a>
       <a class="act" id="open-full" href="Grade_6_Worksheet_Generator.html" target="_blank" rel="noopener">↗ Open Full Tab</a>
+      <a class="act" id="teacher-invite-btn" href="invite.html" title="Generate a student invite link pre-coded with your teacher email">🔗 Invite Link</a>
       <a class="act" href="teacher_email_script.gs" download>✉ Apps Script (.gs)</a>
     </div>
   </header>
@@ -85,10 +86,12 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
   const viewer = document.getElementById("viewer");
   const dlGrade = document.getElementById("dl-grade");
   const openFull = document.getElementById("open-full");
+  const inviteBtn = document.getElementById("teacher-invite-btn");
   const tabs = [...document.querySelectorAll(".tab")];
   const qs = location.search || "";
 
   // Auto-code and remember sender's teacher email / Apps Script URL when opened from a shared class link
+  let openedFromInvite = false;
   (function syncIncomingTeacherParams() {
     try {
       const sp = new URLSearchParams(qs);
@@ -104,13 +107,28 @@ iframe#viewer { width: 100%; height: 100%; border: 0; display: block; }
         localStorage.setItem("va_math_teacher_email_override", em);
         localStorage.setItem("va_math_teacher_locked", "1");
         if (!su) localStorage.removeItem("va_math_teacher_submit_url_override");
+        openedFromInvite = true;
       }
       if (su && /^https?:\/\//i.test(su)) {
         localStorage.setItem("va_math_teacher_submit_url_override", su);
         localStorage.setItem("va_math_teacher_locked", "1");
+        openedFromInvite = true;
       }
     } catch (e) {}
   })();
+
+  // Hide Teacher Invite button when opened by a student from a teacher's invite link
+  try {
+    if (inviteBtn && (openedFromInvite || localStorage.getItem("va_math_teacher_locked") === "1")) {
+      inviteBtn.style.display = "none";
+    }
+  } catch (e) {}
+  window.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "e") {
+      e.preventDefault();
+      location.href = "invite.html";
+    }
+  });
 
   function selectView(viewName, file, dlLabel, hashTag, updateHash) {
     const target = file + qs;
